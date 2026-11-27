@@ -366,7 +366,7 @@ function viewApps() {
   const A = CAT.apps, cur = ME.pk || {};
   if (!PICK) PICK = { type: cur.type || 'apps', apps: new Set(cur.type === 'system' ? [] : cur.apps || []) };
   const DESC = { refund: 'صفحة استبدال واسترجاع باسم البراند، المخزون بيتظبط لوحده.', size: 'العميل يكتب طوله ووزنه ويطلعله مقاسه.', loyalty: 'نقاط ومستويات وكارت ولاء باسم البراند.', confirm: 'تأكيد الأوردرات الكاش على الواتساب + Upsell.', profit: 'صافي ربحك الحقيقي من الأوردرات وإعلانات ميتا.', assistant: 'شخصية بتتكلم وبتتحرك على متجرك، بتقترح وبتبيع.' };
-  const cards = Object.keys(A).map(k => { const on = PICK.type !== 'system' && PICK.apps.has(k); return `<div class="card pk ${on ? 'on' : ''}" data-app="${k}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="chk">${on ? '✓' : ''}</span><div class="row" style="padding-inline-start:34px"><span class="ic">${APPI[k] || 'AI'}</span><b>${esc(A[k].name)}</b>${k === 'assistant' ? '<span class="pill wait">جديد</span>' : ''}</div><p class="muted" style="font-size:15px">${DESC[k] || ''}</p><div class="price en">${A[k].price} <span style="font:500 14px var(--font)">ج.م/شهر</span></div>${A[k].note ? `<span class="muted" style="font-size:13px">${A[k].note === '390 above 500 orders/month' ? '390 ج.م فوق 500 أوردر في الشهر' : A[k].note === 'from 350 for small stores' ? 'بيبدأ من 350 للمتاجر الصغيرة' : esc(A[k].note)}</span>` : ''}</div>`; }).join('');
+  const cards = Object.keys(A).map(k => { const on = PICK.type !== 'system' && PICK.apps.has(k); return `<div class="card pk ${on ? 'on' : ''}" data-app="${k}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="chk">${on ? '✓' : ''}</span><div class="row" style="padding-inline-start:34px"><span class="ic">${APPI[k] || 'AI'}</span><b>${esc(A[k].name)}</b>${k === 'assistant' ? '<span class="pill wait">جديد</span>' : ''}</div><p class="muted" style="font-size:15px">${DESC[k] || ''}</p><div class="price en">${A[k].price} <span style="font:500 14px var(--font)">ج.م/شهر</span></div>${(CAT.setup || {})[k] ? `<span class="muted" style="font-size:13px">+ <b class="en">${CAT.setup[k]}</b> ج.م setup مرة واحدة</span>` : ''}${A[k].note ? `<span class="muted" style="font-size:13px">${A[k].note === '390 above 500 orders/month' ? '390 ج.م فوق 500 أوردر في الشهر' : A[k].note === 'from 350 for small stores' ? 'بيبدأ من 350 للمتاجر الصغيرة' : esc(A[k].note)}</span>` : ''}</div>`; }).join('');
   $('#main').innerHTML = `<div><h1>التطبيقات والباقات</h1><p class="muted">اختار اللي محتاجه. أول 14 يوم ببلاش، ومن غير عقد.</p></div>
   ${cur.status === 'requested' ? `<div class="banner">⏳ طلبت <b>${PL[cur.type]}</b> بـ <b class="en">${LE(cur.price)}</b> — هنفعّلها خلال 24 ساعة ونكلمك على الواتساب.</div>` : cur.status === 'active' ? `<div class="banner" style="background:#e3f6ea;border-color:#a8dcb9">✓ باقتك الحالية: <b>${PL[cur.type]}</b> بـ <b class="en">${LE(cur.price)}</b></div>` : ''}
   <div class="card pk system ${PICK.type === 'system' ? 'on' : ''}" data-system="1" role="checkbox" aria-checked="${PICK.type === 'system'}" tabindex="0"><span class="chk">${PICK.type === 'system' ? '✓' : ''}</span><div class="row" style="padding-inline-start:34px"><b style="font-size:22px">GPA System</b><span class="pill" style="background:var(--y);color:var(--ink)">الأوفر</span></div><p class="muted">كل التطبيقات الستة + GPA Assistant + GPA Flow. قيمتهم لوحدهم <span class="en">${LE(Object.values(A).reduce((s, x) => s + x.price, 0))}</span>.</p><div class="price en" style="color:var(--y)">${CAT.system.price} <span style="font:500 14px var(--font);color:#fff">ج.م/شهر</span></div></div>
@@ -461,7 +461,7 @@ function installNag(force) {
   document.body.appendChild(w);
 }
 // ---------------- an app that isn't in the plan ----------------
-const LOCK = { assistant: ['🤖', 'GPA Assistant', 'شخصية بتتحرك وبتتكلم مع عملائك على المتجر: بتقترح منتجات، بتضيف للشنطة، وبترد على الشحن والاستبدال. كل أوردر بيتعمل عن طريقها بيتحسب في أرقامك.', 340], flow: ['⚡', 'GPA Flow', 'رسايل واتساب وإيميل أوتوماتيك بتبنيها بنفسك: سلة متروكة، عملاء غابوا، عيد ميلاد… وكل جنيه بيرجع بيتحسب.', 0], refund: ['📦', 'GPA Refund', 'صفحة استبدال واسترجاع باسم البراند، والطلبات توصلك هنا: توافق بضغطة والمخزون يتظبط لوحده.', 280] };
+const LOCK = { assistant: ['🤖', 'GPA Assistant', 'شخصية بتتحرك وبتتكلم مع عملائك على المتجر: بتقترح منتجات، بتضيف للشنطة، وبترد على الشحن والاستبدال. كل أوردر بيتعمل عن طريقها بيتحسب في أرقامك.', 340], flow: ['⚡', 'GPA Flow', 'رسايل إيميل أوتوماتيك بتبنيها بنفسك (والواتساب قريبًا): سلة متروكة، عملاء غابوا، عيد ميلاد… وكل جنيه بيرجع بيتحسب.', 0], refund: ['📦', 'GPA Refund', 'صفحة استبدال واسترجاع باسم البراند، والطلبات توصلك هنا: توافق بضغطة والمخزون يتظبط لوحده.', 280] };
 function viewLocked(k) {
   const L = LOCK[k] || ['🔒', k, '', 0];
   $('#main').innerHTML = `<div class="card lock"><span class="big">${L[0]}</span><h1>${L[1]} مش في باقتك</h1><p class="muted">${L[2]}</p><div class="row">${L[3] ? `<a class="btn btn-y" href="#apps" data-addapp="${k}">ضيفه لباقتي · <span class="en">${L[3]} ج.م</span></a>` : ''}<a class="btn ${L[3] ? 'btn-ghost' : 'btn-y'}" href="#apps" data-addsys="1">⭐ GPA System — كل حاجة بـ <span class="en">880</span></a></div><span class="muted" style="font-size:13px">${k === 'flow' ? 'GPA Flow جزء من GPA System.' : 'أو خده مع كل التطبيقات في GPA System.'}</span></div>`;
@@ -528,7 +528,7 @@ const standalone = () => matchMedia('(display-mode: standalone)').matches || nav
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 function creditCard() {
   const off = (ME.settings || {}).creditOff;
-  return `<div class="card" style="display:grid;gap:10px" id="crCard"><b>🏷️ «Powered by GPA»</b>${off ? '<p class="hint ok">✓ اتشالت من كل صفحات متجرك.</p>' : `<p class="muted" style="font-size:14px">سطر صغير «Powered by GPA» تحت صفحة الاستبدال، جدول المقاسات، صفحة الـ Club، والمساعد. تقدر تشيله من كل المتاجر مرة واحدة بـ <b class="en">500 ج.م</b> (مرة واحدة، على فاتورة الشهر ده).</p><div class="row" id="crRow"><button class="btn btn-ghost btn-sm" type="button" id="crAsk">شيلها · <span class="en">500</span> ج.م</button></div>`}</div>`;
+  return `<div class="card" style="display:grid;gap:10px" id="crCard"><b>🏷️ «Powered by GPA»</b>${off ? '<p class="hint ok">✓ اتشالت من كل صفحات متجرك.</p>' : `<p class="muted" style="font-size:14px">سطر صغير «Powered by GPA» تحت صفحة الاستبدال والاسترجاع وفي المساعد. تقدر تشيله من كل المتاجر مرة واحدة بـ <b class="en">500 ج.م</b> (مرة واحدة، على فاتورة الشهر ده).</p><div class="row" id="crRow"><button class="btn btn-ghost btn-sm" type="button" id="crAsk">شيلها · <span class="en">500</span> ج.م</button></div>`}</div>`;
 }
 function installCard() {
   if (standalone()) return '';
@@ -674,13 +674,14 @@ function mascotSay(i) {
 function mascotTab(t) { drawMascot(); if (t === MTAB && t !== 'overview') return; MTAB = t; MTIPS = mascotTips(t); mascotSay(0); }
 // ---------------- flows ----------------
 const TRG = { abandoned_checkout: ['🛒', 'سلة متروكة', 'العميل وصل للدفع ومكملش'], order_created: ['📦', 'أوردر جديد', 'بعد أي أوردر'], cod_order: ['💵', 'أوردر كاش', 'بعد أي أوردر دفع عند الاستلام'], no_purchase: ['💤', 'عميل غاب', 'مشتراش من فترة (من GPA Loyalty)'], birthday: ['🎂', 'عيد ميلاد', 'يوم عيد ميلاد العضو (من GPA Loyalty)'], refund_requested: ['🔁', 'طلب استبدال/استرجاع', 'لما يتقدم طلب من GPA Refund'] };
+let FLWA = false; // WhatsApp steps in GPA Flow (off for now)
 const STP = { wait: ['⏱️', 'استنى'], whatsapp: ['💬', 'رسالة واتساب'], email: ['✉️', 'إيميل'], condition: ['🔀', 'شرط'], discount: ['🏷️', 'كود خصم'] };
 let FLOWS = [], TPL = [], FLOW_ON = false, ED = null, SEL = null;
 async function viewFlows() {
   const parts = location.hash.split('/'); if (parts[1]) return editFlow(parts[1]);
   $('#main').innerHTML = '<div class="skel"></div>';
   let j; try { j = await api('/hub/api/flows'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
-  FLOWS = j.flows; TPL = j.templates; FLOW_ON = j.enabled;
+  FLOWS = j.flows; TPL = j.templates; FLOW_ON = j.enabled; FLWA = j.whatsapp !== false;
   $('#main').innerHTML = `<div class="row"><div><h1>GPA Flow</h1><p class="muted">ابني الرسايل الأوتوماتيك بنفسك: لو عميل ساب السلة ابعتله واتساب، استنى يوم، ولو مشتراش ابعتله كود خصم على الإيميل… وكل جنيه بيرجع بيتحسب في أرقامك.</p></div></div>
   ${FLOW_ON ? '' : `<div class="banner">GPA Flow جزء من <b>GPA System</b>. تقدر تبني وتجرّب دلوقتي، وتشغّله بعد التفعيل. <a class="btn btn-dark btn-sm" href="#apps">GPA System</a></div>`}
   <div class="card" style="display:grid;gap:12px"><b>ابدأ من نموذج جاهز</b><div class="grid">${TPL.map((t, i) => `<button class="opt" style="justify-content:flex-start;min-height:64px" data-tpl="${i}">${TRG[t.graph.trigger.type][0]} ${TPLN[t.key] || esc(t.name)}</button>`).join('')}<button class="opt" style="justify-content:flex-start;min-height:64px" data-tpl="blank">➕ Flow فاضي</button></div></div>
@@ -743,7 +744,7 @@ function openPanel(id) {
 function closePanel() { $('#panel').classList.remove('on'); if (SEL) { SEL = null; if (location.hash.startsWith('#flows/') && ED) drawEditor(); } }
 function addMenu(btn) {
   document.querySelector('.menu')?.remove(); const r = btn.getBoundingClientRect(), m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
-  m.innerHTML = Object.keys(STP).map(k => `<button role="menuitem" data-new="${k}" data-at="${btn.dataset.add}">${STP[k][0]} ${STP[k][1]}</button>`).join('');
+  m.innerHTML = Object.keys(STP).map(k => k === 'whatsapp' && !FLWA ? `<button role="menuitem" disabled title="قريبًا" style="opacity:.5;cursor:not-allowed">${STP[k][0]} ${STP[k][1]} · قريبًا</button>` : `<button role="menuitem" data-new="${k}" data-at="${btn.dataset.add}">${STP[k][0]} ${STP[k][1]}</button>`).join('');
   document.body.appendChild(m); m.style.top = Math.min(innerHeight - m.offsetHeight - 10, r.bottom + 6) + 'px'; m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px'; m.querySelector('button').focus();
 }
 
