@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حسابي | GPA</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#FFDE59">
+<link rel="icon" href="/favicon.ico">
+<link rel="manifest" href="/account-manifest.json">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GPA">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/site.css">
+<style>
+body{background:var(--bg)}
+[hidden]{display:none!important}
+.shell{display:grid;grid-template-columns:240px 1fr;min-height:100vh}
+.side{background:#fff;border-inline-end:1px solid var(--line);padding:18px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.side .logo{margin:0 6px 14px}
+.side a.tab{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:15px;padding:11px 12px;border-radius:12px;color:var(--ink2)}
+.side a.tab:hover{background:#f3f1ea}.side a.tab.on{background:var(--y);color:var(--ink)}
+.side .brand{margin-top:auto;font-size:13px;color:var(--muted);padding:10px 12px;border-top:1px solid var(--line)}
+.side .brand b{display:block;color:var(--ink);font-size:15px}
+main{padding:clamp(18px,3vw,36px);display:grid;gap:22px;align-content:start;max-width:1180px;width:100%}
+@media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;border:0;border-bottom:1px solid var(--line)}.side .logo{display:none}.side a.tab{flex:none;padding:9px 12px}.side .brand{display:none}}
+h1{font-size:clamp(26px,3.4vw,36px);line-height:1.2}
+h2{font-size:22px;line-height:1.3}
+.muted{color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+input.i,select.i,textarea.i{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:500 16px var(--font);background:#fff;color:var(--ink)}
+textarea.i{min-height:84px;resize:vertical}
+input.i:focus,select.i:focus,textarea.i:focus{outline:0;border-color:var(--ink)}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #2f6fed;outline-offset:2px}
+.err{color:var(--red);font-weight:600;min-height:22px;font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;padding:4px 10px;border-radius:20px;background:#f1efe8}
+.pill.ok{background:#e3f6ea;color:#14713c}.pill.wait{background:#fff6d1;color:#7a5b00}.pill.off{background:#f1efe8;color:var(--muted)}
+/* mobile: app-style bottom bar + top header */
+.mtop{display:none}
+.side a.tab i{font-style:normal}
+.lockt{font-size:12px;opacity:.6;margin-inline-start:auto}
+@media(max-width:860px){
+  .side{position:fixed!important;top:auto!important;bottom:0;left:0;right:0;z-index:60;height:auto!important;flex-direction:row!important;overflow-x:auto;justify-content:space-between;padding:6px 6px calc(6px + env(safe-area-inset-bottom))!important;gap:2px!important;border:0!important;border-top:1px solid var(--line)!important;box-shadow:0 -8px 24px rgba(0,0,0,.06);scrollbar-width:none}
+  .side::-webkit-scrollbar{display:none}
+  .side .logo,.side .brand{display:none!important}
+  .side a.tab{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px!important;min-width:64px;justify-content:center;position:relative;white-space:nowrap}
+  .side a.tab i{font-size:20px;line-height:1}
+  .side a.tab .lockt{position:absolute;top:2px;inset-inline-end:8px;margin:0}
+  .side a.tab .bdg{position:absolute;top:0;inset-inline-start:50%;margin:0;transform:translateX(2px)}
+  main{padding-bottom:110px!important}
+  .mtop{display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:50;background:rgba(250,249,245,.92);backdrop-filter:blur(10px);padding:10px 16px calc(10px);border-bottom:1px solid var(--line)}
+  .mtop img{width:30px;height:30px}
+  .mtop b{font-size:16px}
+  .mtop a.bell{margin-inline-start:auto;position:relative;width:42px;height:42px;display:grid;place-items:center;border-radius:12px;background:#fff;border:1px solid var(--line);text-decoration:none;font-size:20px}
+  .mtop a.bell .bdg{position:absolute;top:-6px;inset-inline-end:-6px}
+  .mascot{bottom:84px!important}
+  .shell{display:block!important}
+}
+/* onboarding */
+.obs{display:grid;gap:10px}
+.ob{display:flex;gap:14px;align-items:center}
+.ob .n{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 15px var(--latin);background:#f1efe8;flex:none}
+.ob.done .n{background:var(--green);color:#fff}
+.ob.wait .n{background:#fff6d1}
+.ob.done b{text-decoration:line-through;text-decoration-color:rgba(0,0,0,.25)}
+.prog{height:10px;border-radius:10px;background:#eceae2;overflow:hidden}.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--y),#ffb547);border-radius:10px;transition:width .5s}
+.lock{display:grid;gap:14px;justify-items:start;max-width:620px}
+.lock .big{font-size:46px}
+/* auth app picker */
+.apick{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.apick button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;cursor:pointer;font:600 13px/1.3 var(--font);text-align:start;display:grid;gap:2px;color:inherit}
+.apick button small{color:var(--muted);font:600 12px var(--latin)}
+.apick button.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
+.apick .sysb{grid-column:1/-1;background:#121212;color:#fff;border-color:#121212}.apick .sysb small{color:var(--y)}
+/* invoices + report */
+.inv{display:grid;gap:10px}
+.inv .ivl{display:flex;justify-content:space-between;gap:10px;font-size:15px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.paynow{display:grid;gap:12px;background:#121212;color:#fff;border-radius:18px;padding:18px}
+.paynow .methods{display:flex;gap:8px;flex-wrap:wrap}.paynow .methods span{background:rgba(255,255,255,.1);border-radius:10px;padding:5px 10px;font-size:13px}
+.payw{position:fixed;inset:0;z-index:120;background:rgba(0,0,0,.45);display:grid;place-items:center;padding:16px}.payw .card{max-width:420px;display:grid;gap:12px}
+.paybox{background:#fffbe8;border-radius:14px;padding:14px;display:grid;gap:10px}
+.rep{background:#fff;border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px);display:grid;gap:18px}
+.rep table{width:100%;border-collapse:collapse;font-size:15px}.rep th,.rep td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:start}.rep td.n{font:700 15px var(--latin);text-align:end;white-space:nowrap}
+@media print{.side,.mtop,.mascot,.toast,.noprint,#prevBanner{display:none!important}main{padding:0!important;max-width:none}body{background:#fff}.rep{border:0;box-shadow:none}}
+/* auth */
+.auth{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth .card{width:min(440px,100%);display:grid;gap:14px;padding:28px}
+.seg{display:inline-flex;background:#f1efe8;border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;font:700 15px var(--font);padding:9px 16px;border-radius:9px;cursor:pointer;color:var(--muted);min-height:40px}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+/* overview */
+.hero{background:var(--ink);color:#fff;border-radius:24px;padding:clamp(22px,3vw,34px);display:grid;grid-template-columns:1.3fr 1fr;gap:24px;align-items:center;overflow:hidden;position:relative}
+.hero .big{font:800 clamp(42px,6vw,72px)/1 var(--latin);color:var(--y)}
+.hero .big small{font:600 18px var(--font);color:#fff;opacity:.8}
+.hero p{opacity:.85}
+.roi{display:grid;gap:10px;background:rgba(255,255,255,.07);border-radius:18px;padding:18px}
+.roi b{font:800 34px var(--latin)}
+.bars{display:flex;gap:8px;align-items:flex-end;height:110px;direction:ltr}
+.bars div{flex:1;display:grid;gap:6px;justify-items:center;font-size:11px;color:#cfcfcf}
+.bars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--y);min-height:3px}
+.bars i.cur{background:#fff}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+.app-card{display:grid;gap:10px;align-content:start}
+.app-card .top{display:flex;align-items:center;gap:10px}
+.ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:800 14px var(--latin);background:var(--y)}
+.app-card .val{font:800 28px var(--latin)}
+.app-card ul{list-style:none;display:grid;gap:6px;font-size:15px}
+.app-card li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+.app-card li b{white-space:nowrap;font-family:var(--latin)}
+.story{background:#fffbe8;border-radius:12px;padding:10px 12px;font-size:15px}
+.app-card.off{opacity:.75;background:#fcfbf8}
+/* plans */
+.pk{display:grid;gap:10px;cursor:pointer;border:2px solid var(--line);position:relative}
+.pk.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
+.pk .price{font:800 26px var(--latin)}
+.pk .chk{position:absolute;top:14px;inset-inline-start:14px;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-size:14px}
+.pk.on .chk{background:var(--ink);border-color:var(--ink);color:#fff}
+.system{background:linear-gradient(135deg,#121212,#2a2a2a);color:#fff;border-color:#121212}
+.system .muted{color:#cfcfcf}
+.total{position:sticky;bottom:12px;background:var(--ink);color:#fff;border-radius:18px;padding:14px 18px;display:flex;gap:14px;align-items:center;flex-wrap:wrap;box-shadow:0 20px 40px rgba(0,0,0,.2)}
+.total b{font:800 26px var(--latin);color:var(--y)}
+/* assistant */
+.asst{display:grid;grid-template-columns:320px 1fr;gap:18px;align-items:start}
+@media(max-width:960px){.asst{grid-template-columns:1fr}}
+.stage{background:radial-gradient(80% 70% at 50% 30%,#fff7cf,#f3efe3);border-radius:22px;height:410px;padding-top:64px;display:grid;place-items:center;position:sticky;top:16px;overflow:hidden}
+.stage .nr{position:static!important;width:210px;height:300px}
+.stage .bub{position:absolute;top:16px;inset-inline:16px;background:#fff;border-radius:16px;padding:10px 12px;font-size:14px;box-shadow:0 8px 20px rgba(0,0,0,.08);min-height:44px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{border:2px solid var(--line);background:#fff;border-radius:14px;padding:8px 12px;cursor:pointer;font:600 14px var(--font);display:flex;align-items:center;gap:8px;min-height:44px}
+.opt.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
+.sw{width:22px;height:22px;border-radius:50%;border:1px solid rgba(0,0,0,.15)}
+.prods{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px;max-height:330px;overflow:auto;padding:2px}
+.prod{border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px;cursor:pointer;display:grid;gap:6px;text-align:start;font:600 13px/1.3 var(--font);color:inherit}
+.prod.on{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
+.prod .ph{aspect-ratio:1;border-radius:10px;background:#f1efe8;display:grid;place-items:center;overflow:hidden;font-size:30px}
+.prod .ph img{width:100%;height:100%;object-fit:cover}
+.prod span{overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.colors{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.colors label{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-weight:600;font-size:14px;background:#fff}
+.colors input[type=color]{width:38px;height:32px;border:0;background:none;padding:0;cursor:pointer}
+.hint.ok{background:#eaf7ee;color:#1d6b3a}
+.tab .bdg{margin-inline-start:auto;background:#e5484d;color:#fff;border-radius:20px;font:800 12px var(--latin);min-width:22px;height:22px;display:inline-grid;place-items:center;padding:0 6px}
+.tab .bdg[hidden]{display:none}
+.fstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.fstats div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:2px}
+.fstats span{font-size:13px;color:var(--muted)}.fstats b{font:800 20px var(--latin)}
+.fstats .win{background:#121212;border-color:#121212;color:#fff}.fstats .win span{color:#cfcfcf}.fstats .win b{color:var(--y)}
+.rq{display:grid;gap:10px}
+.rq .meta{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--muted)}
+.rq .swap{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-weight:700;font-size:16px}
+.rq .swap i{font-style:normal;background:#f1efe8;border-radius:10px;padding:6px 10px}
+.rq .photos{display:flex;gap:8px;flex-wrap:wrap}.rq .photos a{width:64px;height:64px;border-radius:10px;overflow:hidden;background:#f1efe8;display:grid;place-items:center;font-size:12px}
+.rq .photos img{width:100%;height:100%;object-fit:cover}
+.note-i{display:flex;gap:12px;align-items:flex-start}
+.note-i .em{width:40px;height:40px;border-radius:12px;background:#f1efe8;display:grid;place-items:center;font-size:20px;flex:none}
+.note-i.unread{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
+.mascot{position:fixed;bottom:16px;left:16px;z-index:90;display:flex;align-items:flex-end;gap:6px;pointer-events:none;direction:ltr}
+.mascot .nr{position:static!important;width:86px;height:126px;pointer-events:auto;cursor:pointer;flex:none}
+.mascot .mb{pointer-events:auto;direction:rtl;background:#fff;border-radius:16px 16px 16px 4px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:12px 14px;max-width:250px;font-size:14px;line-height:1.55;margin-bottom:72px;position:relative;border:1px solid var(--line)}
+.mascot .mb b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
+.mascot .mx{position:absolute;top:-9px;right:-9px;width:24px;height:24px;border-radius:50%;border:0;background:#121212;color:#fff;cursor:pointer;font-size:14px;line-height:24px}
+@media(max-width:700px){.mascot .nr{width:62px;height:92px}.mascot .mb{max-width:200px;margin-bottom:50px}}
+code.snip{display:block;direction:ltr;text-align:left;background:#121212;color:#ffde59;border-radius:12px;padding:12px;font-size:13px;overflow-x:auto;white-space:pre-wrap;word-break:break-all}
+/* flows */
+.flow-list{display:grid;gap:10px}
+.fl{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.toggle{width:52px;height:30px;border-radius:20px;background:#d9d6cd;position:relative;border:0;cursor:pointer;flex:none}
+.toggle::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.toggle.on{background:var(--green)}.toggle.on::after{inset-inline-start:25px}
+.canvas{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px 12px;overflow-x:auto;background-image:radial-gradient(#e7e5df 1px,transparent 1px);background-size:18px 18px}
+.col{display:flex;flex-direction:column;align-items:center;min-width:240px}
+.node{width:min(300px,86vw);background:#fff;border:2px solid var(--line);border-radius:16px;padding:12px 14px;cursor:pointer;display:grid;gap:4px;text-align:start;font:inherit;color:inherit;box-shadow:0 4px 12px rgba(0,0,0,.04)}
+.node:hover{border-color:#bdb8aa}.node.sel{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
+.node .k{display:flex;align-items:center;gap:8px;font-weight:700}
+.node .d{font-size:13px;color:var(--muted)}
+.node.trig{background:var(--y);border-color:var(--ink)}
+.node.trig .d{color:var(--ink2)}
+.ln{width:2px;height:22px;background:#bdb8aa}
+.add{width:30px;height:30px;border-radius:50%;border:2px dashed #bdb8aa;background:#fff;cursor:pointer;font-size:18px;line-height:1;color:var(--muted)}
+.add:hover{border-color:var(--ink);color:var(--ink)}
+.split{display:flex;gap:18px;align-items:flex-start;position:relative;padding-top:0}
+.split>.col{min-width:220px}
+.branch{font-size:12px;font-weight:800;padding:3px 10px;border-radius:20px;margin-bottom:6px}
+.branch.y{background:#e3f6ea;color:#14713c}.branch.n{background:#fde8e8;color:#a32020}
+.end{font-size:12px;color:var(--muted);border:1px dashed var(--line);border-radius:20px;padding:4px 12px;background:#fff}
+.menu{position:fixed;z-index:60;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 40px rgba(0,0,0,.15);padding:6px;display:grid;min-width:200px}
+.menu button{border:0;background:none;text-align:start;padding:10px 12px;border-radius:10px;font:600 15px var(--font);cursor:pointer;display:flex;gap:10px;align-items:center}
+.menu button:hover{background:#f3f1ea}
+.panel{position:fixed;top:0;bottom:0;left:0;width:min(420px,100%);background:#fff;z-index:70;box-shadow:20px 0 40px rgba(0,0,0,.12);padding:20px;display:grid;gap:14px;align-content:start;overflow:auto;transform:translateX(-110%);visibility:hidden;transition:transform .25s,visibility .25s}
+.panel.on{transform:none;visibility:visible}
+.hint{font-size:13px;color:var(--muted);background:#f7f5ef;border-radius:10px;padding:8px 10px}
+.vars{display:flex;gap:6px;flex-wrap:wrap}.vars button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:4px 8px;font:600 12px var(--latin);cursor:pointer;direction:ltr}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:30px;opacity:0;transition:.25s;pointer-events:none;z-index:90;font-weight:600}
+.toast.on{opacity:1;transform:translateX(-50%)}
+.banner{background:#fff6d1;border:1px solid #f1d77a;border-radius:14px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.empty{text-align:center;padding:28px;color:var(--muted)}
+.skel{background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px;height:120px}
+@keyframes sk{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="authView" class="auth" hidden>
+  <form class="card" id="authForm" novalidate>
+    <a class="logo" href="/"><img src="/gpa-logo.png" alt="" width="36" height="36">GPA</a>
+    <div><h1 id="aTitle" style="font-size:28px">Join as member</h1><p class="muted" id="aSub">لبراندات GPA: شوف كل جنيه التطبيقات بتجيبهولك، طلباتك، وفواتيرك — في مكان واحد.</p></div>
+    <div class="seg" role="tablist"><button type="button" class="on" data-mode="register" role="tab">عضو جديد</button><button type="button" data-mode="login" role="tab">دخول</button></div>
+    <div id="regOnly" style="display:grid;gap:12px">
+      <label class="f">اسم البراند<input class="i" id="aBrand" autocomplete="organization"></label>
+      <label class="f">رابط المتجر<input class="i" id="aShop" placeholder="yourbrand.com أو yourbrand.myshopify.com" dir="ltr"></label>
+      <label class="f">رقم الواتساب<input class="i" id="aPhone" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label>
+      <p class="hint" style="font-size:13px">📋 اكتب <b>نفس رابط المتجر ورقم الواتساب</b> اللي مسجّلين عند GPA — منهم بنعرف تطبيقاتك ونفتح حسابك على طول.</p>
+    </div>
+    <label class="f">الإيميل<input class="i" id="aEmail" type="email" autocomplete="email" dir="ltr"></label>
+    <label class="f">الباسورد<input class="i" id="aPass" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label>
+    <p class="err" id="aErr" role="alert"></p>
+    <div id="aHelp" hidden></div>
+    <button class="btn btn-y" id="aBtn" type="submit">انضم كعضو</button>
+    <p class="muted" style="font-size:13px">مش مشترك في GPA لسه؟ <a href="/#pricing">شوف التطبيقات والأسعار</a>.</p>
+  </form>
+</div>
+
+<div id="appView" class="shell" hidden>
+  <header class="mtop"><img src="/gpa-logo.png" alt=""><div style="display:grid"><b id="mBrand">GPA</b><span class="muted" style="font-size:12px" id="mPlan"></span></div><a class="bell" href="#notes" aria-label="التنبيهات">🔔<span class="bdg" id="bNote2" hidden></span></a></header>
+  <nav class="side" aria-label="القائمة">
+    <a class="logo" href="/"><img src="/gpa-logo.png" alt="" width="32" height="32">GPA</a>
+    <a class="tab" href="#start" data-tab="start" id="tStart" hidden><i>🚀</i><span>ابدأ هنا</span><span class="bdg" id="bStart" hidden></span></a>
+    <a class="tab" href="#overview" data-tab="overview"><i>📊</i><span>الأرقام</span></a>
+    <a class="tab" href="#requests" data-tab="requests" data-need="refund"><i>📦</i><span>الطلبات</span><span class="bdg" id="bReq" hidden></span></a>
+    <a class="tab" href="#assistant" data-tab="assistant" data-need="assistant"><i>🤖</i><span>المساعد</span></a>
+    <a class="tab" href="#flows" data-tab="flows" data-need="flow"><i>⚡</i><span>GPA Flow</span></a>
+    <a class="tab" href="#notes" data-tab="notes"><i>🔔</i><span>التنبيهات</span><span class="bdg" id="bNote" hidden></span></a>
+    <a class="tab" href="#apps" data-tab="apps"><i>🧩</i><span>الباقات</span></a>
+    <a class="tab" href="#billing" data-tab="billing"><i>🧾</i><span>الفواتير</span></a>
+    <a class="tab" href="#settings" data-tab="settings"><i>⚙️</i><span>الإعدادات</span></a>
+    <div class="brand"><b id="sBrand">—</b><span id="sPlan"></span></div>
+  </nav>
+  <main id="main"></main>
+</div>
+<div class="panel" id="panel" aria-label="إعداد الخطوة"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const qp = new URLSearchParams(location.search);
+let API = 'https://gpa-confirm-production.up.railway.app';
+try { if (qp.get('api')) localStorage.setItem('gpaApi', qp.get('api')); API = localStorage.getItem('gpaApi') || API; } catch (e) {}
+let TOKEN = ''; try { TOKEN = localStorage.getItem('gpaHubToken') || ''; } catch (e) {}
+let ME = null, CAT = null, MONTH = new Date().toISOString().slice(0, 7);
+const LE = n => Number(n || 0).toLocaleString('en-US') + ' ج.م';
+const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+async function api(path, opt = {}) {
+  const r = await fetch(API + path, Object.assign({}, opt, { headers: Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}, opt.headers || {}) }));
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && TOKEN) { logout(); throw new Error(j.error || 'سجّل دخول تاني'); }
+  if (!r.ok) { const e = new Error(j.error || 'حصلت مشكلة، جرّب تاني'); e.data = j; throw e; }
+  return j;
+}
+function logout() { TOKEN = ''; try { localStorage.removeItem('gpaHubToken'); } catch (e) {} ME = null; showAuth(); }
+
+// ---------------- auth ----------------
+let MODE = 'register';
+function showAuth() { $('#appView').hidden = true; $('#authView').hidden = false; if ($('#mascot')) $('#mascot').hidden = true; }
+function setMode(m) { MODE = m; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('on', b.dataset.mode === m)); $('#regOnly').style.display = m === 'register' ? 'grid' : 'none'; $('#aTitle').textContent = m === 'register' ? 'Join as member' : 'أهلًا بيك تاني'; $('#aBtn').textContent = m === 'register' ? 'انضم كعضو' : 'دخول'; $('#aHelp').hidden = true; $('#aPass').autocomplete = m === 'register' ? 'new-password' : 'current-password'; $('#aErr').textContent = ''; }
+document.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => setMode(b.dataset.mode));
+setMode(qp.get('login') ? 'login' : 'register');
+$('#authForm').addEventListener('submit', async e => {
+  e.preventDefault(); $('#aErr').textContent = ''; $('#aBtn').disabled = true;
+  try {
+    const body = { email: $('#aEmail').value.trim(), password: $('#aPass').value };
+    if (MODE === 'register') Object.assign(body, { brand: $('#aBrand').value.trim(), shop: $('#aShop').value.trim(), phone: $('#aPhone').value.trim() });
+    const j = await api('/hub/api/' + MODE, { method: 'POST', body: JSON.stringify(body) });
+    TOKEN = j.token; try { localStorage.setItem('gpaHubToken', TOKEN); } catch (e) {}
+    if (MODE === 'register') location.hash = '#start';
+    await boot();
+  } catch (err) { $('#aErr').textContent = err.message; const d = err.data || {}; if (d.notInSetup) { $('#aHelp').hidden = false; $('#aHelp').innerHTML = `<div class="paybox"><b>مش لاقيين البراند ده عندنا</b><span class="muted" style="font-size:13px">اتأكد إن رابط المتجر زي اللي في اشتراكك مع GPA. لو لسه، كلّمنا ونضيفك في دقايق.</span>${d.whatsapp ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(d.whatsapp)}?text=${encodeURIComponent('عايز أنضم لـ GPA — ' + $('#aBrand').value + ' · ' + $('#aShop').value)}">كلّم GPA واتساب</a>` : ''}</div>`; } } finally { $('#aBtn').disabled = false; }
+});
+
+// ---------------- shell ----------------
+async function boot() {
+  try { const j = await api('/hub/api/me'); ME = j.account; CAT = j.catalog; } catch (e) { return showAuth(); }
+  $('#authView').hidden = true; $('#appView').hidden = false;
+  paintShell();
+  route();
+  setTimeout(() => { if (ME && ME.status !== 'pending') installNag(); }, 1500); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
+}
+const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
+const can = k => !ME || !ME.access || ME.access[k] !== false;
+function paintShell() {
+  $('#sBrand').textContent = ME.brand; $('#sPlan').textContent = planLabel(ME.plan); $('#mBrand').textContent = ME.brand; $('#mPlan').textContent = planLabel(ME.plan);
+  const pend = ME.status === 'pending';
+  document.querySelectorAll('.side [data-tab]').forEach(a => { const t = a.dataset.tab, need = a.dataset.need; a.hidden = pend ? !['settings'].includes(t) : (need ? !can(need) : false); });
+  $('#tStart').hidden = pend || !!(ME.settings || {}).onboardDone;
+  const ob = onboard(); if (!pend) $('#tStart').hidden = !!(ME.settings || {}).onboardDone; setBadge('#bStart', ob.left);
+}
+async function refreshMe() { try { const j = await api('/hub/api/me'); ME = j.account; CAT = j.catalog; paintShell(); } catch (e) {} }
+// what's left to set up, in order, for the apps this brand has
+const SETUP_APPS = ['confirm', 'refund', 'loyalty', 'size', 'profit'];
+function onboard() {
+  const st = ME.settings || {}, L = ME.links || {}, plan = ME.plan || {}, mine = plan.type === 'system' ? ['confirm', 'refund', 'loyalty'] : (plan.apps || []).filter(k => SETUP_APPS.includes(k));
+  const S = [{ k: 'brand', t: 'بيانات البراند', d: 'رابط المتجر ورقم الواتساب علشان نربط أرقامك.', done: !!(ME.shop && ME.phone), go: '#settings', btn: 'كمّل البيانات' }];
+  mine.forEach(k => { const setup = (st.setup || {})[k]; S.push({ k, t: `تركيب ${APPN[k]}`, d: L[k] ? 'مربوط ✓ — أرقامه بتظهر في حسابك.' : setup ? 'طلبك وصل — فريق GPA هيركّبه خلال 24 ساعة وهيكلمك على الواتساب.' : 'إحنا بنركّبه على متجرك ببلاش.', done: !!L[k], wait: !L[k] && !!setup, app: k }); });
+  if (can('assistant')) S.push({ k: 'assistant', t: 'ظبّط المساعد', d: 'اختار الشخصية واللبس والردود على الشحن والاستبدال.', done: !!(ME.assistant || {}).saved, go: '#assistant', btn: 'ظبّطه' });
+  if (can('flow')) S.push({ k: 'flow', t: 'شغّل أول Flow', d: 'ابدأ بالسلة المتروكة — بترجّع أوردرات لوحدها.', done: (ME.flowsActive || 0) > 0, go: '#flows', btn: 'افتح GPA Flow' });
+  S.push({ k: 'numbers', t: 'ظبّط أرقامك', d: 'تكلفة الشحن وهامش الربح علشان نحسبلك الأرقام صح.', done: !!st.numbersSet, go: '#settings', btn: 'ظبّط' });
+  const done = S.filter(x => x.done).length; return { steps: S, done, total: S.length, left: S.length - done, pct: Math.round(done / S.length * 100) };
+}
+function planLabel(p) { if (!p || !p.type) return 'فترة تجربة'; return (p.type === 'apps' && (p.apps || []).length === 1 ? ({ refund: 'GPA Refund', confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', size: 'GPA Size', profit: 'GPA Profit', assistant: 'GPA Assistant' })[p.apps[0]] : PL[p.type] || '') + (p.status === 'active' ? ' · مفعّلة' : p.status === 'trial' ? ' · تجربة مجانية' : ' · مستنية التفعيل'); }
+const TABS = { start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings };
+const NEED = { assistant: 'assistant', flows: 'flow' };
+function route() {
+  if (!ME) return; const t = (location.hash.slice(1).split('/')[0]) || 'overview';
+  document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); closePanel();
+  if (ME.status === 'pending' && t !== 'settings') { viewPending(); return; }
+  if (NEED[t] && !can(NEED[t])) { viewLocked(NEED[t]); mascotTab('apps'); return; }
+  (TABS[t] || viewOverview)(); mascotTab(TABS[t] ? t : 'overview');
+}
+addEventListener('hashchange', route);
+
+// ---------------- overview: real value ----------------
+const APPN = { confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', refund: 'GPA Refund', assistant: 'GPA Assistant', flow: 'GPA Flow', size: 'GPA Size', profit: 'GPA Profit' };
+const APPI = { confirm: 'WA', loyalty: 'LY', refund: 'RF', assistant: 'AI', flow: '⚡', size: 'SZ', profit: 'PR' };
+const MN = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+const mLabel = m => MN[+m.slice(5) - 1] + ' ' + m.slice(0, 4);
+async function viewOverview() {
+  $('#main').innerHTML = `<div class="row"><div><h1>أهلًا ${esc(ME.brand)} 👋</h1><p class="muted">ده اللي تطبيقات GPA عملته للبراند بتاعك — أرقام حقيقية من الأوردرات والطلبات.</p></div><span class="sp"></span><select class="i" id="mPick" style="width:auto" aria-label="الشهر"></select></div><div class="skel"></div><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`;
+  const opts = []; const d = new Date(); for (let i = 0; i < 12; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)).toISOString().slice(0, 7); opts.push(`<option value="${x}" ${x === MONTH ? 'selected' : ''}>${mLabel(x)}</option>`); }
+  $('#mPick').innerHTML = opts.join(''); $('#mPick').onchange = e => { MONTH = e.target.value; viewOverview(); };
+  let j; try { j = await api('/hub/api/summary?month=' + MONTH); } catch (e) { $('#main').insertAdjacentHTML('beforeend', `<p class="err">${esc(e.message)}</p>`); return; }
+  const S = j.current, H = j.history, mx = Math.max(1, ...H.map(x => x.total)); LASTSUM = S; if (MTAB === 'overview') { MTIPS = mascotTips('overview'); mascotSay(0); }
+  const roi = S.fee ? `<div class="roi"><span>اشتراكك الشهر ده</span><b class="en">${LE(S.fee)}</b><span>كل جنيه دفعته رجعلك <b class="en" style="font-size:26px;color:var(--y)">${S.roi}×</b></span></div>` : `<div class="roi"><span>أنت في فترة التجربة</span><b style="font-size:22px">كل الأرقام دي من غير ما تدفع حاجة</b><a class="btn btn-y btn-sm" href="#apps">اختار باقتك</a></div>`;
+  const cards = Object.keys(S.apps).map(k => appCard(k, S.apps[k])).join('');
+  const missing = ['confirm', 'loyalty', 'refund', 'assistant', 'flow'].filter(k => !S.apps[k]).map(k => `<div class="card app-card off"><div class="top"><span class="ic">${APPI[k]}</span><b>${APPN[k]}</b><span class="sp"></span><span class="pill off">مش مفعّل</span></div><p class="muted">${MISS[k]}</p><a class="btn btn-ghost btn-sm" href="${k === 'flow' ? '#flows' : k === 'assistant' ? '#assistant' : '#apps'}">فعّله</a></div>`).join('');
+  $('#main').innerHTML = `<div class="row"><div><h1>أهلًا ${esc(ME.brand)} 👋</h1><p class="muted">ده اللي تطبيقات GPA عملته للبراند بتاعك — أرقام حقيقية من الأوردرات والطلبات.</p></div><span class="sp"></span><a class="btn btn-ghost btn-sm" href="#report/${MONTH}">📄 تقرير الشهر</a><select class="i" id="mPick" style="width:auto" aria-label="الشهر">${opts.join('')}</select></div>
+  ${(() => { const ob = onboard(); return !(ME.settings || {}).onboardDone && ob.left ? `<a class="card row" href="#start" style="text-decoration:none;color:inherit;border-color:var(--ink);box-shadow:0 0 0 3px var(--y)"><span style="font-size:26px">🚀</span><div style="display:grid;gap:6px;flex:1"><b>كمّل تجهيز حسابك — ${ob.done} من ${ob.total}</b><div class="prog"><i style="width:${ob.pct}%"></i></div></div><span class="btn btn-y btn-sm">كمّل</span></a>` : ''; })()}
+  <section class="hero"><div style="display:grid;gap:12px"><span style="opacity:.8">GPA جابلك / وفّرلك في ${mLabel(MONTH)}</span><div class="big en">${Number(S.total).toLocaleString('en-US')} <small>ج.م</small></div><p>${S.total ? 'فلوس دخلت أو فضلت جوه البراند بسبب التطبيقات. التفاصيل تحت لكل تطبيق.' : 'لسه مفيش أرقام الشهر ده. أول ما الأوردرات تبدأ تعدي على التطبيقات هتظهر هنا.'}</p>
+    <div class="bars" aria-label="آخر 6 شهور">${H.map(x => `<div><i class="${x.month === MONTH ? 'cur' : ''}" style="height:${Math.round(x.total / mx * 80) + 3}px" title="${mLabel(x.month)}: ${LE(x.total)}"></i><span>${MN[+x.month.slice(5) - 1].slice(0, 3)}</span></div>`).join('')}</div></div>${roi}</section>
+  <div class="grid">${cards}</div>
+  ${upgradeCard()}`;
+  $('#mPick').onchange = e => { MONTH = e.target.value; viewOverview(); };
+}
+const MISS = { confirm: 'أكّد الأوردرات الكاش على الواتساب، واعرض Upsell بعد التأكيد.', loyalty: 'نقاط وكارت باسم البراند يخلي العميل يرجع يشتري.', refund: 'صفحة استبدال واسترجاع، والاستبدال بيفضّل الفلوس جوه البراند.', assistant: 'شخصية بتتكلم مع العملاء على متجرك، بتقترح وبتبيع.', flow: 'رسايل أوتوماتيك: سلة متروكة، عيد ميلاد، عميل غاب.' };
+function appCard(k, a) {
+  const est = (a.estimated || []).length ? ' <span class="pill wait" title="محسوبة من إعداداتك">≈ تقديري</span>' : '';
+  let story = '', rows = [];
+  if (k === 'confirm') { story = `${a.upsells} عميل قبل عرض الـ Upsell وجابوا <b>${LE(a.upsellRevenue)}</b>، و${a.cancelled} أوردر اتلغى قبل الشحن فوفّرت <b>${LE(a.shippingSaved)}</b> شحن رايح جاي.`; rows = [['أوردرات اتبعتلها تأكيد', a.orders], ['اتأكدت', a.confirmed], ['اتلغت قبل الشحن', a.cancelled], ['مردوش', a.noReply]]; }
+  if (k === 'loyalty') { story = `${a.repeatOrders} أوردر من عملاء رجعوا يشتروا تاني بسبب النقاط = <b>${LE(a.repeatRevenue)}</b>.`; rows = [['أوردرات الأعضاء', a.memberOrders], ['أعضاء جداد', a.newMembers], ['مكافآت اتصرفت', a.rewardsUsed]]; }
+  if (k === 'refund') { story = a.perItem ? `من ${a.requests} طلب، <b>${a.exchanges} استبدال بدل استرجاع</b>. ${a.exchangesDone} اتنفذوا فـ <b>${LE(a.keptRevenue)}</b> فضلوا جوه البراند بدل ما يترجعوا.` : `من ${a.requests} طلب، ${a.exchanges} استبدال بدل استرجاع. <a href="#settings">حط متوسط سعر القطعة</a> علشان نحسبلك الفلوس اللي فضلت.`; rows = [['طلبات', a.requests], ['استبدال', a.exchanges], ['استرجاع', a.refunds]]; }
+  if (k === 'assistant') { story = `${a.chats} عميل اتكلم مع المساعد، ${a.addedToCart} ضافوا للشنطة منه، و${a.orders} أوردر اتعمل عن طريقه بـ <b>${LE(a.revenue)}</b>.`; rows = [['محادثات', a.chats], ['رسايل', a.messages], ['إضافة للشنطة', a.addedToCart], ['أوردرات', a.orders]]; }
+  if (k === 'flow') { story = `${a.sent} رسالة أوتوماتيك اتبعتت، و${a.recovered} عميل رجع اشترى بعدها بـ <b>${LE(a.revenue)}</b>.`; rows = [['رسايل', a.sent], ['عملاء رجعوا', a.recovered]]; }
+  return `<div class="card app-card"><div class="top"><span class="ic">${APPI[k]}</span><b>${APPN[k]}</b><span class="sp"></span><span class="pill ok">شغّال</span></div><div class="val en">${LE(a.value)}${est}</div><p class="story">${story}</p><ul>${rows.map(r => `<li><span>${r[0]}</span><b>${Number(r[1] || 0).toLocaleString('en-US')}</b></li>`).join('')}</ul></div>`;
+}
+
+// ---------------- apps & plans ----------------
+let PICK = null;
+function viewApps() {
+  const A = CAT.apps, cur = ME.pk || {};
+  if (!PICK) PICK = { type: cur.type || 'apps', apps: new Set(cur.type === 'system' ? [] : cur.apps || []) };
+  const DESC = { refund: 'صفحة استبدال واسترجاع باسم البراند، المخزون بيتظبط لوحده.', size: 'العميل يكتب طوله ووزنه ويطلعله مقاسه.', loyalty: 'نقاط ومستويات وكارت ولاء باسم البراند.', confirm: 'تأكيد الأوردرات الكاش على الواتساب + Upsell.', profit: 'صافي ربحك الحقيقي من الأوردرات وإعلانات ميتا.', assistant: 'شخصية بتتكلم وبتتحرك على متجرك، بتقترح وبتبيع.' };
+  const cards = Object.keys(A).map(k => { const on = PICK.type !== 'system' && PICK.apps.has(k); return `<div class="card pk ${on ? 'on' : ''}" data-app="${k}" role="checkbox" aria-checked="${on}" tabindex="0"><span class="chk">${on ? '✓' : ''}</span><div class="row" style="padding-inline-start:34px"><span class="ic">${APPI[k] || 'AI'}</span><b>${esc(A[k].name)}</b>${k === 'assistant' ? '<span class="pill wait">جديد</span>' : ''}</div><p class="muted" style="font-size:15px">${DESC[k] || ''}</p><div class="price en">${A[k].price} <span style="font:500 14px var(--font)">ج.م/شهر</span></div>${A[k].note ? `<span class="muted" style="font-size:13px">${A[k].note === '390 above 500 orders/month' ? '390 ج.م فوق 500 أوردر في الشهر' : A[k].note === 'from 350 for small stores' ? 'بيبدأ من 350 للمتاجر الصغيرة' : esc(A[k].note)}</span>` : ''}</div>`; }).join('');
+  $('#main').innerHTML = `<div><h1>التطبيقات والباقات</h1><p class="muted">اختار اللي محتاجه. أول 14 يوم ببلاش، ومن غير عقد.</p></div>
+  ${cur.status === 'requested' ? `<div class="banner">⏳ طلبت <b>${PL[cur.type]}</b> بـ <b class="en">${LE(cur.price)}</b> — هنفعّلها خلال 24 ساعة ونكلمك على الواتساب.</div>` : cur.status === 'active' ? `<div class="banner" style="background:#e3f6ea;border-color:#a8dcb9">✓ باقتك الحالية: <b>${PL[cur.type]}</b> بـ <b class="en">${LE(cur.price)}</b></div>` : ''}
+  <div class="card pk system ${PICK.type === 'system' ? 'on' : ''}" data-system="1" role="checkbox" aria-checked="${PICK.type === 'system'}" tabindex="0"><span class="chk">${PICK.type === 'system' ? '✓' : ''}</span><div class="row" style="padding-inline-start:34px"><b style="font-size:22px">GPA System</b><span class="pill" style="background:var(--y);color:var(--ink)">الأوفر</span></div><p class="muted">كل التطبيقات الستة + GPA Assistant + GPA Flow. قيمتهم لوحدهم <span class="en">${LE(Object.values(A).reduce((s, x) => s + x.price, 0))}</span>.</p><div class="price en" style="color:var(--y)">${CAT.system.price} <span style="font:500 14px var(--font);color:#fff">ج.م/شهر</span></div></div>
+  <h2>أو اختار تطبيقات</h2><p class="muted" style="margin-top:-12px">أي تطبيقين من (Refund, Size, Loyalty, Profit) بـ ${CAT.bundles[2]}، وأي 3 بـ ${CAT.bundles[3]} في الشهر.</p>
+  <div class="grid">${cards}</div>
+  <div class="total" id="tot"></div>`;
+  drawTotal();
+}
+function calc() {
+  if (PICK.type === 'system') return { type: 'system', apps: [], price: CAT.system.price, label: 'GPA System' };
+  const apps = [...PICK.apps], b = apps.filter(a => CAT.bundleApps.includes(a)), rest = apps.filter(a => !CAT.bundleApps.includes(a));
+  const full = apps.reduce((s, a) => s + CAT.apps[a].price, 0);
+  if (CAT.bundles[b.length]) { const price = CAT.bundles[b.length] + rest.reduce((s, a) => s + CAT.apps[a].price, 0); return { type: 'bundle', apps, price, full, label: `باقة ${b.length} تطبيقات${rest.length ? ' + ' + rest.map(a => CAT.apps[a].name.replace('GPA ', '')).join(' + ') : ''}` }; }
+  return { type: 'apps', apps, price: full, full, label: apps.length ? apps.length + ' تطبيق' : 'اختار تطبيق' };
+}
+function drawTotal() {
+  const c = calc(), save = c.full && c.full > c.price ? `<span>وفّرت <b class="en" style="font-size:18px">${LE(c.full - c.price)}</b></span>` : '';
+  const sys = CAT.system.price, hint = c.type !== 'system' && c.price >= sys - 150 && c.apps.length ? `<span style="color:#ffe98f">💡 GPA System بـ ${sys} فيه كل التطبيقات</span>` : '';
+  $('#tot').innerHTML = `<span>${esc(c.label)}</span><b class="en">${LE(c.price)}</b><span>/ شهر</span>${save}${hint}<span class="sp"></span><button class="btn btn-y" id="askPlan" ${(!c.apps.length && c.type !== 'system') ? 'disabled' : ''}>اطلب الباقة دي</button>`;
+}
+// ---------------- assistant ----------------
+let AS = null, ASPK = '', SNIP = '';
+async function viewAssistant() {
+  $('#main').innerHTML = '<div class="skel" style="height:420px"></div>';
+  let j; try { j = await api('/hub/api/assistant'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  AS = j.assistant; ASPK = j.pk; SNIP = j.script; const f = AS.faq || {}; NAMEOPEN = false;
+  if (!['girl', 'boy'].includes(AS.character)) { AS.character = AS.character === 'boy2' ? 'boy' : 'girl'; if (['ميرا', 'كريم'].includes(AS.nameAr)) { AS.nameAr = DEFNAME[AS.character][0]; AS.name = DEFNAME[AS.character][1]; } }
+  OUTTAB = AS.outfit === 'product' && AS.wear ? 'product' : AS.outfit === 'custom' && AS.custom ? 'custom' : 'preset'; if (OUTTAB === 'preset') LASTPRESET = AS.outfit || 'navy';
+  const HJ = window.NourCharacter ? window.NourCharacter.HIJABS : {};
+  const HL = { sand: 'بيج', rose: 'روز', navy: 'كحلي', black: 'أسود', white: 'أبيض' };
+  $('#main').innerHTML = `<div class="row"><div><h1>GPA Assistant</h1><p class="muted">شخصية بتتحرك وبتتكلم مع عملائك على المتجر: بتقترح منتجات، بتضيف للشنطة، وبترد على الشحن والاستبدال والمقاسات. كل أوردر بيتعمل عن طريقها بيتحسب في أرقامك.</p></div><span class="sp"></span>${j.enabled ? '<span class="pill ok">شغّال</span>' : '<span class="pill off">مش في باقتك</span>'}</div>
+  <div class="asst">
+    <div class="stage" aria-label="معاينة"><div class="bub" id="bub">أهلًا بيك في ${esc(ME.brand)}! أنا ${esc(AS.nameAr || 'نور')} 👋</div><div class="nr" id="pv"></div></div>
+    <div style="display:grid;gap:16px">
+      <div class="card" style="display:grid;gap:12px"><b>الشخصية</b><div class="opts" id="oChar"><button class="opt ${!AS.character || AS.character === 'girl' ? 'on' : ''}" data-char="girl">👩 نور</button><button class="opt ${AS.character === 'boy' ? 'on' : ''}" data-char="boy">👨 آدم</button></div>
+        ${nameBlock()}
+        <b>اللبس</b><div class="seg" id="oTab" role="tablist"><button data-otab="preset" class="${OUTTAB === 'preset' ? 'on' : ''}">👔 جاهز</button><button data-otab="product" class="${OUTTAB === 'product' ? 'on' : ''}">👕 من منتجاتك</button><button data-otab="custom" class="${OUTTAB === 'custom' ? 'on' : ''}">🎨 Custom</button></div>
+        <div id="oBody" style="display:grid;gap:10px"></div>
+        <div id="hjBox" style="display:${/^boy/.test(AS.character) ? 'none' : 'grid'};gap:10px"><label class="row" style="font-weight:600"><input type="checkbox" id="hj" ${AS.hijab ? 'checked' : ''} style="width:20px;height:20px"> محجبة</label><div class="opts" id="oHj" style="display:${AS.hijab ? 'flex' : 'none'}">${Object.keys(HJ).map(k => `<button class="opt ${AS.hijabColor === k ? 'on' : ''}" data-hj="${k}"><span class="sw" style="background:${HJ[k][0]}"></span>${HL[k] || k}</button>`).join('')}</div></div>
+        <div class="row"><button class="btn btn-ghost btn-sm" id="pvTalk">▶ خليها تتكلم</button><button class="btn btn-ghost btn-sm" id="pvWave">👋 سلام</button><button class="btn btn-ghost btn-sm" id="pvThink">🤔 تفكير</button></div>
+        <p class="hint">🎙️ الصوت: GPA بيسجّل صوت بشري حقيقي للشخصيتين، وبيشتغل لوحده على متجرك. الجمل اللي مش متسجّلة بتظهر مكتوبة بس.</p>
+      </div>
+      <div class="card" style="display:grid;gap:12px"><b>المساعد يرد بإيه؟</b>
+        <label class="f">الشحن والتوصيل<textarea class="i" id="fShip" placeholder="مثال: الشحن لكل المحافظات خلال 2-4 أيام بـ 60 جنيه، ومجاني فوق 1,500.">${esc(f.shipping || '')}</textarea></label>
+        <label class="f">الاستبدال والاسترجاع<textarea class="i" id="fRet" placeholder="مثال: تقدر تستبدل خلال 14 يوم من الاستلام.">${esc(f.returns || '')}</textarea></label>
+        <label class="f">المقاسات<textarea class="i" id="fSize" placeholder="مثال: المقاسات مظبوطة، ولو بين مقاسين خد الأكبر.">${esc(f.sizes || '')}</textarea></label>
+        <label class="f">طرق الدفع<textarea class="i" id="fPay" placeholder="مثال: كاش عند الاستلام، فيزا، أو إنستاباي.">${esc(f.payment || '')}</textarea></label>
+        <div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">واتساب خدمة العملاء<input class="i" id="aWa" value="${esc(AS.whatsapp || '')}" dir="ltr" inputmode="tel"></label><label class="f">صفحة الاستبدال (لو عندك)<input class="i" id="aRf" value="${esc(AS.refundUrl || '')}" dir="ltr" placeholder="/pages/gpa-refund"></label></div>
+        <label class="row" style="font-weight:600"><input type="checkbox" id="aAi" ${AS.ai ? 'checked' : ''} style="width:20px;height:20px"> يرد بالذكاء الاصطناعي على أي سؤال تاني (من معلومات متجرك بس)</label>
+        <label class="row" style="font-weight:600"><input type="checkbox" id="aOn" ${AS.on !== false ? 'checked' : ''} style="width:20px;height:20px"> المساعد ظاهر على المتجر</label>
+        <div class="row"><button class="btn btn-y" id="saveAs">احفظ</button></div>
+      </div>
+    </div>
+  </div>`;
+  drawOutfit(); drawChar();
+}
+// ---------------- onboarding ----------------
+async function viewStart() {
+  await refreshMe(); const ob = onboard(), plan = ME.plan || {};
+  const trial = plan.status === 'trial' && plan.trialEnds ? `<span class="pill wait">تجربة مجانية لحد ${new Date(plan.trialEnds).toLocaleDateString('ar-EG', { day: 'numeric', month: 'long' })}</span>` : '';
+  $('#main').innerHTML = `<div class="row"><div><h1>أهلًا بيك في GPA يا ${esc(ME.brand)} 👋</h1><p class="muted">${ob.left ? `فاضل ${ob.left} ${ob.left === 1 ? 'خطوة' : 'خطوات'} ويبقى حسابك جاهز ويبدأ يحسبلك كل جنيه.` : 'حسابك جاهز 🎉 كل حاجة شغالة.'}</p></div><span class="sp"></span>${trial}</div>
+  <div class="card" style="display:grid;gap:12px"><div class="row"><b>${ob.done} من ${ob.total}</b><span class="sp"></span><span class="muted en">${ob.pct}%</span></div><div class="prog"><i style="width:${ob.pct}%"></i></div></div>
+  <div class="obs">${ob.steps.map((x, i) => `<div class="card ob ${x.done ? 'done' : x.wait ? 'wait' : ''}"><span class="n">${x.done ? '✓' : x.wait ? '⏳' : i + 1}</span><div style="display:grid;gap:2px;flex:1"><b>${esc(x.t)}</b><span class="muted" style="font-size:14px">${esc(x.d)}</span></div>${x.done ? '' : x.app ? (x.wait ? '' : `<button class="btn btn-y btn-sm" data-setup="${x.app}">ركّبوهولي</button>`) : `<a class="btn btn-ghost btn-sm" href="${x.go}">${esc(x.btn)}</a>`}</div>`).join('')}</div>
+  ${installCard()}
+  ${ob.left ? '' : '<div class="row"><button class="btn btn-y" id="obDone">تمام، ودّيني للأرقام</button></div>'}`;
+}
+function viewPending() {
+  clearTimeout(viewPending.t); viewPending.t = setTimeout(async function chk() { if (!ME || ME.status !== 'pending') return; await refreshMe(); if (ME.status !== 'pending') { toast('حسابك اتأكد ✓'); route(); installNag(); } else viewPending.t = setTimeout(chk, 10000); }, 10000);
+  $('#main').innerHTML = `<div class="card lock"><span class="big">⏳</span><h1>حسابك مستني تأكيد GPA</h1><p class="muted">لقينا البراند بتاعك عندنا، بس رقم الواتساب اللي كتبته مش زي اللي في اشتراكك. فريق GPA هيأكد إنه إنت ويفتح حسابك — عادةً خلال ساعات.</p><p class="muted" style="font-size:14px">لو كتبت رقم غلط، غيّره من <a href="#settings">الإعدادات</a> أو كلّمنا.</p></div>`;
+}
+// what to add next, for the apps this brand already has
+const UPG = {
+  refund: ['loyalty', 'العملاء اللي استبدلوا بدل ما يسترجعوا ممكن يرجعوا يشتروا تاني — GPA Loyalty بيخليهم يرجعوا بالنقاط.'],
+  confirm: ['refund', 'أكّدت الأوردر؟ خلّي الاستبدال كمان سهل بدل المرتجع — GPA Refund بيحوّل نص المرتجعات لاستبدال.'],
+  loyalty: ['assistant', 'عملاؤك بيرجعوا — خلّي GPA Assistant يبيعلهم على المتجر ويقترح عليهم.'],
+  size: ['refund', 'المقاس الصح بيقلل المرتجع، و GPA Refund بيحوّل الباقي لاستبدال.'],
+  profit: ['confirm', 'اعرف ربحك الحقيقي، وقلّل الأوردرات اللي بتتلغى بـ GPA Confirm.']
+};
+function upgradeCard() {
+  const plan = ME.plan || {}; if (plan.type === 'system') return '';
+  const mine = Object.keys(ME.links || {}).concat(plan.apps || []), first = mine.find(k => UPG[k]), sug = first ? UPG[first] : ['assistant', 'زوّد مبيعاتك بـ GPA Assistant.'];
+  return `<div class="card row" style="background:linear-gradient(135deg,#121212,#2a2a2a);color:#fff;border-color:#121212"><span style="font-size:30px">⬆️</span><div style="display:grid;gap:4px;flex:1"><b>رقّي باقتك</b><span style="opacity:.85;font-size:14px">${sug[1]}</span><span style="opacity:.7;font-size:13px">أو خد كل التطبيقات + GPA Assistant + GPA Flow في <b style="color:var(--y)">GPA System بـ 880</b> بس.</span></div><a class="btn btn-y btn-sm" href="#apps" data-addapp="${sug[0]}">ضيف ${APPN[sug[0]] || sug[0]}</a><a class="btn btn-sm" style="background:#fff;color:#111" href="#apps" data-addsys="1">GPA System</a></div>`;
+}
+// ---------------- install the app (for notifications) ----------------
+function installNag(force) {
+  if (standalone() || $('#instNag')) return; let snooze = 0; try { snooze = +localStorage.getItem('gpaInstSnooze') || 0; } catch (e) {}
+  if (!force && Date.now() < snooze) return;
+  const ios = isIOS(), w = document.createElement('div'); w.className = 'payw'; w.id = 'instNag';
+  w.innerHTML = `<div class="card" role="dialog" aria-label="نزّل تطبيق GPA"><b style="font-size:20px">⚠️ نزّل تطبيق GPA علشان التنبيهات</b><p class="muted" style="font-size:14px">طلبات الاستبدال، الفواتير، والأوردرات اللي رجعت — بتوصلك إشعار على الموبايل بس لو التطبيق متنزّل.</p>
+    <ol style="display:grid;gap:8px;padding-inline-start:20px;font-size:15px">${ios ? '<li>افتح الصفحة دي من <b>Safari</b></li><li>دوس على زرار <b>المشاركة ⬆️</b> تحت</li><li>اختار <b>Add to Home Screen</b> ← <b>Add</b></li><li>افتح GPA من الشاشة الرئيسية ودوس <b>فعّل الإشعارات</b></li>' : '<li>افتح الصفحة دي من <b>Chrome</b></li><li>دوس <b>⋮</b> فوق ← <b>Install app</b> (أو Add to Home screen)</li><li>افتح GPA من الشاشة الرئيسية</li><li>دوس <b>فعّل الإشعارات</b> ← <b>Allow</b></li>'}</ol>
+    <div class="row">${INSTALL ? '<button class="btn btn-y" data-install>نزّل دلوقتي</button>' : ''}${'Notification' in window && Notification.permission === 'default' ? '<button class="btn btn-ghost" id="askNotif">🔔 فعّل الإشعارات</button>' : ''}<span class="sp"></span><button class="btn btn-ghost btn-sm" id="instLater">فكّرني بعدين</button></div></div>`;
+  document.body.appendChild(w);
+}
+// ---------------- an app that isn't in the plan ----------------
+const LOCK = { assistant: ['🤖', 'GPA Assistant', 'شخصية بتتحرك وبتتكلم مع عملائك على المتجر: بتقترح منتجات، بتضيف للشنطة، وبترد على الشحن والاستبدال. كل أوردر بيتعمل عن طريقها بيتحسب في أرقامك.', 340], flow: ['⚡', 'GPA Flow', 'رسايل واتساب وإيميل أوتوماتيك بتبنيها بنفسك: سلة متروكة، عملاء غابوا، عيد ميلاد… وكل جنيه بيرجع بيتحسب.', 0], refund: ['📦', 'GPA Refund', 'صفحة استبدال واسترجاع باسم البراند، والطلبات توصلك هنا: توافق بضغطة والمخزون يتظبط لوحده.', 280] };
+function viewLocked(k) {
+  const L = LOCK[k] || ['🔒', k, '', 0];
+  $('#main').innerHTML = `<div class="card lock"><span class="big">${L[0]}</span><h1>${L[1]} مش في باقتك</h1><p class="muted">${L[2]}</p><div class="row">${L[3] ? `<a class="btn btn-y" href="#apps" data-addapp="${k}">ضيفه لباقتي · <span class="en">${L[3]} ج.م</span></a>` : ''}<a class="btn ${L[3] ? 'btn-ghost' : 'btn-y'}" href="#apps" data-addsys="1">⭐ GPA System — كل حاجة بـ <span class="en">880</span></a></div><span class="muted" style="font-size:13px">${k === 'flow' ? 'GPA Flow جزء من GPA System.' : 'أو خده مع كل التطبيقات في GPA System.'}</span></div>`;
+}
+// ---------------- invoices ----------------
+const IVS = { paid: ['ok', 'مدفوعة ✓'], review: ['wait', 'بنراجع الدفع'], due: ['off', 'مستحقة'], free: ['ok', 'مجانية'] };
+let PAIDCHECK = qp.get('paid') === '1';
+async function viewBilling() {
+  if (PAIDCHECK) { PAIDCHECK = false; waitPaid(); }
+  $('#main').innerHTML = '<div class="skel"></div>';
+  let j; try { j = await api('/hub/api/invoices'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const P = j.pay || {}, due = j.invoices.filter(x => x.status === 'due');
+  $('#main').innerHTML = `<div class="row"><div><h1>الفواتير</h1><p class="muted">نفس فاتورتك عند GPA: كل تطبيق + أي إضافة مرة واحدة. الدفع لحد يوم ${j.dueDay} في الشهر بفودافون كاش أو InstaPay.</p></div></div>
+  ${due.length ? (j.online ? `<div class="paynow"><div class="row"><b style="font-size:20px">عليك <span class="en" style="color:var(--y)">${LE(due.reduce((t, x) => t + x.total, 0))}</span></b><span class="sp"></span><button class="btn btn-y" id="payNow">💳 ادفع دلوقتي</button></div><div class="methods"><span>💳 كارت</span><span>📱 فودافون كاش ومحافظ</span><span>🏪 فوري</span></div><span style="opacity:.75;font-size:13px">الدفع بيتسجّل لوحده أول ما يتم، والباقة تتفعّل على طول — من غير ما تبعتلنا حاجة.</span></div>
+    <details class="card"><summary style="cursor:pointer;font-weight:600">حوّلت فودافون كاش أو InstaPay؟</summary><div class="paybox" style="margin-top:12px">${payManual(P, due)}</div></details>`
+    : `<div class="card paybox"><b style="font-size:20px">عليك ${LE(due.reduce((t, x) => t + x.total, 0))}</b>${payManual(P, due)}</div>`) : ''}
+  ${j.invoices.some(x => x.status === 'review') ? '<div class="banner">⏳ بنراجع التحويل — أول ما يتأكد هيجيلك إشعار.</div>' : ''}${(() => { clearTimeout(viewBilling.t); if (j.invoices.some(x => x.status === 'review')) viewBilling.t = setTimeout(() => { if (location.hash.slice(1) === 'billing') { viewBilling(); pollNotes(); } }, 6000); return ''; })()}
+  ${pointsCard(j.points)}
+  <div style="display:grid;gap:12px">${j.invoices.map(x => `<div class="card inv"><div class="row"><b>${mLabel(x.month)}</b><span class="sp"></span><span class="pill ${IVS[x.status][0]}">${IVS[x.status][1]}</span></div>${x.lines.map(l => `<div class="ivl"><span>${esc(l.label)}${l.once ? ' <span class="muted" style="font-size:12px">(مرة واحدة)</span>' : ''}</span><b class="en">${LE(l.amount)}</b></div>`).join('') || '<span class="muted">مفيش رسوم.</span>'}<div class="row"><span class="muted">الإجمالي</span><span class="sp"></span><b class="en" style="font-size:20px">${LE(x.total)}</b></div></div>`).join('')}</div>`;
+}
+const paySim = j => (window.__gpaPaySim ? window.__gpaPaySim(j) : toast('الدفع أونلاين مش متاح'));
+function payManual(P, due) {
+  const sum = due.reduce((t, x) => t + x.total, 0);
+  return `<ol class="paysteps" style="display:grid;gap:10px;padding-inline-start:20px">
+      <li>حوّل <b class="en">${LE(sum)}</b> على:<div class="grid" style="margin-top:8px">${P.wallet ? `<div class="card" style="padding:12px"><span class="muted" style="font-size:13px">📱 فودافون كاش</span><div class="en" style="font-weight:800;font-size:18px">${esc(P.wallet)}</div></div>` : ''}${P.instapay ? `<div class="card" style="padding:12px"><span class="muted" style="font-size:13px">⚡ InstaPay</span><div class="en" style="font-weight:800;font-size:18px">${esc(P.instapay)}</div></div>` : ''}</div>${P.name ? `<span class="muted" style="font-size:13px">باسم ${esc(P.name)}</span>` : ''}</li>
+      <li>ارفع صورة الإيصال (سكرين شوت) واكتب الرقم اللي حوّلت منه.</li>
+      <li>فريق GPA بيأكد وبيجيلك إشعار — والنقاط بتتحسب.</li></ol>
+    <div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">دفعت بـ<select class="i" id="pMeth"><option>فودافون كاش</option><option>InstaPay</option></select></label><label class="f">حوّلت من رقم<input class="i" id="pFrom" dir="ltr" inputmode="tel" maxlength="40" placeholder="01xxxxxxxxx"></label></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">رقم العملية (اختياري)<input class="i" id="pRef" dir="ltr" maxlength="80"></label><label class="f">صورة الإيصال<input class="i" id="pRcpt" type="file" accept="image/*"></label></div>
+    <div class="row">${due.map(x => `<button class="btn btn-y" data-paid="${x.month}">✓ حوّلت فاتورة ${mLabel(x.month)}</button>`).join('')}${P.whatsapp ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(P.whatsapp)}?text=${encodeURIComponent('إيصال دفع GPA — ' + ME.brand)}">أو ابعت الإيصال واتساب</a>` : ''}</div>`;
+}
+function pointsCard(pt) {
+  if (!pt) return ''; const pct = Math.round(pt.progress / pt.per * 100);
+  return `<div class="card" style="display:grid;gap:10px"><div class="row"><b>🎁 نقاط GPA</b><span class="sp"></span><span class="muted en">${Number(pt.total).toLocaleString('en-US')} نقطة</span></div><p class="muted" style="font-size:14px">كل <b class="en">${pt.per.toLocaleString('en-US')}</b> ج.م بتدفعها = <b>خصم 50%</b> على الشهر اللي بعده.</p><div class="prog"><i style="width:${pct}%"></i></div><div class="row" style="font-size:14px"><span>${pt.progress.toLocaleString('en-US')} / ${pt.per.toLocaleString('en-US')}</span><span class="sp"></span><span class="muted">باقي <b class="en">${LE(pt.left)}</b> وتاخد 50%</span></div>${(pt.rewards || []).length ? `<div class="row">${pt.rewards.slice(-3).map(m => `<span class="pill ok">🎁 50% على ${mLabel(m)}</span>`).join('')}</div>` : ''}</div>`;
+}
+// receipt photo → ≤1200px JPEG so it uploads fast on mobile data
+function shrink(file) { return new Promise((res, rej) => { const img = new Image(), u = URL.createObjectURL(file); img.onload = () => { const k = Math.min(1, 1200 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); let q = .8, d = c.toDataURL('image/jpeg', q); while (d.length > 750000 && q > .3) { q -= .15; d = c.toDataURL('image/jpeg', q); } res(d); }; img.onerror = () => rej(new Error('الصورة مش مقروءة')); img.src = u; }); }
+// back from the payment page: wait for the payment to land (the callback marks it paid on the server)
+window.__gpaWaitPaid = () => waitPaid();
+async function waitPaid() {
+  const w = document.createElement('div'); w.className = 'payw'; w.innerHTML = '<div class="card" style="text-align:center"><b style="font-size:20px">⏳ بنأكد الدفع…</b><p class="muted">ثواني والفاتورة تتعلم مدفوعة لوحدها.</p></div>'; document.body.appendChild(w);
+  for (let i = 0; i < 25; i++) { await new Promise(r => setTimeout(r, i ? 2500 : 600)); try { const j = await api('/hub/api/invoices'); if (!j.invoices.some(x => x.status === 'due')) { w.querySelector('.card').innerHTML = '<b style="font-size:22px">✓ الدفع وصل</b><p class="muted">شكرًا! باقتك شغالة.</p><button class="btn btn-y" data-close-pay>تمام</button>'; await refreshMe(); pollNotes(); viewBilling(); return; } } catch (e) {} }
+  w.querySelector('.card').innerHTML = '<b>لسه مستنيين تأكيد البنك</b><p class="muted">أول ما يوصل هيجيلك تنبيه. لو الفلوس اتخصمت ومتأكدتش خلال ساعة كلّمنا.</p><button class="btn btn-ghost" data-close-pay>تمام</button>';
+}
+// ---------------- monthly report (print / PDF / CSV) ----------------
+let REPDATA = null;
+async function viewReport() {
+  const m = location.hash.split('/')[1] || MONTH; $('#main').innerHTML = '<div class="skel"></div>';
+  let j; try { j = await api('/hub/api/summary?month=' + m); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const S = j.current, rows = Object.keys(S.apps).map(k => [APPN[k] || k, S.apps[k].value, REPL[k] ? REPL[k](S.apps[k]) : '']); REPDATA = { m, S, rows };
+  const mx = Math.max(1, ...j.history.map(x => x.total));
+  $('#main').innerHTML = `<div class="row noprint"><a class="btn btn-ghost btn-sm" href="#overview">→ رجوع</a><span class="sp"></span><button class="btn btn-ghost btn-sm" id="repCsv">⬇️ CSV</button><button class="btn btn-y btn-sm" id="repPrint">🖨️ اطبع / PDF</button></div>
+  <div class="rep"><div class="row"><img src="/gpa-logo.png" alt="" width="40" height="40"><div><h1 style="font-size:26px">تقرير ${esc(ME.brand)}</h1><span class="muted">${mLabel(m)}</span></div></div>
+    <div class="grid"><div class="card" style="background:#121212;color:#fff"><span style="opacity:.8">GPA جابلك / وفّرلك</span><div class="en" style="font:800 40px var(--latin);color:var(--y)">${LE(S.total)}</div></div><div class="card"><span class="muted">الاشتراك</span><div class="en" style="font:800 30px var(--latin)">${LE(S.fee || 0)}</div><span class="muted">${S.roi ? `كل جنيه رجعلك <b class="en">${S.roi}×</b>` : 'فترة تجربة'}</span></div></div>
+    <table><thead><tr><th>التطبيق</th><th>التفاصيل</th><th style="text-align:end">القيمة</th></tr></thead><tbody>${rows.map(r => `<tr><td><b>${esc(r[0])}</b></td><td class="muted" style="font-size:14px">${esc(r[2])}</td><td class="n">${LE(r[1])}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">لسه مفيش أرقام الشهر ده.</td></tr>'}</tbody></table>
+    <div><b>آخر 6 شهور</b><div class="bars" style="height:120px;margin-top:10px">${j.history.map(x => `<div style="color:var(--muted)"><i style="height:${Math.round(x.total / mx * 90) + 3}px;${x.month === m ? 'background:var(--ink)' : ''}"></i><span>${MN[+x.month.slice(5) - 1].slice(0, 3)}</span></div>`).join('')}</div></div>
+    <p class="muted" style="font-size:12px">الأرقام من الأوردرات والطلبات اللي عدّت على تطبيقات GPA. القيم المكتوب جنبها "تقديري" محسوبة من إعداداتك (الشحن، الهامش، متوسط القطعة).</p></div>`;
+}
+const REPL = { confirm: a => `${a.upsells || 0} upsell · ${a.cancelled || 0} أوردر اتلغى قبل الشحن`, loyalty: a => `${a.repeatOrders || 0} أوردر من عملاء رجعوا`, refund: a => `${a.requests || 0} طلب · ${a.exchanges || 0} استبدال بدل استرجاع`, assistant: a => `${a.chats || 0} محادثة · ${a.orders || 0} أوردر`, flow: a => `${a.sent || 0} رسالة · ${a.recovered || 0} رجع اشترى` };
+function csv(name, rows) { const t = '﻿' + rows.map(r => r.map(v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+// ---------------- install as an app + phone notifications ----------------
+let INSTALL = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; document.querySelectorAll('[data-install]').forEach(b => b.hidden = false); });
+const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
+function creditCard() {
+  const off = (ME.settings || {}).creditOff;
+  return `<div class="card" style="display:grid;gap:10px" id="crCard"><b>🏷️ «Powered by GPA»</b>${off ? '<p class="hint ok">✓ اتشالت من كل صفحات متجرك.</p>' : `<p class="muted" style="font-size:14px">سطر صغير «Powered by GPA» تحت صفحة الاستبدال، جدول المقاسات، صفحة الـ Club، والمساعد. تقدر تشيله من كل المتاجر مرة واحدة بـ <b class="en">500 ج.م</b> (مرة واحدة، على فاتورة الشهر ده).</p><div class="row" id="crRow"><button class="btn btn-ghost btn-sm" type="button" id="crAsk">شيلها · <span class="en">500</span> ج.م</button></div>`}</div>`;
+}
+function installCard() {
+  if (standalone()) return '';
+  const np = 'Notification' in window ? Notification.permission : 'unsupported';
+  return `<div class="card" style="display:grid;gap:10px"><b>📲 GPA على موبايلك</b><p class="muted" style="font-size:14px">نزّل الحساب كتطبيق على الموبايل، وفعّل الإشعارات علشان أول ما يجيلك طلب استبدال أو أوردر رجع من الـ Flow تعرف.</p>
+    <div class="row"><button class="btn btn-y btn-sm" data-install ${INSTALL ? '' : 'hidden'}>نزّل التطبيق</button>${isIOS() ? '<span class="muted" style="font-size:13px">على الآيفون: Share ← Add to Home Screen</span>' : ''}${np === 'default' ? '<button class="btn btn-ghost btn-sm" id="askNotif">🔔 فعّل الإشعارات</button>' : np === 'granted' ? '<span class="pill ok">الإشعارات شغالة ✓</span>' : ''}</div></div>`;
+}
+function sysNotify(n) {
+  try {
+    if (!('Notification' in window) || Notification.permission !== 'granted') return;
+    const o = { body: n.body, icon: '/icon-512.png', badge: '/icon-512.png', tag: 'gpa-' + n.id, data: { link: n.link } };
+    if (navigator.serviceWorker && navigator.serviceWorker.controller) navigator.serviceWorker.ready.then(r => r.showNotification(n.title, o)).catch(() => {});
+    else new Notification(n.title, o);
+  } catch (e) {}
+}
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__gpaPreview) navigator.serviceWorker.register('/account-sw.js').catch(() => {});
+// ---------------- GPA Refund requests ----------------
+let RQST = 'new', RQDATA = [];
+const RQS = { new: 'جديد', confirmed: 'اتأكد', rejected: 'اترفض', all: 'الكل' };
+async function viewRequests() {
+  $('#main').innerHTML = '<div class="skel"></div>';
+  let j; try { j = await api('/hub/api/requests' + (RQST === 'all' ? '' : '?status=' + RQST)); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  if (!j.linked) { if (!can('refund')) return viewLocked('refund'); const req = ((ME.settings || {}).setup || {}).refund; $('#main').innerHTML = `<h1>طلبات الاستبدال والاسترجاع</h1><div class="card" style="display:grid;gap:12px"><p>${req ? '⏳ طلب تركيب <b>GPA Refund</b> وصلنا — فريق GPA هيركّبه على متجرك خلال 24 ساعة.' : '<b>GPA Refund</b> في باقتك. لما نركّبه على متجرك، كل طلبات الاستبدال والاسترجاع هتوصلك هنا: توافق أو ترفض بضغطة، والمخزون يتظبط لوحده.'}</p>${req ? '' : '<button class="btn btn-y" data-setup="refund" style="justify-self:start">ركّبوهولي</button>'}</div>`; return; }
+  const C = j.counts || {}, all = (C.new || 0) + (C.confirmed || 0) + (C.rejected || 0); RQDATA = j.requests || [];
+  setBadge('#bReq', C.new || 0);
+  const card = r => { const ex = r.type === 'exchange', d = r.created ? new Date(r.created) : null;
+    return `<div class="card rq" id="r${r.id}"><div class="row"><span class="pill ${ex ? 'ok' : 'wait'}">${ex ? '🔁 استبدال' : r.type === 'refund' ? '↩️ استرجاع' : 'طلب'}</span><b class="en">${esc(r.order || '')}</b><span class="sp"></span>${r.status === 'new' ? '<span class="pill wait">مستني موافقتك</span>' : r.status === 'confirmed' ? '<span class="pill ok">اتأكد ✓</span>' : '<span class="pill off">اترفض</span>'}</div>
+      <div class="meta"><span>👤 ${esc(r.name || '—')}</span>${r.phone ? `<a href="https://wa.me/${esc(String(r.phone).replace(/\D/g, '').replace(/^0/, '20'))}" target="_blank" rel="noopener" class="en">📱 ${esc(r.phone)}</a>` : ''}${r.email ? `<span class="en">✉️ ${esc(r.email)}</span>` : ''}${d ? `<span>🕒 ${d.toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>` : ''}</div>
+      <div class="swap"><i>${esc(r.item || '—')}${r.qty > 1 ? ' ×' + r.qty : ''}</i>${ex && r.exchange ? `<span aria-hidden="true">←</span><i>${esc(r.exchange)}</i>` : ''}</div>
+      ${r.reason ? `<div class="muted" style="font-size:14px">السبب: ${esc(r.reason)}</div>` : ''}${!ex && r.method ? `<div class="muted" style="font-size:14px">رد الفلوس: ${esc(r.method)}${r.wallet ? ' · <span class="en">' + esc(r.wallet) + '</span>' : ''}</div>` : ''}
+      ${r.photos && r.photos.length ? `<div class="photos">${r.photos.slice(0, 6).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="صورة" loading="lazy" onerror="this.replaceWith('📷')"></a>`).join('')}</div>` : ''}
+      ${r.status === 'new' ? `<label class="f" style="font-size:14px">ملاحظة للعميل (اختياري)<input class="i" id="rn${r.id}" maxlength="300" placeholder="مثال: هنكلمك بكرة لميعاد الاستلام"></label><div class="row"><button class="btn btn-y btn-sm" data-rok="${r.id}">✓ وافق</button><button class="btn btn-ghost btn-sm" data-rno="${r.id}">✕ ارفض</button><span class="muted" style="font-size:12px">الموافقة بتظبط المخزون وبتبعت إيميل للعميل.</span></div>`
+        : `${r.note ? `<div class="muted" style="font-size:14px">ملاحظتك: ${esc(r.note)}</div>` : ''}${(r.stock || []).length ? `<div class="muted en" style="font-size:13px">${r.stock.map(esc).join(' · ')}</div>` : ''}${r.warn ? `<div class="err" style="font-size:13px">${esc(r.warn)}</div>` : ''}`}</div>`; };
+  $('#main').innerHTML = `<div class="row"><div><h1>طلبات الاستبدال والاسترجاع</h1><p class="muted">كل طلبات GPA Refund بتوصلك هنا — وافق أو ارفض من غير ما تفتح حاجة تانية.</p></div><span class="sp"></span><button class="btn btn-ghost btn-sm" id="rqCsv">⬇️ CSV</button></div>
+    <div class="row"><div class="seg">${Object.keys(RQS).map(k => `<button data-rqst="${k}" class="${RQST === k ? 'on' : ''}">${RQS[k]} <span class="en">${k === 'all' ? all : C[k] || 0}</span></button>`).join('')}</div></div>
+    <div style="display:grid;gap:12px">${(j.requests || []).map(card).join('') || `<div class="card muted">${RQST === 'new' ? 'مفيش طلبات مستنية — كله تمام 👌' : 'مفيش طلبات هنا.'}</div>`}</div>`;
+}
+// ---------------- notifications ----------------
+const NK = { refund: '📦', flow: '⚡', flow_error: '⚠️', assistant: '🤖', billing: '🧾', invoice: '💳', report: '📊', plan: '✅' };
+let NOTES = [], NSEEN = 0;
+function setBadge(sel, n) { const b = $(sel); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }
+const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 1 ? 'دلوقتي' : m < 60 ? `من ${m} دقيقة` : m < 1440 ? `من ${Math.round(m / 60)} ساعة` : `من ${Math.round(m / 1440)} يوم`; };
+async function pollNotes(first) {
+  if (!ME || !TOKEN) return;
+  try {
+    const j = await api('/hub/api/notes'); NOTES = j.notes || []; setBadge('#bNote', j.unread); setBadge('#bNote2', j.unread);
+    const top = NOTES.find(n => !n.read); const newest = NOTES.length ? NOTES[0].id : 0;
+    if (newest > NSEEN && !first) NOTES.filter(n => n.id > NSEEN && !n.read).slice(0, 3).forEach(sysNotify);
+    if (top && newest > NSEEN && !first && location.hash.slice(1) !== 'notes') { MTIPS = [`<b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b><br>${esc(top.body)}`]; mascotSay(0); }
+    else if (top && first && top.important) { MTIPS = [`عندك ${j.unread} تنبيه جديد — أهمهم: <b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b>`].concat(mascotTips(MTAB || 'overview')); mascotSay(0); }
+    NSEEN = Math.max(NSEEN, newest);
+    if ((ME.links || {}).refund) { const r = await api('/hub/api/requests?status=new'); setBadge('#bReq', (r.counts || {}).new || 0); }
+  } catch (e) {}
+}
+async function viewNotes() {
+  $('#main').innerHTML = '<div class="skel"></div>'; await pollNotes(true);
+  $('#main').innerHTML = `<div class="row"><div><h1>التنبيهات</h1><p class="muted">أهم اللي حصل في البراند: طلبات جديدة، أوردرات رجعت من الـ Flow، مبيعات المساعد، والفواتير. المهم منها بيوصلك على الإيميل كمان.</p></div><span class="sp"></span>${NOTES.some(n => !n.read) ? '<button class="btn btn-ghost btn-sm" id="readAll">علّم الكل مقروء</button>' : ''}</div>
+    <div style="display:grid;gap:10px">${NOTES.map(n => `<div class="card note-i ${n.read ? '' : 'unread'}"><span class="em">${NK[n.kind] || '🔔'}</span><div style="display:grid;gap:4px;flex:1"><div class="row"><b>${esc(n.title)}</b>${n.important ? '<span class="pill wait">مهم</span>' : ''}<span class="sp"></span><span class="muted" style="font-size:12px">${ago(n.created_at)}</span></div><span class="muted" style="font-size:14px">${esc(n.body)}</span></div>${n.link ? `<a class="btn btn-ghost btn-sm" href="${esc(n.link)}" data-nread="${n.id}">افتح</a>` : ''}</div>`).join('') || '<div class="card muted">مفيش تنبيهات لسه.</div>'}</div>`;
+}
+// ---- name: Nour / Adam are free, any other name is a one-time extra (we record the voice lines with the new name)
+let NAMEOPEN = false, OUTTAB = 'preset', LASTPRESET = 'navy', PRODS = null, PRODERR = '';
+const DEFN = ['نور', 'آدم', 'nour', 'adam', ''];
+const DEFNAME = { girl: ['نور', 'Nour'], boy: ['آدم', 'Adam'] };
+const defName = c => (DEFNAME[c] || DEFNAME.girl)[0];
+const nameFee = () => (CAT && CAT.addons && CAT.addons.customName && CAT.addons.customName.price) || 200;
+function nameBlock() {
+  const paid = AS.addons && AS.addons.customName, open = paid || NAMEOPEN;
+  return `<div id="nameBox" style="display:grid;gap:10px"><div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">الاسم بالعربي<input class="i" id="nAr" value="${esc(AS.nameAr || '')}" ${open ? '' : 'disabled'} maxlength="20"></label><label class="f">الاسم بالإنجليزي<input class="i" id="nEn" value="${esc(AS.name || '')}" dir="ltr" ${open ? '' : 'disabled'} maxlength="20"></label></div>
+    ${paid ? `<p class="hint ok">✓ الاسم المخصص مفعّل (${LE(paid.price || nameFee())} مرة واحدة). تقدر تعدّله تاني ببلاش.</p>` : open ? `<p class="hint">✏️ اكتب الاسم اللي يناسب البراند. لما تحفظ هيتضاف <b class="en">${LE(nameFee())}</b> مرة واحدة على الفاتورة الجاية، وإحنا بنسجّل الجمل بالاسم الجديد بصوت حقيقي. لو رجعت لـ نور / آدم مفيش أي رسوم.</p>` : `<div class="row"><span class="muted" style="font-size:14px">نور / آدم ببلاش. عايز اسم خاص بالبراند؟</span><span class="sp"></span><button class="btn btn-ghost btn-sm" id="openName">✏️ غيّر الاسم · <span class="en">${LE(nameFee())}</span></button></div>`}</div>`;
+}
+// ---- outfit: ready presets, one of the brand's own products, or custom colours
+const STL = { suit: '🤵 بدلة', tee: '👕 تيشيرت', hoodie: '🧥 هودي', shirt: '👔 قميص' };
+const OL = { navy: 'بدلة كحلي', black: 'بدلة سودا', beige: 'بدلة بيج', burgundy: 'نبيتي', casual: 'كاجوال جينز', redtee: 'تيشيرت أحمر', olivehoodie: 'هودي زيتي' };
+function styleChips(cur, attr) { return `<div class="opts">${Object.keys(STL).map(k => `<button class="opt ${cur === k ? 'on' : ''}" ${attr}="${k}">${STL[k]}</button>`).join('')}</div>`; }
+async function drawOutfit() {
+  const box = $('#oBody'); if (!box) return;
+  document.querySelectorAll('[data-otab]').forEach(b => b.classList.toggle('on', b.dataset.otab === OUTTAB));
+  if (OUTTAB === 'preset') { const O = window.NourCharacter ? window.NourCharacter.OUTFITS : {}; box.innerHTML = `<div class="opts" id="oOut">${Object.keys(O).map(k => `<button class="opt ${AS.outfit === k ? 'on' : ''}" data-out="${k}"><span class="sw" style="background:${O[k].suit}"></span>${OL[k] || k}</button>`).join('')}</div>`; return; }
+  const ofee = (CAT && CAT.addons && CAT.addons.customOutfit && CAT.addons.customOutfit.price) || 500, opaid = AS.addons && AS.addons.customOutfit;
+  const feeNote = opaid ? `<p class="hint ok">✓ اللبس المخصص مفعّل (${LE(opaid.price || ofee)} مرة واحدة). غيّره براحتك ببلاش.</p>` : `<p class="hint">👕 اللبس من منتجاتك أو Custom: <b class="en">${LE(ofee)}</b> مرة واحدة على الفاتورة الجاية لما تحفظ. اللبس الجاهز ببلاش.</p>`;
+  if (OUTTAB === 'custom') {
+    const c = AS.custom, boy =/^boy/.test(AS.character);
+    box.innerHTML = feeNote + `<p class="muted" style="font-size:14px">اختار الستايل والألوان على مزاجك — مثلًا ألوان البراند.</p>${styleChips(c.style, 'data-cstyle')}
+      <div class="colors"><label><input type="color" id="cColor" value="${c.color}"> ${c.style === 'suit' ? 'لون البدلة' : c.style === 'shirt' ? 'لون القميص' : c.style === 'hoodie' ? 'لون الهودي' : 'لون التيشيرت'}</label><label><input type="color" id="cPants" value="${c.pants || '#2b3a55'}"> لون البنطلون</label>
+      ${c.style === 'suit' ? `<label><input type="color" id="cTop" value="${c.top || '#ffffff'}"> القميص اللي تحت</label>` : ''}${boy && (c.style === 'suit' || c.style === 'shirt') ? `<label><input type="color" id="cTie" value="${c.tie || '#7a1f38'}"> الكرافتة</label>` : ''}</div>
+      ${c.style === 'tee' || c.style === 'hoodie' ? `<label class="f">الكتابة على الصدر (لوجو البراند)<input class="i" id="cPrint" value="${esc(c.print || '')}" maxlength="12" dir="ltr" placeholder="${esc(ME.brand)}"></label>` : ''}`;
+    return;
+  }
+  // product
+  if (!PRODS && !PRODERR) { box.innerHTML = '<div class="skel" style="height:160px"></div>'; try { PRODS = (await api('/hub/api/products')).products || []; } catch (e) { PRODERR = e.message; } if (OUTTAB !== 'product') return; }
+  if (PRODERR) { box.innerHTML = `<p class="err">${esc(PRODERR)}</p><button class="btn btn-ghost btn-sm" id="reProds">جرّب تاني</button>`; return; }
+  if (!PRODS.length) { box.innerHTML = '<p class="muted">مفيش منتجات ظاهرة على متجرك لسه.</p>'; return; }
+  const w = AS.wear, p = w && PRODS.find(x => x.handle === w.handle);
+  box.innerHTML = feeNote + `<p class="muted" style="font-size:14px">لبّس ${AS.nameAr || defName(AS.character)} حاجة من منتجاتك — ولما عميل يسأل "${/^boy/.test(AS.character) ? 'لابس' : 'لابسة'} إيه؟" بيوريله المنتج ويضيفهوله للشنطة.</p>
+    <input class="i" id="pFind" placeholder="دوّر على منتج…" value="${esc(PFIND)}">
+    <div class="prods" id="pList">${prodTiles()}</div>
+    ${w ? `<div class="card" style="display:grid;gap:10px;background:#fcfbf7"><b>${esc(w.title)}</b>
+      ${p && p.colors.length ? `<div class="opts">${p.colors.filter(c => c.hex).map(c => `<button class="opt ${w.color === c.hex ? 'on' : ''}" data-pcol="${c.hex}"><span class="sw" style="background:${c.hex}"></span>${esc(c.name || 'اللون')}</button>`).join('')}</div>` : ''}
+      <div class="colors"><label><input type="color" id="pColor" value="${w.color}"> ${p && p.colors.some(c => c.hex) ? 'لون تاني' : 'لون المنتج'}</label><label><input type="color" id="pPants" value="${w.pants || '#2b3a55'}"> لون البنطلون</label></div>
+      ${styleChips(w.style, 'data-pstyle')}
+      ${w.style === 'tee' || w.style === 'hoodie' ? `<label class="f">الكتابة على الصدر<input class="i" id="pPrint" value="${esc(w.print || '')}" maxlength="12" dir="ltr" placeholder="${esc(ME.brand)}"></label>` : ''}</div>` : ''}`;
+}
+let PFIND = '';
+function prodTiles() {
+  const q = PFIND.trim().toLowerCase(), list = (PRODS || []).filter(x => !q || (x.title + ' ' + x.type).toLowerCase().includes(q)).slice(0, 60);
+  return list.map(x => `<button class="prod ${AS.wear && AS.wear.handle === x.handle ? 'on' : ''}" data-prod="${esc(x.handle)}"><div class="ph" style="${x.colors[0] && x.colors[0].hex ? 'background:' + x.colors[0].hex + '22' : ''}">${x.image ? `<img src="${esc(x.image + (x.image.includes('?') ? '&' : '?') + 'width=240')}" alt="" loading="lazy" onerror="this.remove()">` : ''}${{ hoodie: '🧥', shirt: '👔', suit: '🤵' }[x.style] || '👕'}</div><span>${esc(x.title)}</span></button>`).join('') || '<p class="muted">مفيش نتيجة.</p>';
+}
+const look = () => { const A = AS || (ME && ME.assistant) || {}; return { character: A.character, outfit: A.outfit, wear: A.outfit === 'product' ? A.wear : null, custom: A.outfit === 'custom' ? A.custom : null, hijab: !/^boy/.test(A.character) && A.hijab, hijabColor: A.hijabColor }; };
+const asName = () => { const A = AS || (ME && ME.assistant) || {}; return A.nameAr || defName(A.character); };
+function drawChar(mood) {
+  drawMascot();
+  const pv = $('#pv'); if (!pv || !window.NourCharacter) return;
+  pv.innerHTML = window.NourCharacter.svg(look(), 'pv' + Date.now());
+  pv.className = 'nr' + (mood ? ' ' + mood : '');
+  const nm = asName(); $('#bub').textContent = AS.outfit === 'product' && AS.wear ? `أهلًا بيك في ${ME.brand}! أنا ${nm}، و${/^boy/.test(AS.character) ? 'لابس' : 'لابسة'} ${AS.wear.title} 😍` : `أهلًا بيك في ${ME.brand}! أنا ${nm} 👋`;
+}
+// ---- the assistant also lives in the brand's own profile: tips + this month's money, in its own look
+let LASTSUM = null, MTIPS = [], MI = 0, MTAB = '';
+function drawMascot(mood) {
+  if (!window.NourCharacter || !ME) return; let m = $('#mascot');
+  if (!m) { document.body.insertAdjacentHTML('beforeend', `<div class="mascot" id="mascot"><div class="nr" id="mNr" role="button" tabindex="0" aria-label="المساعد"></div><div class="mb" id="mb" aria-live="polite"><button class="mx" id="mx" aria-label="اقفل">×</button><b id="mbN"></b><span id="mbT"></span></div></div>`); m = $('#mascot'); }
+  m.hidden = $('#appView').hidden;
+  $('#mNr').innerHTML = window.NourCharacter.svg(look(), 'ms' + Date.now()); $('#mNr').className = 'nr' + (mood ? ' ' + mood : '');
+  $('#mbN').textContent = asName() + ' · المساعد بتاعك';
+}
+function mascotTips(t) {
+  const s = LASTSUM, A = AS || ME.assistant || {}, g =/^boy/.test(A.character), nm = asName();
+  const T = {
+    overview: [s && s.total ? `الشهر ده GPA جابلك <b class="en" style="display:inline;font-size:15px;color:var(--ink)">${LE(s.total)}</b> 💛${s.roi ? ` — كل جنيه دفعته رجعلك ${s.roi}×` : ''}` : `أهلًا يا ${esc(ME.brand)}! أنا ${esc(nm)}، المساعد بتاعك 👋`, s && s.apps && s.apps.assistant ? `أنا لوحدي بعت بـ ${LE(s.apps.assistant.revenue)} الشهر ده على متجرك 😎` : 'دوس على أي تطبيق تحت عشان تشوف جابلك إيه بالظبط.', 'اضغط عليا في أي وقت وأنا أقولك تعمل إيه بعد كده.'],
+    apps: ['مع GPA System كل التطبيقات بـ 880 بس في الشهر.', 'محتاج حاجات معينة؟ اختار التطبيقات والسعر بيتحسب لوحده.'],
+    assistant: [`هنا بتظبطني! جرّب ${g ? 'تلبّسني' : 'تلبّسني'} من منتجاتك 😍`, `لما عميل يسألني "${g ? 'لابس' : 'لابسة'} إيه؟" بوريله المنتج وأضيفهوله للشنطة.`, `عايز اسم غير ${esc(asName())}؟ ممكن، وبنسجّل الصوت بالاسم الجديد.`],
+    flows: ['شغّل Flow السلة المتروكة — بيرجّعلك أوردرات وإنت نايم 😴', 'كل جنيه بيرجع من الـ Flow بيتحسب في أرقامك.'],
+    settings: ['ظبّط تكلفة الشحن والهامش عشان أحسبلك الأرقام والربح صح.'],
+    requests: ['كل طلب استبدال بدل استرجاع = فلوس فضلت جوه البراند 💛', 'رد على الطلبات بسرعة — العميل بيحب كده وبيرجع يشتري.'],
+    notes: ['هنا كل الحاجات المهمة. المهم منها بيوصلك إيميل كمان.']
+  };
+  return T[t] || T.overview;
+}
+function mascotSay(i) {
+  if (!$('#mascot') || !MTIPS.length) return; MI = (i + MTIPS.length) % MTIPS.length;
+  $('#mb').hidden = false; $('#mbT').innerHTML = MTIPS[MI]; drawMascot('talk'); clearTimeout(mascotSay.h); mascotSay.h = setTimeout(() => drawMascot(), 2200); clearTimeout(mascotSay.k); mascotSay.k = setTimeout(() => { if ($('#mb')) $('#mb').hidden = true; }, innerWidth < 700 ? 6000 : 12000);
+}
+function mascotTab(t) { drawMascot(); if (t === MTAB && t !== 'overview') return; MTAB = t; MTIPS = mascotTips(t); mascotSay(0); }
+// ---------------- flows ----------------
+const TRG = { abandoned_checkout: ['🛒', 'سلة متروكة', 'العميل وصل للدفع ومكملش'], order_created: ['📦', 'أوردر جديد', 'بعد أي أوردر'], cod_order: ['💵', 'أوردر كاش', 'بعد أي أوردر دفع عند الاستلام'], no_purchase: ['💤', 'عميل غاب', 'مشتراش من فترة (من GPA Loyalty)'], birthday: ['🎂', 'عيد ميلاد', 'يوم عيد ميلاد العضو (من GPA Loyalty)'], refund_requested: ['🔁', 'طلب استبدال/استرجاع', 'لما يتقدم طلب من GPA Refund'] };
+const STP = { wait: ['⏱️', 'استنى'], whatsapp: ['💬', 'رسالة واتساب'], email: ['✉️', 'إيميل'], condition: ['🔀', 'شرط'], discount: ['🏷️', 'كود خصم'] };
+let FLOWS = [], TPL = [], FLOW_ON = false, ED = null, SEL = null;
+async function viewFlows() {
+  const parts = location.hash.split('/'); if (parts[1]) return editFlow(parts[1]);
+  $('#main').innerHTML = '<div class="skel"></div>';
+  let j; try { j = await api('/hub/api/flows'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  FLOWS = j.flows; TPL = j.templates; FLOW_ON = j.enabled;
+  $('#main').innerHTML = `<div class="row"><div><h1>GPA Flow</h1><p class="muted">ابني الرسايل الأوتوماتيك بنفسك: لو عميل ساب السلة ابعتله واتساب، استنى يوم، ولو مشتراش ابعتله كود خصم على الإيميل… وكل جنيه بيرجع بيتحسب في أرقامك.</p></div></div>
+  ${FLOW_ON ? '' : `<div class="banner">GPA Flow جزء من <b>GPA System</b>. تقدر تبني وتجرّب دلوقتي، وتشغّله بعد التفعيل. <a class="btn btn-dark btn-sm" href="#apps">GPA System</a></div>`}
+  <div class="card" style="display:grid;gap:12px"><b>ابدأ من نموذج جاهز</b><div class="grid">${TPL.map((t, i) => `<button class="opt" style="justify-content:flex-start;min-height:64px" data-tpl="${i}">${TRG[t.graph.trigger.type][0]} ${TPLN[t.key] || esc(t.name)}</button>`).join('')}<button class="opt" style="justify-content:flex-start;min-height:64px" data-tpl="blank">➕ Flow فاضي</button></div></div>
+  <h2>الـ Flows بتاعتك</h2>
+  <div class="flow-list">${FLOWS.length ? FLOWS.map(f => `<div class="card fl"><button class="toggle ${f.active ? 'on' : ''}" data-tg="${f.id}" aria-label="تشغيل/إيقاف" aria-pressed="${f.active}"></button><div style="display:grid"><b>${esc(f.name)}</b><span class="muted" style="font-size:14px">${TRG[f.graph.trigger.type][0]} ${TRG[f.graph.trigger.type][1]} · ${countSteps(f.graph.steps)} خطوات</span></div><span class="sp"></span><span class="muted" style="font-size:14px">${f.stats.runs} عميل دخل · ${f.stats.sent || 0} رسالة · ${f.stats.recovered} رجع اشترى</span><span style="display:grid;text-align:center;min-width:120px"><b class="en" style="font-size:18px">${LE(f.stats.revenue)}</b><span class="muted" style="font-size:12px">ربح تقديري <b class="en" style="color:var(--green)">${LE(f.stats.profit || 0)}</b></span></span><a class="btn btn-ghost btn-sm" href="#flows/${f.id}">تعديل</a></div>`).join('') : '<div class="card empty">لسه معملتش Flow. ابدأ بالسلة المتروكة — أكتر واحد بيرجّع فلوس.</div>'}</div>`;
+}
+const TPLN = { cart: 'سلة متروكة (واتساب + إيميل بخصم)', winback: 'رجّع العملاء اللي غابوا 60 يوم', bday: 'هدية عيد الميلاد', thanks: 'شكر بعد أول أوردر' };
+const countSteps = l => (l || []).reduce((n, s) => n + 1 + (s.type === 'condition' ? countSteps(s.yes) + countSteps(s.no) : 0), 0);
+const nid = () => 'n' + Math.random().toString(36).slice(2, 8);
+async function editFlow(id) {
+  if (id === 'new') { if (!ED) return (location.hash = '#flows'); }
+  else { if (!FLOWS.length) { try { FLOWS = (await api('/hub/api/flows')).flows; } catch (e) {} } const f = FLOWS.find(x => String(x.id) === String(id)); if (!f) return (location.hash = '#flows'); if (!ED || String(ED.id) !== String(id)) ED = JSON.parse(JSON.stringify(f)); }
+  drawEditor();
+}
+function drawEditor() {
+  const g = ED.graph, t = TRG[g.trigger.type];
+  $('#main').innerHTML = `<div class="row"><a href="#flows" class="btn btn-ghost btn-sm">→ رجوع</a><input class="i" id="fName" value="${esc(ED.name)}" style="max-width:360px;font-weight:700" aria-label="اسم الـ Flow"><span class="sp"></span>${ED.id ? `<button class="toggle ${ED.active ? 'on' : ''}" id="edTg" aria-label="تشغيل/إيقاف" aria-pressed="${!!ED.active}"></button>` : ''}<button class="btn btn-ghost btn-sm" id="testFlow" ${ED.id ? '' : 'disabled title="احفظ الأول"'}>جرّب على رقمي</button><button class="btn btn-y btn-sm" id="saveFlow">احفظ</button></div>
+  ${ED.id && ED.stats ? `<div class="fstats"><div><span>عميل دخل</span><b>${ED.stats.runs}</b></div><div><span>رسايل اتبعتت</span><b>${ED.stats.sent || 0}</b></div><div><span>رجع اشترى</span><b>${ED.stats.recovered}</b></div><div class="win"><span>جاب</span><b>${LE(ED.stats.revenue)}</b></div><div class="win"><span>ربح تقديري (${ED.stats.margin ?? 35}% هامش)</span><b>${LE(ED.stats.profit || 0)}</b></div></div><p class="muted" style="font-size:13px;margin-top:-6px">بنحسب الأوردر لو العميل اشترى خلال 7 أيام من رسالة الـ Flow. الهامش بتغيره من <a href="#settings">الإعدادات</a>.</p>` : ''}
+  <div class="canvas"><div class="col">
+    <button class="node trig ${SEL === 'trigger' ? 'sel' : ''}" data-node="trigger"><span class="k">${t[0]} ${t[1]}</span><span class="d">${trigDesc(g.trigger)}</span></button>
+    ${list(g.steps, 'steps')}
+  </div></div>
+  <p class="hint">اضغط على أي خطوة علشان تعدّلها، وعلى ➕ علشان تضيف خطوة في المكان ده. المتغيرات اللي ينفع تستخدمها في الرسايل: <span class="en">{name} {brand} {link} {code} {total} {order} {items}</span></p>`;
+}
+function trigDesc(tr) { const p = tr.params || {}; if (tr.type === 'abandoned_checkout') return `بعد ${p.afterMinutes || 60} دقيقة من ترك السلة`; if (tr.type === 'no_purchase') return `مشتراش من ${p.days || 60} يوم`; return TRG[tr.type][2] + (p.minTotal ? ` · فوق ${p.minTotal} ج.م` : ''); }
+function stepDesc(n) { const p = n.params || {}; if (n.type === 'wait') return `${p.amount || 1} ${({ minutes: 'دقيقة', hours: 'ساعة', days: 'يوم' })[p.unit] || 'ساعة'}`; if (n.type === 'whatsapp') return `Template: ${p.template || 'gpa_cart_reminder'}`; if (n.type === 'email') return p.subject || 'من غير عنوان'; if (n.type === 'discount') return `${p.percent || 10}% لمدة ${p.hours || 48} ساعة`; if (n.type === 'condition') return ({ has_email: 'عنده إيميل؟', has_phone: 'عنده رقم؟', total_over: `الأوردر فوق ${p.value || 0} ج.م؟`, ordered: 'اشترى خلاص؟' })[p.field] || 'اختار الشرط'; return ''; }
+function list(arr, path) {
+  let h = `<div class="ln"></div><button class="add" data-add="${path}:0" aria-label="أضف خطوة">+</button>`;
+  arr.forEach((n, i) => {
+    h += `<div class="ln"></div><button class="node ${SEL === n.id ? 'sel' : ''}" data-node="${n.id}"><span class="k">${STP[n.type][0]} ${STP[n.type][1]}</span><span class="d">${esc(stepDesc(n))}</span></button>`;
+    if (n.type === 'condition') { n.yes = n.yes || []; n.no = n.no || []; h += `<div class="ln"></div><div class="split"><div class="col"><span class="branch y">أيوه</span>${list(n.yes, path + '.' + i + '.yes')}</div><div class="col"><span class="branch n">لأ</span>${list(n.no, path + '.' + i + '.no')}</div></div>`; }
+    h += `<div class="ln"></div><button class="add" data-add="${path}:${i + 1}" aria-label="أضف خطوة">+</button>`;
+  });
+  return h + (path === 'steps' ? '<div class="ln"></div><span class="end">النهاية</span>' : '');
+}
+function arrAt(path) { const p = path.split('.'); let a = ED.graph.steps; for (let i = 1; i < p.length; i += 2) a = a[+p[i]][p[i + 1]]; return a; }
+function findNode(id, arr = ED.graph.steps) { for (const n of arr) { if (n.id === id) return [n, arr]; if (n.type === 'condition') { const r = findNode(id, n.yes || []) || findNode(id, n.no || []); if (r) return r; } } return null; }
+const DEF = { wait: { amount: 1, unit: 'days' }, whatsapp: { template: 'gpa_cart_reminder', lang: 'ar', vars: 2, var2: '{link}' }, email: { subject: '{brand}: نسيت حاجة؟', body: 'أهلًا {name}، المنتجات لسه مستنياك: {link}' }, condition: { field: 'has_email' }, discount: { percent: 10, hours: 48, prefix: 'GPA' } };
+function openPanel(id) {
+  SEL = id; drawEditor(); const P = $('#panel');
+  if (id === 'trigger') {
+    const tr = ED.graph.trigger, p = tr.params || (tr.params = {});
+    P.innerHTML = `<div class="row"><h2>إمتى يبدأ؟</h2><span class="sp"></span><button class="btn btn-ghost btn-sm" data-close>✕</button></div>
+    <div style="display:grid;gap:8px">${Object.keys(TRG).map(k => `<button class="opt ${tr.type === k ? 'on' : ''}" data-trig="${k}" style="justify-content:flex-start"><span>${TRG[k][0]}</span><span style="display:grid;text-align:start"><b>${TRG[k][1]}</b><span class="muted" style="font-size:13px;font-weight:500">${TRG[k][2]}</span></span></button>`).join('')}</div>
+    ${tr.type === 'abandoned_checkout' ? `<label class="f">ابدأ بعد كام دقيقة من ترك السلة؟<input class="i" type="number" min="15" data-p="afterMinutes" value="${p.afterMinutes || 60}"></label>` : ''}
+    ${tr.type === 'no_purchase' ? `<label class="f">مشتراش من كام يوم؟<input class="i" type="number" min="7" data-p="days" value="${p.days || 60}"></label>` : ''}
+    ${['abandoned_checkout', 'order_created', 'cod_order'].includes(tr.type) ? `<label class="f">بس لو الإجمالي فوق (اختياري)<input class="i" type="number" min="0" data-p="minTotal" value="${p.minTotal || ''}"></label>` : ''}`;
+  } else {
+    const [n] = findNode(id) || []; if (!n) return; const p = n.params || (n.params = {});
+    let body = '';
+    if (n.type === 'wait') body = `<div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">المدة<input class="i" type="number" min="1" data-p="amount" value="${p.amount || 1}"></label><label class="f">الوحدة<select class="i" data-p="unit">${[['minutes', 'دقايق'], ['hours', 'ساعات'], ['days', 'أيام']].map(x => `<option value="${x[0]}" ${p.unit === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></label></div>`;
+    if (n.type === 'whatsapp') body = `<p class="hint">الرسايل دي بتتبعت من رقم البراند المربوط بـ GPA Confirm، ولازم تكون Template متوافق عليها من ميتا (Marketing). إحنا بنجهزلك الـ Template.</p><label class="f">اسم الـ Template<input class="i" data-p="template" dir="ltr" value="${esc(p.template || 'gpa_cart_reminder')}"></label><div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">اللغة<select class="i" data-p="lang"><option value="ar" ${p.lang !== 'en' ? 'selected' : ''}>عربي</option><option value="en" ${p.lang === 'en' ? 'selected' : ''}>English</option></select></label><label class="f">عدد المتغيرات<select class="i" data-p="vars">${[1, 2, 3].map(x => `<option ${Number(p.vars || 2) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></label></div><label class="f">المتغير {{2}}<input class="i" data-p="var2" dir="ltr" value="${esc(p.var2 || '{link}')}"></label><label class="f">المتغير {{3}}<input class="i" data-p="var3" dir="ltr" value="${esc(p.var3 || '{code}')}"></label><p class="muted" style="font-size:13px">{{1}} دايمًا اسم العميل.</p>`;
+    if (n.type === 'email') body = `<label class="f">العنوان<input class="i" data-p="subject" value="${esc(p.subject || '')}"></label><label class="f">الرسالة<textarea class="i" data-p="body" style="min-height:150px">${esc(p.body || '')}</textarea></label><div class="vars">${['{name}', '{brand}', '{link}', '{code}', '{total}', '{items}'].map(v => `<button data-var="${v}">${v}</button>`).join('')}</div>`;
+    if (n.type === 'discount') body = `<div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">نسبة الخصم %<input class="i" type="number" min="1" max="90" data-p="percent" value="${p.percent || 10}"></label><label class="f">صالح لمدة (ساعة)<input class="i" type="number" min="1" data-p="hours" value="${p.hours || 48}"></label></div><label class="f">بداية الكود<input class="i" data-p="prefix" dir="ltr" value="${esc(p.prefix || 'GPA')}"></label><p class="hint">الكود بيتعمل على Shopify لكل عميل لوحده، ويستخدم مرة واحدة. استخدمه في الخطوة اللي بعدها بـ <span class="en">{code}</span>.</p>`;
+    if (n.type === 'condition') body = `<label class="f">الشرط<select class="i" data-p="field">${[['has_email', 'عنده إيميل؟'], ['has_phone', 'عنده رقم موبايل؟'], ['total_over', 'الإجمالي فوق مبلغ؟'], ['ordered', 'اشترى خلاص؟']].map(x => `<option value="${x[0]}" ${p.field === x[0] ? 'selected' : ''}>${x[1]}</option>`).join('')}</select></label>${p.field === 'total_over' ? `<label class="f">المبلغ<input class="i" type="number" min="0" data-p="value" value="${p.value || 1000}"></label>` : ''}`;
+    P.innerHTML = `<div class="row"><h2>${STP[n.type][0]} ${STP[n.type][1]}</h2><span class="sp"></span><button class="btn btn-ghost btn-sm" data-close>✕</button></div>${body}<div class="row"><button class="btn btn-ghost btn-sm" data-del="${n.id}" style="color:var(--red);border-color:var(--red)">امسح الخطوة</button></div>`;
+  }
+  P.classList.add('on'); P.querySelector('input,select,textarea,button:not([data-close])')?.focus();
+}
+function closePanel() { $('#panel').classList.remove('on'); if (SEL) { SEL = null; if (location.hash.startsWith('#flows/') && ED) drawEditor(); } }
+function addMenu(btn) {
+  document.querySelector('.menu')?.remove(); const r = btn.getBoundingClientRect(), m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
+  m.innerHTML = Object.keys(STP).map(k => `<button role="menuitem" data-new="${k}" data-at="${btn.dataset.add}">${STP[k][0]} ${STP[k][1]}</button>`).join('');
+  document.body.appendChild(m); m.style.top = Math.min(innerHeight - m.offsetHeight - 10, r.bottom + 6) + 'px'; m.style.left = Math.max(10, Math.min(innerWidth - m.offsetWidth - 10, r.left + r.width / 2 - m.offsetWidth / 2)) + 'px'; m.querySelector('button').focus();
+}
+
+// ---------------- settings ----------------
+function viewSettings() {
+  const s = ME.settings || {}, L = ME.links || {};
+  const LN = { confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', refund: 'GPA Refund', size: 'GPA Size', profit: 'GPA Profit' };
+  $('#main').innerHTML = `<h1>الإعدادات</h1>
+  <div class="grid">
+    <form class="card" id="setForm" style="display:grid;gap:12px"><b>البراند</b>
+      <label class="f">اسم البراند<input class="i" id="sB" value="${esc(ME.brand)}"></label>
+      <label class="f">رابط المتجر<input class="i" id="sS" value="${esc(ME.shop || '')}" dir="ltr"></label>
+      <label class="f">رقم الواتساب<input class="i" id="sP" value="${esc(ME.phone || '')}" dir="ltr"></label>
+      <b style="margin-top:6px">علشان نحسب الأرقام صح</b>
+      <label class="f">تكلفة شحن الأوردر الواحد (ج.م)<input class="i" id="sShip" type="number" min="0" value="${s.shippingCost ?? 70}"><span class="muted" style="font-size:13px;font-weight:500">بنستخدمها في حساب الشحن اللي GPA Confirm وفّره (رايح جاي).</span></label>
+      <label class="f">متوسط سعر القطعة (ج.م)<input class="i" id="sAvg" type="number" min="0" value="${s.avgItem || ''}" placeholder="لو فاضي بنستخدم متوسط الأوردر"><span class="muted" style="font-size:13px;font-weight:500">بنستخدمه في حساب الفلوس اللي فضلت جوه البراند بالاستبدال بدل الاسترجاع.</span></label>
+      <label class="f">متوسط هامش الربح (%)<input class="i" id="sMargin" type="number" min="0" max="95" value="${s.margin ?? 35}"><span class="muted" style="font-size:13px;font-weight:500">بنستخدمه في حساب الربح التقديري لكل Flow.</span></label>
+      <b style="margin-top:6px">التنبيهات</b>
+      <label class="row" style="font-weight:600"><input type="checkbox" id="sMail" ${s.notifyEmail === false ? '' : 'checked'} style="width:20px;height:20px"> ابعتلي إيميل بالحاجات المهمة (طلب استبدال/استرجاع جديد، Flow وقف)</label>
+      <button class="btn btn-y" type="submit">احفظ</button></form>
+    <div style="display:grid;gap:14px;align-content:start">
+      <div class="card" style="display:grid;gap:10px"><b>التطبيقات المربوطة بحسابك</b>${Object.keys(LN).map(k => `<div class="row"><span>${LN[k]}</span><span class="sp"></span>${L[k] ? '<span class="pill ok">مربوط ✓</span>' : '<span class="pill off">مش مربوط</span>'}</div>`).join('')}<p class="muted" style="font-size:13px">الربط بيتعمل أوتوماتيك من رابط المتجر. لو في تطبيق شغال ومش ظاهر مربوط، كلمنا على الواتساب.</p></div>
+      <form class="card" id="pwForm" style="display:grid;gap:10px"><b>تغيير الباسورد</b><label class="f">الباسورد الحالي<input class="i" id="pw1" type="password" autocomplete="current-password" dir="ltr"></label><label class="f">الباسورد الجديد<input class="i" id="pw2" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label><button class="btn btn-ghost" type="submit">غيّر</button></form>
+      ${creditCard()}
+      ${installCard()}
+      <button class="btn btn-ghost" id="logout">تسجيل خروج</button>
+    </div>
+  </div>`;
+}
+
+// ---------------- events ----------------
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button, [data-app], [data-system]'); if (!t) { if (!e.target.closest('.menu')) document.querySelector('.menu')?.remove(); return; }
+  // plans
+  if (t.dataset.system) { PICK.type = PICK.type === 'system' ? 'apps' : 'system'; return viewApps(); }
+  if (t.dataset.app) { if (PICK.type === 'system') PICK.type = 'apps'; PICK.apps.has(t.dataset.app) ? PICK.apps.delete(t.dataset.app) : PICK.apps.add(t.dataset.app); return viewApps(); }
+  if (t.id === 'askPlan') { const c = calc(); t.disabled = true; try { const j = await api('/hub/api/plan', { method: 'PUT', body: JSON.stringify({ type: c.type, apps: c.apps }) }); ME.pk = j.plan; $('#sPlan').textContent = planLabel(ME.plan); toast('تمام! هنفعّلها خلال 24 ساعة'); viewApps(); } catch (err) { toast(err.message); t.disabled = false; } return; }
+  // assistant
+  if (t.dataset.char) { AS.character = t.dataset.char; if (!$('#nAr').value || ['نور', 'آدم'].includes($('#nAr').value)) { $('#nAr').value = DEFNAME[AS.character][0]; $('#nEn').value = DEFNAME[AS.character][1]; AS.nameAr = $('#nAr').value; AS.name = $('#nEn').value; } document.querySelectorAll('[data-char]').forEach(b => b.classList.toggle('on', b === t)); $('#hjBox').style.display =/^boy/.test(AS.character) ? 'none' : 'grid'; if (OUTTAB !== 'preset') drawOutfit(); if (MTAB) MTIPS = mascotTips(MTAB); return drawChar('wave'); }
+  if (t.dataset.out) { AS.outfit = LASTPRESET = t.dataset.out; document.querySelectorAll('[data-out]').forEach(b => b.classList.toggle('on', b === t)); return drawChar(); }
+  if (t.dataset.otab) { OUTTAB = t.dataset.otab;
+    if (OUTTAB === 'preset') AS.outfit = LASTPRESET;
+    if (OUTTAB === 'custom') { if (!AS.custom) AS.custom = { style: 'tee', color: '#1b1b1f', pants: '#2b3a55', top: '#ffffff', print: String(ME.brand || '').slice(0, 12) }; AS.outfit = 'custom'; }
+    if (OUTTAB === 'product' && AS.wear) AS.outfit = 'product';
+    drawOutfit(); return drawChar(); }
+  if (t.dataset.prod) { const p = (PRODS || []).find(x => x.handle === t.dataset.prod); if (!p) return; const c = p.colors.find(x => x.hex); AS.wear = { handle: p.handle, title: p.title, image: p.image, style: p.style, color: c ? c.hex : (AS.wear && AS.wear.color) || '#1b1b1f', pants: (AS.wear && AS.wear.pants) || '#2b3a55', print: AS.wear && AS.wear.print != null ? AS.wear.print : String(ME.brand || '').slice(0, 12) }; AS.outfit = 'product'; await drawOutfit(); return drawChar('wave'); }
+  if (t.dataset.pcol) { AS.wear.color = t.dataset.pcol; drawOutfit(); return drawChar(); }
+  if (t.dataset.pstyle) { AS.wear.style = t.dataset.pstyle; drawOutfit(); return drawChar(); }
+  if (t.dataset.cstyle) { AS.custom.style = t.dataset.cstyle; drawOutfit(); return drawChar(); }
+  if (t.id === 'reProds') { PRODERR = ''; return drawOutfit(); }
+  if (t.id === 'openName') { NAMEOPEN = true; $('#nameBox').outerHTML = nameBlock(); $('#nAr').focus(); $('#nAr').select(); return; }
+  if (t.id === 'mx') { $('#mb').hidden = true; return; }
+  if (t.dataset.setup) { t.disabled = true; try { await api('/hub/api/setup', { method: 'POST', body: JSON.stringify({ app: t.dataset.setup }) }); toast('طلبك وصل ✓ هنكلمك على الواتساب'); await refreshMe(); route(); pollNotes(); } catch (err) { toast(err.message); t.disabled = false; } return; }
+  if (t.id === 'crAsk') { $('#crRow').innerHTML = '<span style="font-size:14px">متأكد؟ هيتضاف <b class="en">500 ج.م</b> مرة واحدة على فاتورة الشهر ده.</span><button class="btn btn-y btn-sm" type="button" id="crYes">أيوه شيلها</button><button class="btn btn-ghost btn-sm" type="button" id="crNo">لأ</button>'; return; }
+  if (t.id === 'crNo') { $('#crCard').outerHTML = creditCard(); return; }
+  if (t.id === 'crYes') { t.disabled = true; try { await api('/hub/api/credits/remove', { method: 'POST', body: '{}' }); await refreshMe(); $('#crCard').outerHTML = creditCard(); toast('تمام ✓ المتاجر بتتحدّث لوحدها خلال دقايق'); pollNotes(); } catch (err) { toast(err.message); t.disabled = false; } return; }
+  if (t.id === 'instLater') { try { localStorage.setItem('gpaInstSnooze', String(Date.now() + 3 * 864e5)); } catch (err) {} $('#instNag').remove(); return; }
+  if (t.id === 'obDone') { try { await api('/hub/api/settings', { method: 'PUT', body: JSON.stringify({ onboardDone: true }) }); } catch (err) {} await refreshMe(); location.hash = '#overview'; return; }
+  if (t.id === 'payNow') { t.disabled = true; try { const j = await api('/hub/api/pay', { method: 'POST', body: '{}' }); if (j.url) { location.href = j.url; return; } if (j.simulate) return paySim(j); } catch (err) { toast(err.message); } t.disabled = false; return; }
+  if (t.dataset.closePay != null) { t.closest('.payw').remove(); history.replaceState(null, '', location.pathname + location.hash); return; }
+  if (t.dataset.paid) { const f = ($('#pRcpt') || {}).files && $('#pRcpt').files[0]; if (!f && !$('#pRef').value.trim()) { toast('ارفع صورة الإيصال أو اكتب رقم العملية'); return; } t.disabled = true;
+    try { const receipt = f ? await shrink(f) : ''; await api('/hub/api/invoices/' + t.dataset.paid + '/paid', { method: 'POST', body: JSON.stringify({ method: $('#pMeth').value, ref: $('#pRef').value, from: ($('#pFrom') || {}).value || '', receipt }) }); toast('تمام ✓ بنراجع التحويل وهيجيلك إشعار'); viewBilling(); } catch (err) { toast(err.message); t.disabled = false; } return; }
+  if (t.id === 'repPrint') { print(); return; }
+  if (t.id === 'repCsv' && REPDATA) { csv(`GPA-${ME.brand}-${REPDATA.m}.csv`, [['App', 'Value (EGP)', 'Details']].concat(REPDATA.rows).concat([['Total', REPDATA.S.total, ''], ['Fee', REPDATA.S.fee || 0, ''], ['ROI', REPDATA.S.roi || '', '']])); return; }
+  if (t.id === 'rqCsv') { csv(`GPA-requests-${RQST}.csv`, [['ID', 'Type', 'Status', 'Order', 'Name', 'Phone', 'Email', 'Item', 'Exchange for', 'Reason', 'Refund method', 'Date']].concat(RQDATA.map(r => [r.id, r.type, r.status, r.order, r.name, r.phone, r.email, r.item, r.exchange, r.reason, r.method, r.created]))); return; }
+  if (t.dataset.install != null) { if (INSTALL) { INSTALL.prompt(); INSTALL = null; t.hidden = true; } return; }
+  if (t.id === 'askNotif') { try { const r = await Notification.requestPermission(); toast(r === 'granted' ? 'الإشعارات اتفعّلت ✓' : 'الإشعارات مقفولة من المتصفح'); } catch (err) {} return route(); }
+  if (t.dataset.rqst) { RQST = t.dataset.rqst; return viewRequests(); }
+  if (t.dataset.rok || t.dataset.rno) { const id = t.dataset.rok || t.dataset.rno, okk = !!t.dataset.rok; t.closest('.row').querySelectorAll('button').forEach(b => b.disabled = true);
+    try { const j = await api('/hub/api/requests/' + id + '/' + (okk ? 'confirm' : 'reject'), { method: 'POST', body: JSON.stringify({ note: ($('#rn' + id) || {}).value || '' }) }); toast(okk ? 'اتأكد ✓' + (j.warn ? ' — ' + j.warn : '') : 'اترفض'); viewRequests(); pollNotes(); } catch (err) { toast(err.message); t.closest('.row').querySelectorAll('button').forEach(b => b.disabled = false); } return; }
+  if (t.id === 'readAll') { try { await api('/hub/api/notes/read', { method: 'POST', body: '{}' }); } catch (err) {} return viewNotes(); }
+  if (t.dataset.hj) { AS.hijabColor = t.dataset.hj; document.querySelectorAll('[data-hj]').forEach(b => b.classList.toggle('on', b === t)); return drawChar(); }
+  if (t.id === 'pvTalk') { drawChar('talk'); setTimeout(() => drawChar(), 2600); return; }
+  if (t.id === 'pvWave') { drawChar('wave'); setTimeout(() => drawChar(), 2000); return; }
+  if (t.id === 'pvThink') { drawChar('think'); setTimeout(() => drawChar(), 2600); return; }
+  if (t.id === 'saveAs') { t.disabled = true; try { const body = { character: AS.character, outfit: AS.outfit, hijab: AS.hijab, hijabColor: AS.hijabColor, name: $('#nEn').value, nameAr: $('#nAr').value, wear: AS.wear || null, custom: AS.custom || null, whatsapp: $('#aWa').value, refundUrl: $('#aRf').value, ai: $('#aAi').checked, on: $('#aOn').checked, faq: { shipping: $('#fShip').value, returns: $('#fRet').value, sizes: $('#fSize').value, payment: $('#fPay').value } }; const had = Object.assign({}, AS.addons); AS = (await api('/hub/api/assistant', { method: 'PUT', body: JSON.stringify(body) })).assistant; ME.assistant = AS; NAMEOPEN = false; $('#nameBox').outerHTML = nameBlock(); if (OUTTAB !== 'preset') drawOutfit(); drawChar('wave'); const nw = ['customName', 'customOutfit'].filter(k => AS.addons && AS.addons[k] && !had[k]); toast(nw.length ? `اتحفظ ✓ — اتضاف ${LE(nw.reduce((t, k) => t + (AS.addons[k].price || 0), 0))} مرة واحدة على الفاتورة الجاية` : 'اتحفظ ✓ — هيظهر على متجرك خلال دقايق'); pollNotes(); refreshMe(); } catch (err) { toast(err.message); } t.disabled = false; return; }
+  // flows list
+  if (t.dataset.tpl != null) { const src = t.dataset.tpl === 'blank' ? { name: 'Flow جديد', graph: { trigger: { type: 'abandoned_checkout', params: { afterMinutes: 60 } }, steps: [] } } : { name: TPLN[TPL[+t.dataset.tpl].key] || TPL[+t.dataset.tpl].name, graph: TPL[+t.dataset.tpl].graph }; ED = { id: null, name: src.name, active: false, graph: JSON.parse(JSON.stringify(src.graph)) }; location.hash = '#flows/new'; return; }
+  if (t.dataset.tg) { const f = FLOWS.find(x => String(x.id) === t.dataset.tg); try { const j = await api('/hub/api/flows/' + f.id, { method: 'PUT', body: JSON.stringify({ active: !f.active }) }); Object.assign(f, j.flow); toast(f.active ? 'الـ Flow اشتغل ⚡' : 'الـ Flow اتوقف'); viewFlows(); refreshMe(); } catch (err) { toast(err.message); } return; }
+  // editor
+  if (t.dataset.node) return openPanel(t.dataset.node);
+  if (t.dataset.add) { e.stopPropagation(); return addMenu(t); }
+  if (t.dataset.new) { const [path, idx] = t.dataset.at.split(':'), n = { id: nid(), type: t.dataset.new, params: JSON.parse(JSON.stringify(DEF[t.dataset.new])) }; if (n.type === 'condition') { n.yes = []; n.no = []; } arrAt(path).splice(+idx, 0, n); document.querySelector('.menu')?.remove(); return openPanel(n.id); }
+  if (t.dataset.del) { const r = findNode(t.dataset.del); if (r) r[1].splice(r[1].indexOf(r[0]), 1); SEL = null; $('#panel').classList.remove('on'); return drawEditor(); }
+  if (t.dataset.close != null) return closePanel();
+  if (t.dataset.trig) { ED.graph.trigger = { type: t.dataset.trig, params: t.dataset.trig === 'abandoned_checkout' ? { afterMinutes: 60 } : t.dataset.trig === 'no_purchase' ? { days: 60 } : {} }; return openPanel('trigger'); }
+  if (t.dataset.var) { const ta = $('#panel textarea'); if (ta) { const p = ta.selectionStart || ta.value.length; ta.value = ta.value.slice(0, p) + t.dataset.var + ta.value.slice(p); ta.dispatchEvent(new Event('input', { bubbles: true })); ta.focus(); } return; }
+  if (t.id === 'saveFlow') { ED.name = $('#fName').value.trim() || 'Flow'; t.disabled = true; try { const j = ED.id ? await api('/hub/api/flows/' + ED.id, { method: 'PUT', body: JSON.stringify({ name: ED.name, graph: ED.graph }) }) : await api('/hub/api/flows', { method: 'POST', body: JSON.stringify({ name: ED.name, graph: ED.graph }) }); const isNew = !ED.id; ED = JSON.parse(JSON.stringify(j.flow)); FLOWS = FLOWS.filter(x => x.id !== ED.id).concat([j.flow]); toast('اتحفظ ✓'); if (isNew) location.hash = '#flows/' + ED.id; else drawEditor(); } catch (err) { toast(err.message); t.disabled = false; } return; }
+  if (t.id === 'edTg') { try { const j = await api('/hub/api/flows/' + ED.id, { method: 'PUT', body: JSON.stringify({ name: $('#fName').value, graph: ED.graph, active: !ED.active }) }); ED = JSON.parse(JSON.stringify(j.flow)); toast(ED.active ? 'الـ Flow اشتغل ⚡' : 'الـ Flow اتوقف'); drawEditor(); } catch (err) { toast(err.message); } return; }
+  if (t.id === 'testFlow') { const P = $('#panel'); SEL = null; P.innerHTML = `<div class="row"><h2>جرّب الـ Flow</h2><span class="sp"></span><button class="btn btn-ghost btn-sm" data-close>✕</button></div><p class="muted">هنمشي كل الخطوات فورًا (من غير الانتظار) ونبعتلك الرسايل.</p><label class="f">رقم الواتساب<input class="i" id="tPh" dir="ltr" value="${esc(ME.phone || '')}"></label><label class="f">الإيميل<input class="i" id="tEm" dir="ltr" value="${esc(ME.email || '')}"></label><button class="btn btn-y" id="runTest">ابعت التجربة</button><div id="tRes" style="display:grid;gap:6px"></div>`; P.classList.add('on'); return; }
+  if (t.id === 'runTest') { t.disabled = true; try { const j = await api('/hub/api/flows/' + ED.id + '/test', { method: 'POST', body: JSON.stringify({ phone: $('#tPh').value, email: $('#tEm').value, name: ME.brand }) }); $('#tRes').innerHTML = j.steps.map(s => `<div class="row"><span>${(STP[s.step] || ['', s.step])[0]} ${(STP[s.step] || ['', s.step])[1]}</span><span class="sp"></span>${s.skipped ? '<span class="pill off">اتخطّت</span>' : s.ok ? `<span class="pill ok">✓${s.code ? ' ' + esc(s.code) : ''}${s.branch ? ' · ' + (s.branch === 'yes' ? 'أيوه' : 'لأ') : ''}</span>` : `<span class="pill wait" title="${esc(s.note || '')}">${esc(s.note || 'مكملتش')}</span>`}</div>`).join(''); } catch (err) { $('#tRes').innerHTML = `<p class="err">${esc(err.message)}</p>`; } t.disabled = false; return; }
+  // settings
+  if (t.id === 'logout') return logout();
+});
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (el.closest('#panel') && el.dataset.p) {
+    const id = SEL; let p; if (id === 'trigger') p = ED.graph.trigger.params || (ED.graph.trigger.params = {}); else { const r = findNode(id); if (!r) return; p = r[0].params; }
+    p[el.dataset.p] = el.type === 'number' ? (el.value === '' ? '' : Number(el.value)) : el.value;
+    if (el.dataset.p === 'field' || el.tagName === 'SELECT') { const keep = id; drawEditor(); SEL = keep; if (el.dataset.p === 'field') openPanel(keep); } else { const nd = document.querySelector(`[data-node="${id}"] .d`); if (nd) nd.textContent = id === 'trigger' ? trigDesc(ED.graph.trigger) : stepDesc(findNode(id)[0]); }
+  }
+  if (el.id === 'hj') { AS.hijab = el.checked; $('#oHj').style.display = el.checked ? 'flex' : 'none'; drawChar(); }
+  if (el.id === 'nAr') { AS.nameAr = el.value; drawChar(); }
+  if (el.id === 'pFind') { PFIND = el.value; $('#pList').innerHTML = prodTiles(); }
+  const CI = { cColor: 'color', cPants: 'pants', cTop: 'top', cTie: 'tie', cPrint: 'print' }, PI = { pColor: 'color', pPants: 'pants', pPrint: 'print' };
+  if (CI[el.id] && AS.custom) { AS.custom[CI[el.id]] = el.value; drawChar(); }
+  if (PI[el.id] && AS.wear) { AS.wear[PI[el.id]] = el.value; if (el.id === 'pColor') document.querySelectorAll('[data-pcol]').forEach(b => b.classList.toggle('on', b.dataset.pcol === el.value)); drawChar(); }
+});
+document.addEventListener('change', e => { if (e.target.closest('#panel') && e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
+document.addEventListener('submit', async e => {
+  if (e.target.id === 'setForm') { e.preventDefault(); try { const j = await api('/hub/api/settings', { method: 'PUT', body: JSON.stringify({ brand: $('#sB').value, shop: $('#sS').value, phone: $('#sP').value, shippingCost: $('#sShip').value, avgItem: $('#sAvg').value || 0, margin: $('#sMargin').value, notifyEmail: $('#sMail').checked }) }); ME = j.account; paintShell(); toast('اتحفظ ✓'); viewSettings(); } catch (err) { toast(err.message); } }
+  if (e.target.id === 'pwForm') { e.preventDefault(); try { await api('/hub/api/password', { method: 'PUT', body: JSON.stringify({ current: $('#pw1').value, next: $('#pw2').value }) }); toast('الباسورد اتغير ✓'); e.target.reset(); } catch (err) { toast(err.message); } }
+});
+document.addEventListener('click', e => { const ad = e.target.closest('[data-addapp],[data-addsys]'); if (ad) { const cur = ME.plan || {}; PICK = ad.dataset.addsys ? { type: 'system', apps: new Set() } : { type: 'apps', apps: new Set([...(cur.type === 'system' ? [] : cur.apps || []), ad.dataset.addapp]) }; } });
+document.addEventListener('click', e => { const nr = e.target.closest('[data-nread]'); if (nr) api('/hub/api/notes/read', { method: 'POST', body: JSON.stringify({ ids: [+nr.dataset.nread] }) }).then(() => pollNotes(true)).catch(() => {}); });
+document.addEventListener('click', e => { if (e.target.closest('#mNr')) { if ($('#mb').hidden) return mascotSay(MI); mascotSay(MI + 1); drawMascot('wave'); setTimeout(() => drawMascot(), 1600); } });
+document.addEventListener('keydown', e => {
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.id === 'mNr') { e.preventDefault(); e.target.click(); }
+  if (e.key === 'Escape') { document.querySelector('.menu')?.remove(); closePanel(); }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-app],[data-system]')) { e.preventDefault(); e.target.click(); }
+});
+
+// load the character renderer from the GPA server, then start
+window.__nourLinesOnly = true; window.__nourRenderOnly = true;
+const sc = document.createElement('script'); sc.src = API + '/hub/nour.js'; sc.onload = sc.onerror = () => { TOKEN ? boot() : (showAuth(), setMode(qp.get('login') ? 'login' : 'register')); }; document.head.appendChild(sc);
+}
+</script>
+</body>
+</html>

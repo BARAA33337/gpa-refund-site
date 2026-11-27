@@ -1,0 +1,16 @@
+{
+  "name": "GPA — حساب البراند",
+  "short_name": "GPA",
+  "description": "أرقام البراند، الطلبات، المساعد و GPA Flow في مكان واحد.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/account.html?src=app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF9F5",
+  "theme_color": "#FFDE59",
+  "icons": [
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
