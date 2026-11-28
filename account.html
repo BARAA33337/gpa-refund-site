@@ -26,6 +26,22 @@ body{background:var(--bg)}
 .side a.tab:hover{background:#f3f1ea}.side a.tab.on{background:var(--y);color:var(--ink)}
 .side .brand{margin-top:auto;font-size:13px;color:var(--muted);padding:10px 12px;border-top:1px solid var(--line)}
 .side .brand b{display:block;color:var(--ink);font-size:15px}
+.gpop{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:18px;background:rgba(10,10,10,0);backdrop-filter:blur(0);transition:background .3s,backdrop-filter .3s}
+.gpop.in{background:rgba(10,10,10,.55);backdrop-filter:blur(6px)}.gpop.out{background:rgba(10,10,10,0);backdrop-filter:blur(0)}
+.gpop-c{position:relative;width:min(380px,100%);background:#121212;color:#fff;border-radius:28px;padding:22px 20px 16px;display:grid;gap:10px;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);transform:translateY(24px) scale(.94);opacity:0;transition:transform .45s cubic-bezier(.2,.9,.2,1.15),opacity .3s}
+.gpop.in .gpop-c{transform:none;opacity:1}.gpop.out .gpop-c{transform:translateY(16px) scale(.96);opacity:0}
+.gpop-x{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;font-size:20px;cursor:pointer}
+.gpop-art{position:relative;height:150px;display:flex;align-items:center;justify-content:center;gap:16px;margin-bottom:4px}
+.gpop-board{direction:ltr;display:grid;grid-template-columns:repeat(4,30px);grid-template-rows:repeat(4,30px);border-radius:10px;overflow:hidden;transform:rotate(-8deg);box-shadow:0 14px 30px -10px rgba(255,222,89,.35);animation:gfloat 4s ease-in-out infinite}
+.gpop-board i{display:grid;place-items:center;font-style:normal;font-size:22px;line-height:1}.gpop-board .l{background:#f3ead2;color:#121212}.gpop-board .d{background:#b58a5a;color:#121212}
+.gpop-xo{direction:ltr;display:grid;grid-template-columns:repeat(3,34px);gap:4px;transform:rotate(7deg);animation:gfloat 4s 1s ease-in-out infinite}.gpop-xo span{height:34px;border-radius:8px;background:#fff;color:#121212;display:grid;place-items:center;font-weight:900;font-size:18px}.gpop-xo .o{background:#ffde59}
+.gpop-badge{direction:ltr;position:absolute;top:2px;right:30px;background:#ffde59;color:#121212;font-weight:900;font-size:20px;border-radius:999px;padding:6px 12px;transform:rotate(10deg);box-shadow:0 8px 20px -6px rgba(255,222,89,.6);animation:gpulse 1.8s ease-in-out infinite}
+@keyframes gfloat{50%{translate:0 -6px}}@keyframes gpulse{50%{scale:1.08}}
+.gpop-eye{margin:0;color:#ffde59;font-size:12px;font-weight:700;letter-spacing:.08em}.gpop-c h2{margin:0;font-size:30px;line-height:1.1}.gpop-sub{margin:0;color:#c9c4b8;font-size:15px}
+.gpop-tiers{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}.gpop-tiers div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:9px 4px;display:grid;gap:2px}.gpop-tiers b{color:#ffde59;font-size:20px}.gpop-tiers span{font-size:11px;color:#c9c4b8}
+.gpop-go{min-height:52px;border:0;border-radius:16px;background:#ffde59;color:#121212;font:inherit;font-weight:900;font-size:17px;cursor:pointer;transition:transform .15s}.gpop-go:active{transform:scale(.97)}
+.gpop-later{border:0;background:none;color:#a39e93;font:inherit;font-size:14px;cursor:pointer;padding:6px}
+@media(prefers-reduced-motion:reduce){.gpop-board,.gpop-xo,.gpop-badge{animation:none}}
 .gtabs{display:flex;gap:8px;margin:6px 0 14px}.gtabs button{flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card,#fff);font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}.gtabs button.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}.gtabs small{font-weight:600;opacity:.7;margin-inline-start:6px}
 .gcard{background:var(--card,#fff);border:1px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:14px;max-width:560px}
 .seg{display:flex;gap:4px;background:var(--bg,#faf8f2);border:1px solid var(--line);border-radius:12px;padding:3px}.seg button{border:0;background:none;border-radius:9px;padding:8px 10px;font:inherit;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink);min-height:36px}.seg button.on{background:var(--ink);color:var(--bg,#fff)}
@@ -418,7 +434,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(() => { if (ME && ME.status !== 'pending') installNag(); }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
+  setTimeout(() => { if (ME && ME.status !== 'pending') { installNag(); gamesPop(); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
@@ -735,6 +751,20 @@ function installNag(force) {
     <div class="row">${INSTALL ? '<button class="btn btn-y" data-install>نزّل دلوقتي</button>' : ''}${'Notification' in window && Notification.permission === 'default' ? '<button class="btn btn-ghost" id="askNotif">🔔 فعّل الإشعارات</button>' : ''}<span class="sp"></span><button class="btn btn-ghost btn-sm" id="instLater">فكّرني بعدين</button></div></div>`;
   document.body.appendChild(w);
 }
+// ---------------- first open of the installed app: «play & win» ----------------
+function gamesPop(force) {
+  if (!force && !standalone()) return; if ($('#gPop')) return; try { if (!force && localStorage.getItem('gpaGamesPop')) return; localStorage.setItem('gpaGamesPop', String(Date.now())); } catch (e) {}
+  const board = Array(16).fill(0).map((_, i) => `<i class="${(i + Math.floor(i / 4)) % 2 ? 'd' : 'l'}">${{ 5: '♞', 10: '♛', 3: '♚' }[i] || ''}</i>`).join('');
+  const w = document.createElement('div'); w.className = 'gpop'; w.id = 'gPop';
+  w.innerHTML = `<div class="gpop-c" role="dialog" aria-label="العب واكسب"><button type="button" class="gpop-x" data-gpop-x aria-label="إغلاق">×</button>
+    <div class="gpop-art"><div class="gpop-board">${board}</div><div class="gpop-xo"><span>✕</span><span class="o">◯</span><span>✕</span></div><div class="gpop-badge">-50%</div></div>
+    <p class="gpop-eye">جديد في تطبيق GPA</p><h2>العب واكسب 🎮</h2><p class="gpop-sub">اكسب GPA وخد خصم على فاتورة الشهر.</p>
+    <div class="gpop-tiers"><div><b>50%</b><span>شطرنج Very hard</span></div><div><b>25%</b><span>شطرنج Hard</span></div><div><b>25%</b><span>XO — مستحيل 😄</span></div></div>
+    <button type="button" class="gpop-go" data-gpop-go>♞ يلا نلعب</button><button type="button" class="gpop-later" data-gpop-x>بعدين</button></div>`;
+  w.addEventListener('click', e => { const t = e.target.closest('[data-gpop-x],[data-gpop-go]'); if (e.target === w || t) { w.classList.add('out'); setTimeout(() => w.remove(), 260); if (t && t.dataset.gpopGo != null) { GM.tab = 'chess'; location.hash = '#games'; } } });
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('in'));
+}
+window.addEventListener('appinstalled', () => { try { localStorage.removeItem('gpaGamesPop'); } catch (e) {} });
 // ---------------- an app that isn't in the plan ----------------
 const LOCK = { plus: ['🛡️', 'GPA Shield والتقييمات', 'جزء من GPA System: درجة خطورة لكل أوردر كاش من تاريخ الرقم على كل متاجر GPA، تقييمات من اللي اشتروا فعلًا بـ 50 نقطة، و«قولّي لما يرجع» للمقاسات الخلصانة.', 0], profit: ['💰', 'GPA Profit', 'ربحك الصافي الحقيقي كل شهر: الأوردرات − تكلفة المنتجات − الشحن − إعلانات Meta − مصاريفك. من غير شيت ولا حسابات.', 780], assistant: ['🤖', 'GPA Assistant', 'شخصية بتتحرك وبتتكلم مع عملائك على المتجر: بتقترح منتجات، بتضيف للشنطة، وبترد على الشحن والاستبدال. كل أوردر بيتعمل عن طريقها بيتحسب في أرقامك.', 340], flow: ['⚡', 'GPA Flow', 'رسايل إيميل أوتوماتيك بتبنيها بنفسك (والواتساب قريبًا): سلة متروكة، عملاء غابوا، عيد ميلاد… وكل جنيه بيرجع بيتحسب.', 0], refund: ['📦', 'GPA Refund', 'صفحة استبدال واسترجاع باسم البراند، والطلبات توصلك هنا: توافق بضغطة والمخزون يتظبط لوحده.', 280] };
 function viewLocked(k) {
