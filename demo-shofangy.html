@@ -4,211 +4,231 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>شوفانجي — طاقة طبيعية من الشوفان</title>
+<title>شوفانجي — طاقة نظيفة من الشوفان</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@600;800&family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;700;800&family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: warm, energetic, honest — a natural oats brand that wants gym people and families
-   IDEA: a store that behaves like a well-stocked shelf: big packs, clear prices, one-tap add
-   PICTURE: the brand's own Recovery shot leads the first screen on a toasted-oat orange field
-   COLOUR and TYPE: oat orange #e8731b, roasted brown #3b2414, cream #fbf5ec; Alexandria + Cairo
-   LAYOUT: Shopify-style flow — offer bar, hero, trust, shop, bundles, why, FAQ, footer; cart drawer */
-:root{--o:#e8731b;--o2:#ff9a3d;--b:#3b2414;--b2:#5a3a22;--c:#fbf5ec;--ink:#24170e;--mut:#7a6656;--line:#ecdfcd;--g:#1f8a4c;--w:#fff}
+/* VOICE: clean, confident, honest — a lab-clean supplement store, warm because it is oats
+   IDEA: the label is the product — every page leads with what is inside (protein, kcal, no additives)
+   PICTURE: big product shots on soft oat panels; a real nutrition panel; a goal picker and a quiz
+   COLOUR and TYPE: paper #fff / oat #f6f1e9, ink #1d140c, brand orange #e8731b, deep brown #3b2414; Alexandria + Cairo
+   LAYOUT: offer bar, sticky header, split hero, trust row, product rail with chips, shop by goal, quiz, label, bundles, FAQ, footer */
+:root{--o:#e8731b;--o2:#ff9a3d;--oat:#f6f1e9;--oat2:#efe6d8;--ink:#1d140c;--b:#3b2414;--mut:#7a6a5c;--line:#eadfce;--g:#1f8a4c;--w:#fff}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:80px}
-body{margin:0;background:var(--c);color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip}
-img{max-width:100%;display:block}
-a{color:inherit}
-button{font:inherit;cursor:pointer}
-h1,h2,h3{font-family:Alexandria,Cairo,sans-serif;line-height:1.15;margin:0;text-wrap:balance}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{margin:0;background:var(--w);color:var(--ink);font:16px/1.6 Cairo,system-ui,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}a{color:inherit}button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:Alexandria,Cairo,sans-serif;line-height:1.12;margin:0;text-wrap:balance;letter-spacing:-.01em}
 .wrap{max-width:1240px;margin:auto;padding:0 max(4vw,16px)}
-.bar{background:var(--b);color:#f6e6d2;font-size:14px;text-align:center;padding:8px 12px;font-weight:600}
-.bar b{color:var(--o2)}
-header{position:sticky;top:0;z-index:40;background:rgba(251,245,236,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:center;gap:18px;height:68px}
-.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 22px Alexandria,sans-serif;color:var(--b)}
-.logo img{height:44px;width:auto;border-radius:8px;mix-blend-mode:multiply}
-.nav{display:flex;gap:22px;font-weight:700;margin-inline-start:12px}
-.nav a{text-decoration:none;color:var(--b2)}.nav a:hover{color:var(--o)}
 .sp{flex:1}
-.cartbtn{position:relative;display:flex;align-items:center;gap:8px;border:0;background:var(--b);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;min-height:44px}
-.cartbtn i{font-style:normal;background:var(--o);border-radius:999px;min-width:22px;height:22px;display:grid;place-items:center;font-size:13px}
-.cartbtn.bump{animation:bump .45s}
-@keyframes bump{40%{transform:scale(1.12)}}
-.hero{background:radial-gradient(120% 90% at 85% 10%,#ff9a3d 0,#e8731b 45%,#b9520c 100%);color:#fff;overflow:hidden}
-.hg{display:grid;grid-template-columns:1.05fr .95fr;gap:24px;align-items:center;min-height:min(78vh,620px)}
-.hero h1{font-size:clamp(36px,5.2vw,62px);font-weight:800}
-.hero p{font-size:18px;max-width:30em;opacity:.95;margin:14px 0 22px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
-.chip{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 12px;font-weight:700;font-size:14px}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:0;border-radius:14px;padding:15px 26px;font-weight:800;font-size:17px;min-height:52px;text-decoration:none}
-.cta.dark{background:var(--b);color:#fff;box-shadow:0 10px 24px rgba(59,36,20,.35)}
-.cta.ghost{background:transparent;color:#fff;border:2px solid rgba(255,255,255,.7)}
-.cta.or{background:var(--o);color:#fff}
-.hpic{position:relative;align-self:end;height:100%;display:flex;align-items:flex-end;justify-content:center}
-.hpic img{max-height:600px;width:auto;border-radius:28px 28px 0 0;box-shadow:0 30px 60px rgba(59,36,20,.35)}
-.hprice{position:absolute;bottom:34px;inset-inline-start:0;background:#fff;color:var(--ink);border-radius:18px;padding:12px 16px;box-shadow:0 14px 30px rgba(0,0,0,.18);display:grid;gap:2px}
-.hprice small{color:var(--mut);font-weight:600}.hprice b{font:800 24px Alexandria,sans-serif;color:var(--o)}.hprice s{color:var(--mut);font-size:14px}
-.trust{background:var(--b);color:#f6e6d2}
-.tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:18px 0}
-.tg div{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
-.tg svg{flex:none;width:30px;height:30px;color:var(--o2)}
-.band{padding:clamp(40px,6vw,80px) 0}
+.bar{background:var(--b);color:#f4e4cf;font-size:14px;text-align:center;padding:9px 12px;font-weight:700}.bar b{color:var(--o2)}
+header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:center;gap:20px;height:70px}
+.logo img{height:46px;width:auto;mix-blend-mode:multiply}
+.nav{display:flex;gap:22px;font-weight:700;font-size:15px}.nav a{text-decoration:none;color:var(--b)}.nav a:hover{color:var(--o)}
+.quizpill{border:1.5px solid var(--ink);background:none;border-radius:999px;padding:7px 14px;font-weight:700;font-size:14px;white-space:nowrap}
+.icon{border:0;background:none;width:44px;height:44px;display:grid;place-items:center;position:relative;border-radius:50%}.icon:hover{background:var(--oat)}
+.icon svg{width:22px;height:22px}
+.icon i{position:absolute;top:4px;inset-inline-start:4px;background:var(--o);color:#fff;font-style:normal;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:99px;display:grid;place-items:center;padding:0 4px}
+.icon.bump{animation:bump .45s}@keyframes bump{40%{transform:scale(1.15)}}
+.hero{display:grid;grid-template-columns:1fr 1fr;min-height:min(80vh,640px);background:var(--oat)}
+.hl{padding:clamp(28px,5vw,72px) max(4vw,16px);display:flex;flex-direction:column;justify-content:center;gap:18px}
+.pill{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-weight:700;font-size:13px;align-self:flex-start}
+.pill b{color:var(--o)}
+.hero h1{font-size:clamp(36px,5vw,60px);font-weight:800}
+.hero h1 span{color:var(--o)}
+.hero p{margin:0;font-size:18px;color:#4c3d31;max-width:30em}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;border-radius:999px;padding:15px 28px;font-weight:800;font-size:16px;min-height:52px;text-decoration:none;border:1.5px solid var(--ink);transition:transform .15s,background .2s,color .2s}
+.cta:active{transform:scale(.97)}
+.cta.dark{background:var(--ink);color:#fff}.cta.dark:hover{background:var(--o);border-color:var(--o)}
+.cta.line{background:transparent;color:var(--ink)}.cta.line:hover{background:var(--ink);color:#fff}
+.cta.or{background:var(--o);border-color:var(--o);color:#fff}
+.ctas{display:grid;gap:10px;max-width:360px}
+.hr{position:relative;overflow:hidden;background:radial-gradient(110% 80% at 50% 30%,#ffb066 0,var(--o) 50%,#b4520e 100%);display:flex;align-items:flex-end;justify-content:center;min-height:360px}
+.hr img{max-height:92%;width:auto;filter:drop-shadow(0 30px 40px rgba(59,36,20,.45));animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+@keyframes rise{from{transform:translateY(30px);opacity:0}}
+.tag{position:absolute;background:#fff;border-radius:16px;padding:10px 14px;box-shadow:0 14px 30px rgba(0,0,0,.18);display:grid;font-size:13px;color:var(--mut);font-weight:700}
+.tag b{font:800 22px Alexandria,sans-serif;color:var(--ink)}
+.tag.t1{top:14%;inset-inline-start:7%}.tag.t2{top:42%;inset-inline-end:6%}.tag.t3{bottom:10%;inset-inline-start:9%}
+.trust{border-bottom:1px solid var(--line)}
+.tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding:20px 0}
+.tg div{display:flex;align-items:center;gap:12px;font-weight:700;font-size:15px}
+.tg svg{flex:none;width:34px;height:34px;color:var(--o)}
+.band{padding:clamp(44px,6vw,84px) 0}
 .st{display:flex;align-items:end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
-.st h2{font-size:clamp(28px,3.4vw,40px)}
-.st p{margin:6px 0 0;color:var(--mut)}
-.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.tab{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-weight:700;white-space:nowrap;min-height:44px;color:var(--b2)}
-.tab.on{background:var(--b);color:#fff;border-color:var(--b)}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.card{background:#fff;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);transition:transform .2s,box-shadow .2s}
-.card:hover{transform:translateY(-3px);box-shadow:0 16px 34px rgba(59,36,20,.1)}
-.ph{position:relative;aspect-ratio:1;background:#fff;cursor:pointer}
-.ph img{width:100%;height:100%;object-fit:cover}
-.ph .alt{position:absolute;inset:0;opacity:0;transition:opacity .3s}
-.card:hover .ph .alt{opacity:1}
-.badge{position:absolute;top:12px;inset-inline-start:12px;background:var(--o);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px}
-.badge.hot{inset-inline-start:auto;inset-inline-end:12px;background:var(--b)}
-.cb{padding:14px;display:flex;flex-direction:column;gap:8px;flex:1}
-.cb h3{font:700 16px Cairo,sans-serif;line-height:1.45;cursor:pointer}
+.st h2{font-size:clamp(28px,3.4vw,42px)}.st p{margin:6px 0 0;color:var(--mut)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 16px;font-weight:700;white-space:nowrap;min-height:42px;color:var(--b);transition:.2s}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 54px)/4);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.rail>*{scroll-snap-align:start}
+.railnav{display:flex;gap:8px}.railnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 36px rgba(59,36,20,.1)}
+.ph{position:relative;aspect-ratio:1;background:var(--oat);cursor:pointer}
+.ph img{width:100%;height:100%;object-fit:cover;mix-blend-mode:multiply}
+.ph .alt{position:absolute;inset:0;opacity:0;transition:opacity .3s}.card:hover .ph .alt{opacity:1}
+.badge{position:absolute;top:12px;inset-inline-start:12px;background:var(--ink);color:#fff;font-weight:800;font-size:12px;border-radius:8px;padding:4px 9px}
+.badge.o{background:var(--o)}
+.off{position:absolute;top:12px;inset-inline-end:12px;background:#fff;color:var(--o);font-weight:800;font-size:12px;border-radius:8px;padding:4px 8px;direction:ltr}
+.cb{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.cb h3{font:700 17px Cairo,sans-serif;line-height:1.4;cursor:pointer}
+.spec{display:flex;gap:6px;flex-wrap:wrap}.spec span{background:var(--oat);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:700;color:var(--b)}
+.desc{margin:0;color:var(--mut);font-size:14px;line-height:1.5}
 .pr{display:flex;align-items:baseline;gap:8px;margin-top:auto;flex-wrap:wrap}
-.pr b{font:800 20px Alexandria,sans-serif;color:var(--o);white-space:nowrap}.pr s{color:var(--mut);font-size:14px;white-space:nowrap}
-.save{color:var(--g);font-weight:700;font-size:13px;white-space:nowrap}
-.add{border:0;background:var(--b);color:#fff;border-radius:12px;padding:11px;font-weight:800;min-height:46px}
-.add:hover{background:var(--o)}
-.bundles{background:var(--b);color:#fff}
+.pr b{font:800 20px Alexandria,sans-serif;white-space:nowrap}.pr s{color:var(--mut);font-size:14px;white-space:nowrap}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.add{border:0;background:var(--ink);color:#fff;border-radius:12px;padding:11px;font-weight:800;min-height:46px;transition:background .2s}.add:hover{background:var(--o)}
+.more{font-weight:800;font-size:14px;text-decoration:none;color:var(--o);white-space:nowrap;background:none;border:0;padding:4px 0}
+.goals{display:grid;grid-template-columns:1fr 2fr;gap:28px;align-items:start}
+.gg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.goal{border:0;text-align:start;background:var(--oat);border-radius:22px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;transition:transform .2s;padding:0}
+.goal:hover{transform:translateY(-3px)}
+.goal div{padding:16px 18px;display:grid;gap:4px}.goal b{font:800 19px Alexandria,sans-serif;display:flex;justify-content:space-between}.goal span{color:var(--mut);font-size:14px}
+.goal img{aspect-ratio:16/10;object-fit:cover;mix-blend-mode:multiply;width:100%}
+.quiz{background:var(--b);color:#fff;border-radius:28px;padding:clamp(24px,4vw,48px);display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+.quiz h2{font-size:clamp(28px,3.4vw,40px)}.quiz p{color:#e3cfb8;margin:8px 0 0}
+.qbox{background:#fff;color:var(--ink);border-radius:20px;padding:20px;display:grid;gap:12px;min-height:280px;align-content:start}
+.qbar{height:6px;background:var(--line);border-radius:9px;overflow:hidden}.qbar i{display:block;height:100%;background:var(--o);transition:width .4s}
+.qopts{display:grid;gap:8px}.qopt{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 14px;text-align:start;font-weight:700;transition:.15s;display:flex;gap:10px;align-items:center}.qopt:hover{border-color:var(--o);background:#fff7ef}
+.qres{display:grid;grid-template-columns:90px 1fr;gap:14px;align-items:center}.qres img{border-radius:14px;background:var(--oat);mix-blend-mode:multiply}
+.label{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+.lp{border:2.5px solid var(--ink);border-radius:6px;padding:14px 16px;background:#fff;max-width:420px;width:100%}
+.lp h3{font:800 30px Alexandria,sans-serif;border-bottom:9px solid var(--ink);padding-bottom:6px}
+.lp .s{font-size:14px;border-bottom:1px solid var(--ink);padding:4px 0}
+.lp table{width:100%;border-collapse:collapse;font-size:15px}.lp td{padding:6px 0;border-bottom:1px solid #c9bfb2}.lp td:last-child{text-align:left;font-weight:800;white-space:nowrap}
+.lp tr.big td{font:800 22px Alexandria,sans-serif;border-bottom:5px solid var(--ink)}
+.lp tr.sub td:first-child{padding-inline-start:16px}
+.checks{display:grid;gap:12px;margin:18px 0}.checks div{display:flex;gap:12px;align-items:center;font-weight:700;font-size:17px}.checks svg{flex:none;width:26px;height:26px;color:var(--g)}
 .bg2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.bdl{background:var(--b2);border-radius:24px;padding:20px;display:grid;gap:14px}
-.bdl .imgs{display:flex;gap:8px}
-.bdl .imgs img{width:25%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#fff}
-.bdl h3{font-size:24px}.bdl p{margin:0;opacity:.85}
-.bdl .pr b{color:var(--o2);font-size:26px}.bdl .pr s{color:#d8c3ad}
-.bdl .save{color:#8be0ad}
-.why .wg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.wi{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;display:grid;gap:8px}
-.wi b{font:800 34px Alexandria,sans-serif;color:var(--o)}
-.wi h3{font-size:19px}.wi p{margin:0;color:var(--mut)}
+.bdl{background:var(--oat);border-radius:24px;padding:20px;display:grid;gap:14px}
+.bdl .imgs{display:flex;gap:8px}.bdl .imgs img{width:25%;aspect-ratio:1;object-fit:cover;border-radius:14px;background:#fff}
+.bdl h3{font-size:24px}.bdl p{margin:0;color:var(--mut)}
+.save{color:var(--g);font-weight:800;font-size:13px;white-space:nowrap}
 .faq{max-width:820px}
-details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:4px 18px;margin-bottom:10px}
-summary{cursor:pointer;font-weight:700;padding:14px 0;list-style:none;display:flex;justify-content:space-between;gap:12px}
-summary::after{content:"+";font-size:22px;color:var(--o);line-height:1}details[open] summary::after{content:"−"}
-details p{margin:0 0 14px;color:var(--mut)}
-footer{background:#24170e;color:#d9c7b3;padding:40px 0 90px}
-.fg{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:24px}
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none;display:flex;justify-content:space-between;gap:12px;font-size:17px}
+summary::after{content:"+";font-size:24px;color:var(--o);line-height:1}details[open] summary::after{content:"−"}
+details p{margin:0 0 16px;color:var(--mut)}
+footer{background:var(--ink);color:#d9c7b3;padding:48px 0 100px}
+.fg{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:24px}
 footer h3{color:#fff;font-size:18px;margin-bottom:10px}footer a{text-decoration:none;display:block;padding:3px 0}
-.demo{font-size:13px;opacity:.7;margin-top:26px;border-top:1px solid #3d2a1b;padding-top:14px}
-.ov{position:fixed;inset:0;background:rgba(36,23,14,.55);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
-.ov.on{opacity:1;pointer-events:auto}
-.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);background:var(--c);z-index:70;transform:translateX(-105%);transition:transform .3s;display:flex;flex-direction:column}
-.drawer.on{transform:none}
-.dh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);gap:10px}
-.dh h3{font-size:20px}
-.x{border:0;background:#fff;border-radius:50%;width:44px;height:44px;font-size:22px;margin-inline-start:auto}
-.ship{padding:14px 18px;background:#fff;border-bottom:1px solid var(--line);font-weight:700;font-size:14px}
-.ship .tr{height:8px;background:var(--line);border-radius:9px;margin-top:8px;overflow:hidden}.ship .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .4s}
+.demo{font-size:13px;opacity:.65;margin-top:26px;border-top:1px solid #3d2a1b;padding-top:14px}
+.ov{position:fixed;inset:0;background:rgba(29,20,12,.5);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}.ov.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;bottom:0;inset-inline-end:0;width:min(420px,100%);background:#fff;z-index:70;transform:translateX(-105%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}.drawer.on{transform:none}
+.dh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line);gap:10px}.dh h3{font-size:20px}
+.x{border:0;background:var(--oat);border-radius:50%;width:44px;height:44px;font-size:22px;margin-inline-start:auto}
+.ship{padding:14px 18px;background:var(--oat);font-weight:700;font-size:14px}
+.ship .tr{height:8px;background:#fff;border-radius:9px;margin-top:8px;overflow:hidden}.ship .tr i{display:block;height:100%;background:linear-gradient(90deg,var(--o),var(--o2));transition:width .4s}
 .items{flex:1;overflow-y:auto;padding:12px 18px;display:grid;gap:12px;align-content:start}
-.it{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;background:#fff;border-radius:16px;padding:10px}
-.it img{width:72px;height:72px;object-fit:cover;border-radius:12px}
-.it .n{font-weight:700;font-size:14px;line-height:1.4}
-.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;margin-top:6px}
-.qty button{border:0;background:none;width:36px;height:36px;font-size:18px}.qty span{min-width:22px;text-align:center;font-weight:700}
+.it{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:12px}
+.it img{width:72px;height:72px;object-fit:cover;border-radius:12px;background:var(--oat)}.it .n{font-weight:700;font-size:14px;line-height:1.4}
+.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;margin-top:6px;background:#fff}.qty button{border:0;background:none;width:36px;height:36px;font-size:18px}.qty span{min-width:22px;text-align:center;font-weight:700}
 .it .p{font:800 16px Alexandria,sans-serif;white-space:nowrap}
-.up{background:#fff6ec;border:1px dashed var(--o);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}
-.up img{width:56px;height:56px;border-radius:10px;object-fit:cover}.up div{flex:1;font-size:14px}.up button{border:0;background:var(--o);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;min-height:40px}
-.df{padding:16px 18px;border-top:1px solid var(--line);background:#fff;display:grid;gap:10px}
+.up{background:#fff7ef;border:1px dashed var(--o);border-radius:16px;padding:12px;display:flex;gap:10px;align-items:center}.up img{width:56px;height:56px;border-radius:10px;object-fit:cover}.up div{flex:1;font-size:14px}.up button{border:0;background:var(--o);color:#fff;border-radius:10px;padding:8px 12px;font-weight:800;min-height:40px}
+.df{padding:16px 18px;border-top:1px solid var(--line);display:grid;gap:10px}
 .tot{display:flex;justify-content:space-between;font-weight:800;font-size:18px}
 .empty{text-align:center;color:var(--mut);padding:40px 10px}
-.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px}
-.modal.on{display:flex}
-.mb{background:var(--c);border-radius:24px;max-width:960px;width:100%;max-height:92vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative}
-.mb .x{position:absolute;top:12px;inset-inline-end:12px;z-index:2}
-.gal{background:#fff;padding:16px;display:grid;gap:10px;align-content:start}
-.gal .main{aspect-ratio:1;object-fit:cover;border-radius:16px;width:100%}
-.th{display:flex;gap:8px}.th img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid transparent;cursor:pointer}.th img.on{border-color:var(--o)}
-.pd{padding:26px;display:grid;gap:12px;align-content:start}
-.pd h2{font-size:24px}
-.pd .pr b{font-size:30px}
-.pd p{margin:0;color:#4d3b2d}
-.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.facts div{background:#fff;border-radius:12px;padding:8px;text-align:center;font-size:13px;color:var(--mut)}.facts b{display:block;font:800 18px Alexandria,sans-serif;color:var(--ink)}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.row .qty{margin:0;background:#fff;height:52px}.row .qty button{height:50px;width:44px}
-.row .cta{flex:1}
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;padding:16px}.modal.on{display:flex}
+.mb{background:#fff;border-radius:26px;max-width:980px;width:100%;max-height:92vh;overflow-y:auto;display:grid;grid-template-columns:1fr 1fr;position:relative;animation:pop .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:translateY(16px) scale(.98);opacity:0}}
+.mb>.x{position:absolute;top:12px;inset-inline-end:12px;z-index:2}
+.gal{background:var(--oat);padding:16px;display:grid;gap:10px;align-content:start}
+.gal .main{aspect-ratio:1;object-fit:cover;border-radius:16px;width:100%;mix-blend-mode:multiply}
+.th{display:flex;gap:8px}.th img{width:64px;height:64px;object-fit:cover;border-radius:10px;border:2px solid transparent;cursor:pointer;mix-blend-mode:multiply}.th img.on{border-color:var(--o)}
+.pd{padding:26px;display:grid;gap:12px;align-content:start}.pd h2{font-size:25px}.pd .pr b{font-size:30px}.pd p{margin:0;color:#4c3d31}
+.ptabs{display:flex;gap:4px;border-bottom:1px solid var(--line)}.ptabs button{border:0;background:none;padding:10px 12px;font-weight:700;color:var(--mut);border-bottom:2.5px solid transparent;margin-bottom:-1px}.ptabs button.on{color:var(--ink);border-color:var(--o)}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.facts div{background:var(--oat);border-radius:12px;padding:8px;text-align:center;font-size:13px;color:var(--mut)}.facts b{display:block;font:800 18px Alexandria,sans-serif;color:var(--ink)}
+.row .qty{margin:0;height:52px}.row .qty button{height:50px;width:44px}.row .cta{flex:1}
 .ok{color:var(--g);font-weight:700;font-size:14px}
 .ck{max-width:520px;grid-template-columns:1fr;padding:26px;gap:12px}
 .ck input,.ck select{width:100%;font:inherit;font-size:16px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;min-height:48px}
-.pay{display:grid;gap:8px}.pay label{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-weight:700}.pay label:has(input:checked){border-color:var(--o)}
-.pay input{width:auto;min-height:0}
-.add.bis{background:#fff;color:var(--b);border:1.5px solid var(--b)}
-.rvbox{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;font-size:14px;color:var(--mut)}.rvbox b{color:var(--ink)}.rvbox small{color:var(--o);font-weight:700}
-.tourbtn{border:0;background:var(--o);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;margin-inline-start:10px;font-size:13px}
-.tour{max-width:760px;grid-template-columns:1fr;padding:24px;gap:14px}
-.tt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.tp{display:grid;gap:10px}.tp p{margin:0;color:#4d3b2d}
-.mock{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
-.ord{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:8px}.ord:last-child{border:0;padding:0}
-.lv{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}.lv.h{background:#fde4e1;color:#a3261a}.lv.m{background:#fff6d1;color:#7a5b00}.lv.l{background:#e3f6ea;color:#14713c}
-.wa-msg{background:#dcf8c6;border-radius:12px 12px 2px 12px;padding:10px 12px;max-width:88%;justify-self:start;font-size:14px;color:#1d2b1d}
-.flowrow{display:flex;gap:10px;align-items:flex-start}.flowrow .tag{flex:none;background:var(--b);color:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;margin-top:4px}
-.sample{font-size:12px;color:var(--mut)}
-.sticky{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:none;gap:10px;align-items:center}
-.wa{position:fixed;bottom:18px;inset-inline-start:18px;z-index:45;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.2)}
-.wa svg{width:30px;height:30px;color:#fff}
-.toast{position:fixed;top:84px;left:50%;transform:translate(-50%,-20px);background:var(--b);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;z-index:90;opacity:0;transition:.3s;pointer-events:none}
-.toast.on{opacity:1;transform:translate(-50%,0)}
+.pay{display:grid;gap:8px}.pay label{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-weight:700}.pay label:has(input:checked){border-color:var(--o)}.pay input{width:auto;min-height:0}
+.sticky{position:fixed;bottom:0;left:0;right:0;z-index:85;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:none;gap:10px;align-items:center}
+.toast{position:fixed;top:86px;left:50%;transform:translate(-50%,-20px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;z-index:90;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .6s,transform .6s}.reveal.in{opacity:1;transform:none}
 :focus-visible{outline:3px solid var(--o2);outline-offset:2px}
-@media(max-width:960px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tg{grid-template-columns:repeat(2,minmax(0,1fr))}.nav{display:none}}
-@media(max-width:760px){.hg{grid-template-columns:1fr;min-height:0;padding-top:30px}.hpic img{max-height:380px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.bg2,.why .wg,.fg{grid-template-columns:1fr}.mb{grid-template-columns:1fr}.sticky.show{display:flex}.cb{padding:10px}.cb h3{font-size:14px}.pr b{font-size:17px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@media(max-width:1000px){.rail{grid-auto-columns:calc((100% - 36px)/3)}.nav{display:none}.tg{grid-template-columns:repeat(2,minmax(0,1fr))}.goals{grid-template-columns:1fr}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hr{min-height:340px;order:-1}.rail{grid-auto-columns:72%}.quiz,.label,.bg2,.fg{grid-template-columns:1fr}.mb{grid-template-columns:1fr}.sticky.show{display:flex}.quizpill{display:none}.tag{font-size:12px;padding:8px 10px}.tag b{font-size:17px}.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.gg{grid-template-columns:1fr 1fr;gap:10px}.goal div{padding:12px}.goal b{font-size:16px}.goal span{font-size:12px}.railnav{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="bar">🚚 توصيل لكل المحافظات · الدفع عند الاستلام · <b>شحن مجاني فوق 800 ج.م</b><button class="tourbtn" data-tour>ديمو · شوف تطبيقات GPA</button></div>
+<div class="bar">🚚 توصيل لكل المحافظات · الدفع عند الاستلام · <b>شحن مجاني فوق 800 ج.م</b></div>
 <header><div class="wrap hd">
   <a class="logo" href="#top"><img src="https://shofangy.com/wp-content/uploads/2025/10/cropped-1000192168-1-e1760244549113.jpg" alt="شوفانجي"></a>
-  <nav class="nav"><a href="#shop">المنتجات</a><a href="#bundles">الباكدجات</a><a href="#why">ليه شوفانجي</a><a href="#faq">أسئلة</a></nav>
+  <nav class="nav"><a href="#shop" data-chipgo="all">الأكثر مبيعًا</a><a href="#shop" data-chipgo="rec">بروتين</a><a href="#shop" data-chipgo="oats">شوفان وجرانولا</a><a href="#goals">حسب هدفك</a><a href="#bundles">الباكدجات</a></nav>
   <span class="sp"></span>
-  <button class="cartbtn" id="cartBtn" aria-label="السلة"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>السلة <i id="cnt">0</i></button>
+  <button class="quizpill" data-scroll="#quiz">اعرف المناسب ليك</button>
+  <button class="icon" id="cartBtn" aria-label="السلة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 7h12l-1 13H7L6 7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><i id="cnt">0</i></button>
 </div></header>
 
-<section class="hero" id="top"><div class="wrap hg">
-  <div style="padding:30px 0">
-    <div class="chips"><span class="chip">🌾 شوفان طبيعي 100%</span><span class="chip">💪 30 جم بروتين في كل 100 جم</span><span class="chip">خفيف على المعدة</span></div>
-    <h1>طاقة متوازنة طول اليوم.<br>من الشوفان، من غير إضافات.</h1>
-    <p>Recovery بيجمع الواي بروتين مع الشوفان منزوع النخالة — للتمرين، للفطار، ولأي وقت محتاج فيه وجبة تشبعك.</p>
-    <div class="row"><button class="cta dark" data-open="2">جرّب Recovery بيناكولادا</button><a class="cta ghost" href="#shop">شوف كل المنتجات</a></div>
+<section class="hero" id="top">
+  <div class="hl">
+    <span class="pill">🌾 شوفان طبيعي <b>100%</b> · من غير إضافات</span>
+    <h1>طاقة نظيفة <span>من الشوفان</span> المصري.</h1>
+    <p>واي بروتين وشوفان وجرانولا وألياف — كل اللي جوه مكتوب على العبوة، وكل منتج خفيف على المعدة.</p>
+    <div class="ctas"><a class="cta dark" href="#shop">تسوّق المنتجات ←</a><button class="cta line" data-scroll="#quiz">اعرف المنتج المناسب ليك</button></div>
   </div>
-  <div class="hpic"><img src="https://shofangy.com/wp-content/uploads/2025/12/Gemini_Generated_Image_p3yd6zp3yd6zp3yd.jpg" alt="Recovery بيناكولادا من شوفانجي" width="432" height="592"><div class="hprice"><small>الطعم الجديد · 900 جم</small><b>549 ج.م</b><s>699 ج.م</s></div></div>
-</div></section>
+  <div class="hr">
+    <img src="https://shofangy.com/wp-content/uploads/2025/12/Gemini_Generated_Image_p3yd6zp3yd6zp3yd.jpg" alt="Recovery بيناكولادا" width="432" height="592">
+    <div class="tag t1"><b>30 جم</b>بروتين / 100 جم</div>
+    <div class="tag t2"><b>0 جم</b>دهون متحولة</div>
+    <div class="tag t3"><b>549 ج.م</b><s style="font-weight:600">699 ج.م</s></div>
+  </div>
+</section>
 
 <div class="trust"><div class="wrap tg">
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>توصيل لكل مصر</div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/></svg>الدفع عند الاستلام</div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"/></svg>مكونات طبيعية</div>
-  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12l5 5L20 6"/></svg>تصنيع مصري</div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c4 4 6 7 6 10a6 6 0 0 1-12 0c0-3 2-6 6-10z"/><path d="M12 21v-7"/></svg>مكونات طبيعية</div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg>كل القيم مكتوبة على العبوة</div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9"/></svg>من غير إضافات صناعية</div>
+  <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 21V9l8-6 8 6v12"/><path d="M9 21v-6h6v6"/></svg>تصنيع مصري</div>
 </div></div>
 
 <section class="band" id="shop"><div class="wrap">
-  <div class="st"><div><h2>الأكثر مبيعًا</h2><p>كل الأسعار بعد الخصم — اضغط على أي منتج تشوف تفاصيله.</p></div><span class="sp"></span>
-    <div class="tabs" id="tabs"></div></div>
-  <div class="grid" id="grid"></div>
+  <div class="st"><div><h2>الأكثر مبيعًا</h2><p>كل الأسعار بعد الخصم.</p></div><span class="sp"></span><div class="railnav"><button data-rail="1" aria-label="السابق">→</button><button data-rail="-1" aria-label="التالي">←</button></div></div>
+  <div class="chips" id="chips"></div>
+  <div class="rail" id="rail" style="margin-top:14px"></div>
 </div></section>
 
-<section class="band bundles" id="bundles"><div class="wrap">
-  <div class="st"><div><h2>باكدجات بتوفّر أكتر</h2><p style="color:#d8c3ad">كل اللي محتاجه في سلة واحدة، بسعر أقل من لو اشتريتهم لوحدهم.</p></div></div>
-  <div class="bg2" id="bdl"></div>
+<section class="band" id="goals" style="padding-top:0"><div class="wrap goals">
+  <div class="reveal"><h2 style="font-size:clamp(28px,3.4vw,42px)">تسوّق حسب هدفك</h2><p style="color:var(--mut);margin:10px 0 18px">كل هدف ليه منتج مناسب — اختار هدفك ونوريك.</p><button class="cta line" data-scroll="#quiz">مش متأكد؟ جاوب 3 أسئلة</button></div>
+  <div class="gg" id="gg"></div>
 </div></section>
 
-<section class="band why" id="why"><div class="wrap">
-  <div class="st"><div><h2>ليه شوفانجي؟</h2><p>من القيم الغذائية المكتوبة على عبوة Recovery شوكولاتة (لكل 100 جم).</p></div></div>
-  <div class="wg">
-    <div class="wi"><b>30 جم</b><h3>بروتين</h3><p>واي بروتين عالي الجودة لبناء العضلات واستعادة النشاط بعد التمرين.</p></div>
-    <div class="wi"><b>333</b><h3>سعر حراري</h3><p>وجبة متكاملة تشبعك، مع 45 جم كربوهيدرات من الشوفان لطاقة ثابتة.</p></div>
-    <div class="wi"><b>0 جم</b><h3>دهون متحولة</h3><p>من غير كوليسترول، ومعاه زنك وكالسيوم وماغنسيوم.</p></div>
+<section class="band" id="quiz" style="padding-top:0"><div class="wrap"><div class="quiz reveal">
+  <div><span class="pill" style="background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2);color:#fff">30 ثانية</span><h2 style="margin-top:12px">إيه المنتج المناسب ليك؟</h2><p>جاوب 3 أسئلة بسيطة ونرشّحلك المنتج اللي يناسب هدفك وروتينك.</p></div>
+  <div class="qbox" id="qbox"></div>
+</div></div></section>
+
+<section class="band" style="background:var(--oat)"><div class="wrap label">
+  <div class="lp reveal" aria-label="القيم الغذائية">
+    <h3>القيم الغذائية</h3>
+    <div class="s">Recovery شوكولاتة · لكل 100 جم</div>
+    <table><tr class="big"><td>السعرات</td><td>333</td></tr>
+      <tr><td><b>البروتين</b></td><td>30 جم</td></tr><tr><td><b>الكربوهيدرات</b></td><td>45 جم</td></tr><tr><td><b>الدهون</b></td><td>5.51 جم</td></tr>
+      <tr class="sub"><td>دهون متحولة</td><td>0 جم</td></tr><tr><td><b>الكوليسترول</b></td><td>0 مجم</td></tr>
+      <tr><td>زنك</td><td>24.6 مجم</td></tr><tr><td>كالسيوم</td><td>54 مجم</td></tr><tr><td>ماغنسيوم</td><td>30 مجم</td></tr></table>
+  </div>
+  <div class="reveal">
+    <h2 style="font-size:clamp(28px,3.4vw,42px)">يعني إيه «نظيف»؟</h2>
+    <p style="color:var(--mut)">إنك تقرا الملصق وتفهم كل كلمة فيه. ده اللي بنعمله في كل عبوة.</p>
+    <div class="checks">
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>شوفان طبيعي 100%</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>شوفان منزوع النخالة — خفيف على المعدة والقولون</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>من غير إضافات صناعية</div>
+      <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><path d="M7.5 12.5l3 3 6-6"/></svg>كل القيم الغذائية مكتوبة بالأرقام</div>
+    </div>
+    <button class="cta dark" data-open="6">شوف Recovery شوكولاتة</button>
   </div>
 </div></section>
 
-<section class="band" id="faq" style="padding-top:0"><div class="wrap faq">
+<section class="band" id="bundles"><div class="wrap">
+  <div class="st"><div><h2>باكدجات بتوفّر أكتر</h2><p>كل اللي محتاجه في سلة واحدة بسعر أقل.</p></div></div>
+  <div class="bg2" id="bdl"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap faq">
   <div class="st"><h2>أسئلة بتتسأل كتير</h2></div>
   <details open><summary>Recovery مناسب للقولون؟</summary><p>معمول بشوفان منزوع النخالة، فهو خفيف على المعدة ومناسب لكتير من اللي عندهم حساسية في القولون.</p></details>
   <details><summary>إزاي أستخدم الجرانولا؟</summary><p>مع اللبن أو الزبادي، مع فاكهة طازة أو سموذي، أو لوحدها كسناك في أي وقت.</p></details>
@@ -218,24 +238,16 @@ footer h3{color:#fff;font-size:18px;margin-bottom:10px}footer a{text-decoration:
 
 <footer><div class="wrap">
   <div class="fg">
-    <div><h3>شوفانجي</h3><p style="margin:0">مكملات غذائية طبيعية من الشوفان — للرياضيين ولأي حد عايز يأكل صح.</p></div>
-    <div><h3>تسوّق</h3><a href="#shop">كل المنتجات</a><a href="#bundles">الباكدجات</a><a href="#faq">الأسئلة</a></div>
+    <div><h3>شوفانجي</h3><p style="margin:0">مكملات غذائية طبيعية من الشوفان — للرياضيين ولأي حد عايز ياكل صح.</p></div>
+    <div><h3>تسوّق</h3><a href="#shop">الأكثر مبيعًا</a><a href="#goals">حسب هدفك</a><a href="#bundles">الباكدجات</a></div>
     <div><h3>كلّمنا</h3><a href="https://wa.me/201030622180">واتساب: 01030622180</a><span>shofangy@gmail.com</span></div>
   </div>
-  <p class="demo">ديمو متجر Shopify من تصميم GPA لشوفانجي. المنتجات والأسعار والصور من shofangy.com؛ الباكدجات وحد الشحن المجاني ومدة التوصيل اقتراحات.</p>
+  <p class="demo">ديمو متجر Shopify من تصميم GPA لشوفانجي. المنتجات والأسعار والصور والقيم الغذائية من shofangy.com؛ الباكدجات وحد الشحن المجاني ومدة التوصيل اقتراحات.</p>
 </div></footer>
 
-
-
 <div class="ov" id="ov"></div>
-<aside class="drawer" id="drawer" aria-label="السلة">
-  <div class="dh"><h3>سلتك</h3><button class="x" data-close aria-label="إغلاق">×</button></div>
-  <div class="ship" id="ship"></div>
-  <div class="items" id="items"></div>
-  <div class="df" id="df"></div>
-</aside>
+<aside class="drawer" id="drawer" aria-label="السلة"><div class="dh"><h3>سلتك</h3><button class="x" data-close aria-label="إغلاق">×</button></div><div class="ship" id="ship"></div><div class="items" id="items"></div><div class="df" id="df"></div></aside>
 <div class="modal" id="pm"><div class="mb" id="pmb"></div></div>
-<div class="modal" id="tm"><div class="mb tour" id="tmb"></div></div>
 <div class="modal" id="cm"><div class="mb ck" id="cmb"></div></div>
 <div class="sticky" id="sticky"></div>
 <div class="toast" id="toast"></div>
@@ -244,105 +256,99 @@ footer h3{color:#fff;font-size:18px;margin-bottom:10px}footer a{text-decoration:
 {
 const IMG = 'https://shofangy.com/wp-content/uploads/', u = p => IMG + encodeURI(p);
 const P = [
-  { n: 'شيكر رياضي شوفانجي — أسود', c: 'acc', p: 100, r: 150, i: ['2026/02/photo_5776266908003929458_y-800x800.jpg'], d: 'شيكر بيخلط المكملات بسهولة، وتحته مكان تشيل فيه الكبسولات أو الأقراص أو السكوب — يتنقل معاك في أي حتة.' },
-  { n: 'شيكر رياضي شوفانجي — أزرق', c: 'acc', p: 100, r: 150, out: 1, i: ['2026/02/photo_5776266908003929457_y-800x800.jpg'], d: 'شيكر بيخلط المكملات بسهولة، وتحته مكان تشيل فيه الكبسولات أو الأقراص أو السكوب — يتنقل معاك في أي حتة.' },
-  { n: 'Recovery واي بروتين + شوفان — بيناكولادا 900 جم', c: 'rec', p: 549, r: 699, hot: 'الطعم الجديد', i: ['2025/12/Gemini_Generated_Image_p3yd6zp3yd6zp3yd-800x800.jpg', '2025/12/1000218943-1-800x800.jpg'], d: 'المزيج بين الواي بروتين عالي الجودة والشوفان الخفيف على المعدة، بطعم بيناكولادا. معمول لدعم الرياضيين قبل وبعد التمرين.', f: 1 },
-  { n: 'جرانولا بالتمر والعسل والقرفة 350 جم', c: 'oats', p: 140, r: 180, i: ['2025/12/جرانولا-قرفه-800x800.jpg', '2025/12/جرانولا-تفاصيل-قرفة--800x800.jpg'], d: 'جرانولا مقرمشة بالتمر والعسل والقرفة. كُلها مع اللبن أو الزبادي أو الفاكهة، أو لوحدها كسناك مغذي.' },
-  { n: 'جرانولا كلاسيك بالعسل وجوز الهند 350 جم', c: 'oats', p: 140, r: 180, i: ['2025/12/جرانولا-كلاسيك-800x800.jpg', '2025/12/جرانولا-تفاصيل-كلاسيك-800x800.jpg', '2025/12/1000218164-800x800.jpg'], d: 'شوفان ومكسرات وبذور وعسل متحمصين لقرمشة مميزة — بداية يوم بطاقة عالية.' },
-  { n: 'جرانولا شوكولاتة 350 جم', c: 'oats', p: 160, r: 220, i: ['2025/12/جرانولا-شيكولاته-800x800.jpg', '2025/12/جرانولا-تفاصيل-شيكولاته-800x800.jpg', '2025/12/1000218151-800x800.jpg'], d: 'نفس قرمشة الجرانولا مع طعم الشوكولاتة — فطار أو سناك صحي للكبار والصغيرين.' },
-  { n: 'Recovery واي بروتين + شوفان — شوكولاتة 900 جم', c: 'rec', p: 549, r: 699, i: ['2025/11/whey-protein-2-800x800.jpg'], d: 'واي بروتين مع شوفان منزوع النخالة بطعم الشوكولاتة: 30 جم بروتين و333 سعر حراري لكل 100 جم.', f: 1 },
-  { n: 'Recovery شوكولاتة 900 جم — عبوة كيس', c: 'rec', p: 499, r: 600, i: ['2025/11/wey-chocolate-2-800x800.jpg', '2025/11/1000218162-800x800.jpg'], d: 'مكمل طبيعي بيجمع الواي بروتين والشوفان منزوع النخالة — خفيف على المعدة ومناسب للقولون، لبناء العضلات واستعادة النشاط.', f: 1 },
-  { n: 'Fiber B نخالة الشوفان 400 جم', c: 'fiber', p: 110, r: 140, i: ['2025/11/fiber-b-3-800x800.jpg'], d: 'نخالة شوفان طبيعية بتنظّم الهضم وبتقلل الشهية — حل طبيعي لو بتظبط أكلك.' },
-  { n: 'رقائق الشوفان الذهبية 500 جم', c: 'oats', p: 70, r: 100, i: ['2025/11/شوفانجي-عبوة-500-جرام-2-800x800.jpg'], d: 'شوفان طبيعي 100% من غير إضافات صناعية — وجبة مشبعة وسهلة تديك طاقة ثابتة طول اليوم.' },
-  { n: 'شوفان ذهبي 1 كيلو', c: 'oats', p: 130, r: 150, i: ['2025/11/شوفان-1-ك-من-شوفانجي-1-800x800.jpg'], d: 'العبوة الكبيرة من الشوفان الذهبي الطبيعي — أوفر للبيت وللي بياكل شوفان كل يوم.' }
+  { n: 'شيكر رياضي شوفانجي — أسود', c: 'acc', p: 100, r: 150, i: ['2026/02/photo_5776266908003929458_y-800x800.jpg'], d: 'شيكر بيخلط المكملات بسهولة، وتحته مكان تشيل فيه الكبسولات أو الأقراص أو السكوب.', sp: ['يخلط بسهولة', 'مكان للسكوب'] },
+  { n: 'شيكر رياضي شوفانجي — أزرق', c: 'acc', p: 100, r: 150, i: ['2026/02/photo_5776266908003929457_y-800x800.jpg'], d: 'شيكر بيخلط المكملات بسهولة، وتحته مكان تشيل فيه الكبسولات أو الأقراص أو السكوب.', sp: ['يخلط بسهولة', 'مكان للسكوب'] },
+  { n: 'Recovery واي بروتين + شوفان — بيناكولادا', c: 'rec', p: 549, r: 699, badge: 'جديد', i: ['2025/12/Gemini_Generated_Image_p3yd6zp3yd6zp3yd-800x800.jpg', '2025/12/1000218943-1-800x800.jpg'], d: 'المزيج بين الواي بروتين عالي الجودة والشوفان الخفيف على المعدة، بطعم بيناكولادا — قبل أو بعد التمرين.', sp: ['900 جم', '25 سكوب'], f: 1 },
+  { n: 'جرانولا بالتمر والعسل والقرفة', c: 'oats', p: 140, r: 180, i: ['2025/12/جرانولا-قرفه-800x800.jpg', '2025/12/جرانولا-تفاصيل-قرفة--800x800.jpg'], d: 'جرانولا مقرمشة بالتمر والعسل والقرفة — مع اللبن أو الزبادي أو لوحدها كسناك.', sp: ['350 جم', 'عسل طبيعي'] },
+  { n: 'جرانولا كلاسيك بالعسل وجوز الهند', c: 'oats', p: 140, r: 180, i: ['2025/12/جرانولا-كلاسيك-800x800.jpg', '2025/12/جرانولا-تفاصيل-كلاسيك-800x800.jpg', '2025/12/1000218164-800x800.jpg'], d: 'شوفان ومكسرات وبذور وعسل متحمصين لقرمشة مميزة — بداية يوم بطاقة عالية.', sp: ['350 جم', 'مكسرات وبذور'] },
+  { n: 'جرانولا شوكولاتة', c: 'oats', p: 160, r: 220, badge: 'الأكثر مبيعًا', i: ['2025/12/جرانولا-شيكولاته-800x800.jpg', '2025/12/جرانولا-تفاصيل-شيكولاته-800x800.jpg', '2025/12/1000218151-800x800.jpg'], d: 'نفس قرمشة الجرانولا مع طعم الشوكولاتة — فطار أو سناك صحي للكبار والصغيرين.', sp: ['350 جم', 'شوكولاتة'] },
+  { n: 'Recovery واي بروتين + شوفان — شوكولاتة', c: 'rec', p: 549, r: 699, badge: 'الأكثر مبيعًا', i: ['2025/11/whey-protein-2-800x800.jpg'], d: 'واي بروتين مع شوفان منزوع النخالة بطعم الشوكولاتة: 30 جم بروتين و333 سعر حراري لكل 100 جم.', sp: ['30 جم بروتين', '900 جم'], f: 1 },
+  { n: 'Recovery شوكولاتة — عبوة كيس', c: 'rec', p: 499, r: 600, i: ['2025/11/wey-chocolate-2-800x800.jpg', '2025/11/1000218162-800x800.jpg'], d: 'واي بروتين وشوفان منزوع النخالة — خفيف على المعدة ومناسب للقولون، لبناء العضلات واستعادة النشاط.', sp: ['900 جم', 'عبوة كيس'], f: 1 },
+  { n: 'Fiber B نخالة الشوفان', c: 'fiber', p: 110, r: 140, i: ['2025/11/fiber-b-3-800x800.jpg'], d: 'نخالة شوفان طبيعية بتنظّم الهضم وبتقلل الشهية — حل طبيعي لو بتظبط أكلك.', sp: ['400 جم', 'ألياف طبيعية'] },
+  { n: 'رقائق الشوفان الذهبية', c: 'oats', p: 70, r: 100, i: ['2025/11/شوفانجي-عبوة-500-جرام-2-800x800.jpg'], d: 'شوفان طبيعي 100% من غير إضافات — وجبة مشبعة وسهلة تديك طاقة ثابتة طول اليوم.', sp: ['500 جم', '100% طبيعي'] },
+  { n: 'شوفان ذهبي — 1 كيلو', c: 'oats', p: 130, r: 150, i: ['2025/11/شوفان-1-ك-من-شوفانجي-1-800x800.jpg'], d: 'العبوة الكبيرة من الشوفان الذهبي الطبيعي — أوفر للبيت وللي بياكل شوفان كل يوم.', sp: ['1 كيلو', 'أوفر'] }
 ];
 const ORDER = [2, 6, 5, 8, 3, 4, 9, 10, 7, 0, 1];
-const TABS = [['all', 'الكل'], ['rec', 'Recovery'], ['oats', 'شوفان وجرانولا'], ['fiber', 'Fiber B'], ['acc', 'إكسسوارات']];
+const TABS = [['all', 'الأكثر مبيعًا'], ['rec', 'بروتين'], ['oats', 'شوفان وجرانولا'], ['fiber', 'ألياف'], ['acc', 'إكسسوارات']];
+const GOALS = [['rec', 'بناء عضل', 'بروتين + شوفان بعد التمرين', 2], ['oats', 'فطار صحي', 'شوفان وجرانولا تشبعك', 5], ['fiber', 'هضم وشبع', 'ألياف طبيعية من الشوفان', 8], ['acc', 'جاهز للجيم', 'شيكر يمشي معاك', 0]];
 const BUNDLES = [
   { n: 'باكدج الفورمة', d: 'Recovery بيناكولادا + جرانولا كلاسيك + Fiber B + شيكر', ids: [2, 4, 8, 0], price: 799 },
   { n: 'باكدج الفطار الصحي', d: 'شوفان ذهبي 1 كيلو + جرانولا قرفة + جرانولا شوكولاتة', ids: [10, 3, 5], price: 389 }
 ];
+const QUIZ = [
+  ['هدفك الأساسي إيه؟', [['💪', 'أبني عضل وأتعافى بعد التمرين', 'rec'], ['🥣', 'آكل فطار صحي يشبعني', 'oats'], ['🌿', 'أظبط هضمي وأقلل الأكل', 'fiber']]],
+  ['بتتمرّن قد إيه؟', [['🔥', '4 مرات أو أكتر في الأسبوع', 2], ['🙂', 'مرة لـ 3 مرات', 1], ['🛋️', 'مش بتمرّن حاليًا', 0]]],
+  ['بتحب الطعم إيه؟', [['🍫', 'شوكولاتة', 'choc'], ['🍍', 'فواكه / حاجة جديدة', 'fruit'], ['🍯', 'طبيعي وبسيط', 'plain']]]
+];
 const FREE = 800, $ = s => document.querySelector(s), LE = n => Math.round(n).toLocaleString('en-US') + ' ج.م';
 const off = p => Math.round((1 - p.p / p.r) * 100);
-let cart = []; try { cart = JSON.parse(localStorage.getItem('shofCart') || '[]'); } catch (e) {}
-let tab = 'all';
-const save = () => { try { localStorage.setItem('shofCart', JSON.stringify(cart)); } catch (e) {} };
+let cart = []; try { cart = JSON.parse(localStorage.getItem('shofCart2') || '[]'); } catch (e) {}
+let tab = 'all', QA = [];
+const save = () => { try { localStorage.setItem('shofCart2', JSON.stringify(cart)); } catch (e) {} };
 
-function card(k) { const p = P[k]; return `<div class="card"><div class="ph" data-open="${k}"><img src="${u(p.i[0])}" alt="${p.n}" loading="lazy">${p.i[1] ? `<img class="alt" src="${u(p.i[1])}" alt="" loading="lazy">` : ''}<span class="badge">${p.out ? 'نفدت الكمية' : '-' + off(p) + '%'}</span>${p.hot ? `<span class="badge hot">${p.hot}</span>` : ''}</div>
-  <div class="cb"><h3 data-open="${k}">${p.n}</h3><div class="pr"><b>${LE(p.p)}</b><s>${LE(p.r)}</s><span class="save">وفّر ${p.r - p.p}</span></div>${p.out ? `<button class="add bis" data-bis="${k}">🔔 قولّي لما يرجع</button>` : `<button class="add" data-add="${k}">أضف للسلة</button>`}</div></div>`; }
-function drawGrid() {
-  $('#tabs').innerHTML = TABS.map(t => `<button class="tab ${t[0] === tab ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
-  $('#grid').innerHTML = ORDER.filter(k => tab === 'all' || P[k].c === tab).map(card).join('');
-}
-function drawBundles() {
-  $('#bdl').innerHTML = BUNDLES.map((b, j) => { const full = b.ids.reduce((t, k) => t + P[k].p, 0); return `<div class="bdl"><div class="imgs">${b.ids.map(k => `<img src="${u(P[k].i[0])}" alt="" loading="lazy">`).join('')}</div><h3>${b.n}</h3><p>${b.d}</p><div class="pr"><b>${LE(b.price)}</b><s>${LE(full)}</s><span class="save">وفّر ${LE(full - b.price)}</span></div><button class="cta or" data-bundle="${j}">أضف الباكدج للسلة</button></div>`; }).join('');
+function card(k) { const p = P[k]; return `<div class="card"><div class="ph" data-open="${k}"><img src="${u(p.i[0])}" alt="${p.n}" loading="lazy">${p.i[1] ? `<img class="alt" src="${u(p.i[1])}" alt="" loading="lazy">` : ''}${p.badge ? `<span class="badge ${p.badge === 'جديد' ? 'o' : ''}">${p.badge}</span>` : ''}<span class="off">-${off(p)}%</span></div>
+  <div class="cb"><h3 data-open="${k}">${p.n}</h3><div class="spec">${p.sp.map(x => `<span>${x}</span>`).join('')}</div><p class="desc">${p.d.split('—')[0]}</p>
+  <div class="pr"><b>${LE(p.p)}</b><s>${LE(p.r)}</s><span class="sp"></span><button class="more" data-open="${k}">التفاصيل ←</button></div><button class="add" data-add="${k}">أضف للسلة</button></div></div>`; }
+function drawRail() { $('#chips').innerHTML = TABS.map(t => `<button class="chip ${t[0] === tab ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join(''); $('#rail').innerHTML = ORDER.filter(k => tab === 'all' || P[k].c === tab).map(card).join(''); $('#rail').scrollTo({ left: 0 }); }
+function drawGoals() { $('#gg').innerHTML = GOALS.map(g => `<button class="goal reveal" data-goal="${g[0]}"><img src="${u(P[g[3]].i[0])}" alt="" loading="lazy"><div><b>${g[1]} <span style="color:var(--o)">←</span></b><span>${g[2]}</span></div></button>`).join(''); }
+function drawBundles() { $('#bdl').innerHTML = BUNDLES.map((b, j) => { const full = b.ids.reduce((t, k) => t + P[k].p, 0); return `<div class="bdl reveal"><div class="imgs">${b.ids.map(k => `<img src="${u(P[k].i[0])}" alt="" loading="lazy">`).join('')}</div><h3>${b.n}</h3><p>${b.d}</p><div class="pr"><b>${LE(b.price)}</b><s>${LE(full)}</s><span class="save">وفّر ${LE(full - b.price)}</span></div><button class="cta dark" data-bundle="${j}">أضف الباكدج للسلة</button></div>`; }).join(''); }
+function drawQuiz() {
+  const step = QA.length, box = $('#qbox');
+  if (step < QUIZ.length) { const q = QUIZ[step]; box.innerHTML = `<div class="qbar"><i style="width:${(step / QUIZ.length) * 100}%"></i></div><small style="color:var(--mut);font-weight:700">سؤال ${step + 1} من ${QUIZ.length}</small><b style="font-size:20px">${q[0]}</b><div class="qopts">${q[1].map((o, j) => `<button class="qopt" data-qa="${j}"><span style="font-size:22px">${o[0]}</span>${o[1]}</button>`).join('')}</div>`; return; }
+  const goal = QUIZ[0][1][QA[0]][2], level = QUIZ[1][1][QA[1]][2], taste = QUIZ[2][1][QA[2]][2];
+  let main = goal === 'rec' ? (taste === 'fruit' ? 2 : 6) : goal === 'fiber' ? 8 : (taste === 'choc' ? 5 : taste === 'plain' ? 10 : 3);
+  if (goal === 'oats' && level >= 2) main = taste === 'fruit' ? 2 : 6;
+  const extra = goal === 'rec' || main === 2 || main === 6 ? 4 : goal === 'fiber' ? 9 : 8, p = P[main];
+  const why = goal === 'rec' ? 'علشان تبني عضل وتتعافى بسرعة بعد التمرين' : goal === 'fiber' ? 'ألياف طبيعية تظبط الهضم وتقلل الجوع' : level >= 2 ? 'بتتمرّن كتير، فمحتاج بروتين مع الشوفان في الفطار' : 'فطار مشبع وطبيعي يديك طاقة ثابتة';
+  box.innerHTML = `<div class="qbar"><i style="width:100%"></i></div><small style="color:var(--g);font-weight:800">✓ المناسب ليك</small><div class="qres"><img src="${u(p.i[0])}" alt=""><div><b style="font-size:18px">${p.n}</b><p style="margin:4px 0 0;color:var(--mut);font-size:14px">${why}.</p><div class="pr" style="margin-top:6px"><b>${LE(p.p)}</b><s>${LE(p.r)}</s></div></div></div>
+  <button class="cta dark" data-add="${main}">أضف للسلة</button><button class="more" data-add="${extra}" style="justify-self:start">+ كمّلها بـ ${P[extra].n} (${LE(P[extra].p)})</button><button class="more" data-qreset style="justify-self:start;color:var(--mut)">↻ ابدأ من الأول</button>`;
 }
 function total() { return cart.reduce((t, x) => t + x.price * x.q, 0); }
-function add(item, open) {
-  const ex = cart.find(x => x.id === item.id); if (ex) ex.q += item.q || 1; else cart.push(Object.assign({ q: 1 }, item));
-  save(); drawCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump');
-  if (open !== false) openCart(); else toast('اتضاف للسلة ✓');
-}
+function add(item, open) { const ex = cart.find(x => x.id === item.id); if (ex) ex.q += item.q || 1; else cart.push(Object.assign({ q: 1 }, item)); save(); drawCart(); const b = $('#cartBtn'); b.classList.remove('bump'); void b.offsetWidth; b.classList.add('bump'); if (open !== false) openCart(); else toast('اتضاف للسلة ✓'); }
 const addP = (k, q, quiet) => add({ id: 'p' + k, n: P[k].n, img: P[k].i[0], price: P[k].p, q: q || 1 }, quiet ? false : undefined);
 function drawCart() {
-  const n = cart.reduce((t, x) => t + x.q, 0), t = total(); $('#cnt').textContent = n;
-  const left = FREE - t;
-  $('#ship').innerHTML = (left > 0 ? `فاضلك <b style="color:var(--o)">${LE(left)}</b> وتاخد شحن مجاني 🚚` : '🎉 مبروك! الشحن عليك مجاني') + `<div class="tr"><i style="width:${Math.min(100, t / FREE * 100)}%"></i></div>`;
+  const n = cart.reduce((t, x) => t + x.q, 0), t = total(), left = FREE - t; $('#cnt').textContent = n;
+  $('#ship').innerHTML = (left > 0 ? `فاضلك <b style="color:var(--o)">${LE(left)}</b> وتاخد شحن مجاني 🚚` : '🎉 الشحن عليك مجاني') + `<div class="tr"><i style="width:${Math.min(100, t / FREE * 100)}%"></i></div>`;
   const hasShaker = cart.some(x => x.id === 'p0' || x.id === 'p1' || x.id.startsWith('b'));
   $('#items').innerHTML = cart.length ? cart.map((x, j) => `<div class="it"><img src="${u(x.img)}" alt=""><div><div class="n">${x.n}</div><div class="qty"><button data-q="${j}" data-d="1" aria-label="زيادة">+</button><span>${x.q}</span><button data-q="${j}" data-d="-1" aria-label="نقص">−</button></div></div><div class="p">${LE(x.price * x.q)}</div></div>`).join('')
     + (!hasShaker ? `<div class="up"><img src="${u(P[0].i[0])}" alt=""><div><b>كمّلها بشيكر شوفانجي</b><br><span style="color:var(--mut)">${LE(P[0].p)} بدل ${LE(P[0].r)}</span></div><button data-add-soft="0">أضف</button></div>` : '')
     : '<div class="empty"><p style="font-size:40px;margin:0">🌾</p><p>سلتك فاضية — ابدأ بالأكثر مبيعًا.</p></div>';
-  $('#df').innerHTML = cart.length ? `<div class="tot"><span>الإجمالي</span><span>${LE(t)}</span></div><button class="cta dark" id="checkout">إتمام الطلب · الدفع عند الاستلام</button><span style="text-align:center;font-size:13px;color:var(--mut)">الشحن بيتحسب في الخطوة الجاية</span>` : `<a class="cta dark" href="#shop" data-close>تسوّق دلوقتي</a>`;
+  $('#df').innerHTML = cart.length ? `<div class="tot"><span>الإجمالي</span><span>${LE(t)}</span></div><button class="cta dark" id="checkout">إتمام الطلب · الدفع عند الاستلام</button>` : `<a class="cta dark" href="#shop" data-close>تسوّق دلوقتي</a>`;
 }
 function openCart() { $('#drawer').classList.add('on'); $('#ov').classList.add('on'); }
-function closeAll() { ['#drawer', '#ov'].forEach(s => $(s).classList.remove('on')); ['#pm', '#cm', '#tm'].forEach(s => $(s).classList.remove('on')); document.body.style.overflow = ''; $('#sticky').classList.remove('show'); }
+function closeAll() { ['#drawer', '#ov', '#pm', '#cm'].forEach(s => $(s).classList.remove('on')); document.body.style.overflow = ''; $('#sticky').classList.remove('show'); }
 function openProduct(k) {
   const p = P[k]; let qn = 1;
+  const panes = { d: `<p>${p.d}</p>`, f: p.f ? `<div class="facts"><div><b>30 جم</b>بروتين</div><div><b>333</b>سعر حراري</div><div><b>45 جم</b>كارب</div><div><b>5.5 جم</b>دهون</div></div><small style="color:var(--mut)">لكل 100 جم — من عبوة Recovery شوكولاتة</small>` : '<p>القيم الغذائية مكتوبة على العبوة.</p>', h: p.c === 'rec' ? '<p>سكوب مع 250 مل لبن أو مية، قبل أو بعد التمرين.</p>' : p.c === 'oats' ? '<p>مع اللبن أو الزبادي أو الفاكهة، أو لوحدها كسناك.</p>' : p.c === 'fiber' ? '<p>معلقة مع الزبادي أو العصير قبل الأكل.</p>' : '<p>اخلط المكمل مع المية أو اللبن ورجّ كويس.</p>' };
   $('#pmb').innerHTML = `<button class="x" data-close aria-label="إغلاق">×</button><div class="gal"><img class="main" id="mainImg" src="${u(p.i[0])}" alt="${p.n}">${p.i.length > 1 ? `<div class="th">${p.i.map((x, j) => `<img src="${u(x)}" data-th="${j}" class="${j ? '' : 'on'}" alt="">`).join('')}</div>` : ''}</div>
-  <div class="pd"><span class="badge" style="position:static;justify-self:start">خصم ${off(p)}%</span><h2>${p.n}</h2><div class="pr"><b>${LE(p.p)}</b><s>${LE(p.r)}</s><span class="save">وفّر ${p.r - p.p} ج.م</span></div><p>${p.d}</p>
-  ${p.f ? `<div class="facts"><div><b>30 جم</b>بروتين</div><div><b>333</b>سعر حراري</div><div><b>45 جم</b>كارب</div><div><b>5.5 جم</b>دهون</div></div><span style="font-size:13px;color:var(--mut)">لكل 100 جم — من عبوة Recovery شوكولاتة</span>` : ''}
-  <div class="row"><div class="qty"><button data-mq="1" aria-label="زيادة">+</button><span id="mq">1</span><button data-mq="-1" aria-label="نقص">−</button></div>${p.out ? `<button class="cta dark" data-bis="${k}">🔔 قولّي لما يرجع</button>` : `<button class="cta dark" id="pAdd">أضف للسلة · <span id="pTot">${LE(p.p)}</span></button>`}</div>
-  ${p.out ? '<span class="ok" style="color:var(--o)">نفدت الكمية — سيب إيميلك ونبعتلك أول ما يرجع</span>' : '<span class="ok">✓ متوفر · الدفع عند الاستلام · توصيل لكل المحافظات</span>'}
-  <div class="rvbox"><b>⭐ تقييمات اللي اشتروا فعلًا</b><span>لسه مفيش تقييمات للمنتج ده. بعد ما أوردرك يوصل هيجيلك إيميل تقيّم فيه، وتاخد <b>50 نقطة</b> في نادي شوفانجي.</span><small>GPA Reviews</small></div></div>`;
+  <div class="pd">${p.badge ? `<span class="badge ${p.badge === 'جديد' ? 'o' : ''}" style="position:static;justify-self:start">${p.badge}</span>` : ''}<h2>${p.n}</h2><div class="spec">${p.sp.map(x => `<span>${x}</span>`).join('')}</div><div class="pr"><b>${LE(p.p)}</b><s>${LE(p.r)}</s><span class="save">وفّر ${p.r - p.p} ج.م (${off(p)}%)</span></div>
+  <div class="ptabs"><button class="on" data-pt="d">الوصف</button><button data-pt="f">القيم الغذائية</button><button data-pt="h">طريقة الاستخدام</button></div><div id="ptx">${panes.d}</div>
+  <div class="row"><div class="qty"><button data-mq="1" aria-label="زيادة">+</button><span id="mq">1</span><button data-mq="-1" aria-label="نقص">−</button></div><button class="cta dark" id="pAdd">أضف للسلة · <span id="pTot">${LE(p.p)}</span></button></div>
+  <span class="ok">✓ متوفر · الدفع عند الاستلام · توصيل لكل المحافظات</span></div>`;
   $('#pm').classList.add('on'); $('#ov').classList.add('on'); document.body.style.overflow = 'hidden';
-  $('#sticky').innerHTML = `<div style="flex:1;font-weight:700;font-size:14px;line-height:1.3">${LE(p.p)} <s style="color:var(--mut);font-weight:400">${LE(p.r)}</s></div>${p.out ? `<button class="cta dark" data-bis="${k}" style="padding:12px 18px;min-height:46px">🔔 قولّي لما يرجع</button>` : `<button class="cta dark" id="sAdd" style="padding:12px 18px;min-height:46px">أضف للسلة</button>`}`; $('#sticky').classList.add('show');
+  $('#sticky').innerHTML = `<div style="flex:1;font-weight:800">${LE(p.p)} <s style="color:var(--mut);font-weight:400">${LE(p.r)}</s></div><button class="cta dark" id="sAdd" style="padding:12px 18px;min-height:46px">أضف للسلة</button>`; $('#sticky').classList.add('show');
   $('#pmb').onclick = e => { const t = e.target;
     if (t.dataset.th != null) { $('#mainImg').src = u(p.i[+t.dataset.th]); $('#pmb').querySelectorAll('.th img').forEach(x => x.classList.toggle('on', x === t)); }
+    if (t.dataset.pt) { $('#ptx').innerHTML = panes[t.dataset.pt]; $('#pmb').querySelectorAll('[data-pt]').forEach(x => x.classList.toggle('on', x === t)); }
     if (t.dataset.mq) { qn = Math.max(1, Math.min(20, qn + +t.dataset.mq)); $('#mq').textContent = qn; $('#pTot').textContent = LE(p.p * qn); }
-    if (t.closest('#pAdd')) { closeAll(); addP(k, qn); }
-  };
+    if (t.closest('#pAdd')) { closeAll(); addP(k, qn); } };
   $('#sticky').onclick = e => { if (e.target.closest('#sAdd')) { closeAll(); addP(k, qn); } };
 }
 function openCheckout() {
   const t = total(), ship = t >= FREE ? 0 : 60;
-  $('#cmb').innerHTML = `<button class="x" data-close aria-label="إغلاق">×</button><h2 style="font-size:24px">إتمام الطلب</h2>
+  $('#cmb').innerHTML = `<button class="x" data-close aria-label="إغلاق" style="position:absolute;top:12px;inset-inline-end:12px">×</button><h2 style="font-size:24px">إتمام الطلب</h2>
   <form id="ckf" style="display:grid;gap:10px"><input required placeholder="الاسم بالكامل" autocomplete="name"><input required type="tel" placeholder="رقم الموبايل (واتساب)" autocomplete="tel"><select required><option value="">المحافظة</option>${['القاهرة', 'الجيزة', 'الإسكندرية', 'الدقهلية', 'الشرقية', 'القليوبية', 'الغربية', 'المنوفية', 'البحيرة', 'أسيوط', 'سوهاج', 'المنيا'].map(g => `<option>${g}</option>`).join('')}</select><input required placeholder="العنوان بالتفصيل" autocomplete="street-address">
   <div class="pay"><label><input type="radio" name="pay" checked> الدفع عند الاستلام</label><label><input type="radio" name="pay"> كارت / محفظة إلكترونية</label></div>
-  <div style="background:#fff;border-radius:14px;padding:12px;display:grid;gap:4px"><div class="row" style="justify-content:space-between"><span>المنتجات</span><b>${LE(t)}</b></div><div class="row" style="justify-content:space-between"><span>الشحن</span><b>${ship ? LE(ship) : 'مجاني'}</b></div><div class="tot"><span>الإجمالي</span><span>${LE(t + ship)}</span></div></div>
+  <div style="background:var(--oat);border-radius:14px;padding:12px;display:grid;gap:4px"><div class="row" style="justify-content:space-between"><span>المنتجات</span><b>${LE(t)}</b></div><div class="row" style="justify-content:space-between"><span>الشحن</span><b>${ship ? LE(ship) : 'مجاني'}</b></div><div class="tot"><span>الإجمالي</span><span>${LE(t + ship)}</span></div></div>
   <button class="cta dark" type="submit">تأكيد الطلب</button></form>`;
   $('#drawer').classList.remove('on'); $('#cm').classList.add('on'); $('#ov').classList.add('on');
-  $('#ckf').onsubmit = e => { e.preventDefault(); $('#cmb').innerHTML = `<button class="x" data-close aria-label="إغلاق">×</button><div style="text-align:center;display:grid;gap:10px;padding:20px 0"><div style="font-size:54px">✅</div><h2>طلبك اتسجّل!</h2><p style="margin:0;color:var(--mut)">ده ديمو — في المتجر الحقيقي العميل بيوصله تأكيد الطلب على الواتساب فورًا.</p><button class="cta or" data-close>تمام</button></div>`; cart = []; save(); drawCart(); };
+  $('#ckf').onsubmit = e => { e.preventDefault(); $('#cmb').innerHTML = `<button class="x" data-close aria-label="إغلاق" style="position:absolute;top:12px;inset-inline-end:12px">×</button><div style="text-align:center;display:grid;gap:10px;padding:20px 0"><div style="font-size:54px">✅</div><h2>طلبك اتسجّل!</h2><p style="margin:0;color:var(--mut)">ده ديمو — في المتجر الحقيقي العميل بيوصله تأكيد الطلب على الواتساب فورًا.</p><button class="cta or" data-close>تمام</button></div>`; cart = []; save(); drawCart(); };
 }
 let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1600); }
 
-document.addEventListener('click', e => {
-  const t = e.target.closest('button,a,[data-open],.ov'); if (!t) return;
-  if (t.dataset.tab) { tab = t.dataset.tab; drawGrid(); }
-  if (t.dataset.open != null) { e.preventDefault(); closeAll(); openProduct(+t.dataset.open); }
-  if (t.dataset.add != null) addP(+t.dataset.add);
-  if (t.dataset.addSoft != null) addP(+t.dataset.addSoft, 1);
-  if (t.dataset.bundle != null) { const b = BUNDLES[+t.dataset.bundle]; add({ id: 'b' + t.dataset.bundle, n: b.n, img: P[b.ids[0]].i[0], price: b.price }); }
-  if (t.dataset.q != null) { const x = cart[+t.dataset.q]; x.q += +t.dataset.d; if (x.q < 1) cart.splice(+t.dataset.q, 1); save(); drawCart(); }
-  if (t.id === 'cartBtn') openCart();
-  if (t.id === 'checkout') openCheckout();
-  if (t.dataset.close != null || t.id === 'ov') closeAll();
-});
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
-['#pm', '#cm', '#tm'].forEach(s => $(s).addEventListener('click', e => { if (e.target === $(s)) closeAll(); }));
-
 // ---- the store the GPA Assistant talks to: Shopify's storefront endpoints, answered from this page's products ----
 const handleOf = k => 'p' + k, kOf = h => +String(h).replace(/\D/g, ''), vid = k => 7000 + k;
-const SP = k => { const p = P[k]; return { id: k + 1, handle: handleOf(k), title: p.n, product_type: { rec: 'Recovery whey protein بروتين', oats: 'Oats شوفان granola جرانولا', fiber: 'Fiber ألياف', acc: 'Shaker شيكر' }[p.c], vendor: 'شوفانجي', tags: [p.c], body_html: p.d, options: [{ name: 'Title', values: ['Default Title'] }], images: p.i.map(x => ({ src: u(x) })), variants: [{ id: vid(k), title: 'Default Title', price: p.p.toFixed(2), compare_at_price: p.r.toFixed(2), available: !p.out }] }; };
+const SP = k => { const p = P[k]; return { id: k + 1, handle: handleOf(k), title: p.n, product_type: { rec: 'Recovery whey protein بروتين', oats: 'Oats شوفان granola جرانولا', fiber: 'Fiber ألياف', acc: 'Shaker شيكر' }[p.c], vendor: 'شوفانجي', tags: [p.c], body_html: p.d, options: [{ name: 'Title', values: ['Default Title'] }], images: p.i.map(x => ({ src: u(x) })), variants: [{ id: vid(k), title: 'Default Title', price: p.p.toFixed(2), compare_at_price: p.r.toFixed(2), available: true }] }; };
 const ALLP = ORDER.map(SP), json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { 'Content-Type': 'application/json' } });
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
@@ -358,49 +364,31 @@ window.fetch = async (input, init) => {
   if (/^\/policies\/shipping/.test(path)) return new Response('<div class="shopify-policy__body">' + NourConfig.faq.shipping + ' ' + NourConfig.faq.payment + '</div>', { headers: { 'Content-Type': 'text/html' } });
   return new Response('', { status: 404 });
 };
-// links inside the assistant: a product opens here, «check out» opens this checkout
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="/products/"], a[href="/checkout"]'); if (!a) return; e.preventDefault(); e.stopPropagation(); closeAll(); if (a.getAttribute('href') === '/checkout') { if (cart.length) openCheckout(); else openCart(); } else openProduct(kOf(a.getAttribute('href').split('/')[2])); }, true);
 
-// ---- demo only: what the GPA apps look like for Shofangy (sample data, marked) ----
-const TOUR = [
-  ['assistant', 'GPA Assistant', `<p>نور بتقرا كل منتجاتك وأسعارك وسياسة الشحن، وبتساعد العميل يختار ويضيف للسلة من الشات — 24 ساعة.</p><button class="cta dark" data-chat>جرّب الشات دلوقتي</button>`],
-  ['shield', 'GPA Shield', `<p>كل أوردر كاش بياخد درجة خطورة من تاريخ رقم العميل على كل متاجر GPA. الأوردر الخطر بيتعمله Tag في Shopify ويوصلك إشعار قبل ما تشحن.</p>
-    <div class="mock"><div class="ord"><b>#1043</b><span>أوردر كاش · 899 ج.م</span><span class="sp"></span><span class="lv h">عالي الخطورة · 95</span><small style="width:100%;color:var(--mut)">رفض الاستلام مرتين في متاجر تانية — كلّمه قبل الشحن</small></div>
-    <div class="ord"><b>#1042</b><span>أوردر كاش · 389 ج.م</span><span class="sp"></span><span class="lv m">متوسط · 55</span><small style="width:100%;color:var(--mut)">الرقم شكله غلط</small></div>
-    <div class="ord"><b>#1041</b><span>أوردر كاش · 549 ج.م</span><span class="sp"></span><span class="lv l">آمن · 10</span><small style="width:100%;color:var(--mut)">استلم 3 مرات قبل كده</small></div></div><span class="sample">بيانات مثال لشكل الشاشة في حسابك.</span>`],
-  ['reviews', 'GPA Reviews', `<p>بعد ما الأوردر يتسلّم بـ 5 أيام، العميل بيوصله إيميل يقيّم القطع. التقييم بيظهر في صفحة المنتج بعلامة «اشترى فعلًا»، والعميل بياخد 50 نقطة.</p>
-    <div class="mock"><b>إيه رأيك في أوردرك من شوفانجي؟</b><span style="color:var(--mut);font-size:14px">قولّنا رأيك في المنتجات اللي وصلتك — 30 ثانية بس. وهتاخد 50 نقطة على تقييمك.</span><span style="font-size:28px;color:#f5b400;letter-spacing:2px;direction:ltr;justify-self:start">★★★★★</span><span class="cta dark" style="justify-self:start;padding:10px 18px;min-height:0">قيّم دلوقتي</span></div><span class="sample">شكل إيميل طلب التقييم.</span>`],
-  ['stock', 'Back in stock', `<p>المنتج اللي يخلص بيظهر عليه «قولّي لما يرجع». أول ما يرجع المخزون العميل بيوصله إيميل فيه لينك الشراء. جرّبها على الشيكر الأزرق في الديمو.</p>
-    <div class="mock"><b>رجع تاني: شيكر رياضي شوفانجي — أزرق</b><span style="color:var(--mut);font-size:14px">المنتج اللي كنت مستنيه رجع في شوفانجي. الكمية محدودة.</span><span class="cta dark" style="justify-self:start;padding:10px 18px;min-height:0">اطلبه دلوقتي</span></div><button class="cta or" data-open="1">افتح الشيكر الأزرق</button>`],
-  ['flow', 'GPA Flow', `<p>4 رسايل أوتوماتيك جاهزة تشغّلها بضغطة، على الواتساب أو الإيميل:</p>
-    <div class="mock">
-    <div class="flowrow"><span class="tag">سلة متسابة</span><div class="wa-msg">أهلًا 👋 سبت Recovery بيناكولادا في السلة. كمّل طلبك من هنا، والدفع عند الاستلام.</div></div>
-    <div class="flowrow"><span class="tag">بطّل يشتري</span><div class="wa-msg">وحشتنا! الشوفان بتاعك قرّب يخلص؟ اطلب تاني من شوفانجي.</div></div>
-    <div class="flowrow"><span class="tag">عيد ميلاد</span><div class="wa-msg">كل سنة وإنت طيب 🎂 هدية من شوفانجي مستنياك في حسابك.</div></div>
-    <div class="flowrow"><span class="tag">بعد الشراء</span><div class="wa-msg">شكرًا إنك اشتريت من شوفانجي 💛 طلبك في الطريق.</div></div></div><span class="sample">نصوص مثال — بتتعدّل من حسابك.</span>`]
-];
-let TT = 'assistant';
-function openTour(k) {
-  TT = k || TT; const t = TOUR.find(x => x[0] === TT);
-  $('#tmb').innerHTML = `<button class="x" data-close aria-label="إغلاق" style="position:absolute;top:12px;inset-inline-end:12px">×</button><h2 style="font-size:24px">تطبيقات GPA على متجر شوفانجي</h2>
-  <div class="tt">${TOUR.map(x => `<button class="tab ${x[0] === TT ? 'on' : ''}" data-tt="${x[0]}">${x[1]}</button>`).join('')}</div><div class="tp">${t[2]}</div>`;
-  $('#tm').classList.add('on'); $('#ov').classList.add('on');
-}
-let BIS = []; try { BIS = JSON.parse(localStorage.getItem('shofBis') || '[]'); } catch (e) {}
-function openBis(k) {
-  const p = P[k];
-  $('#cmb').innerHTML = `<button class="x" data-close aria-label="إغلاق">×</button><h2 style="font-size:22px">🔔 قولّي لما يرجع</h2><p style="margin:0;color:var(--mut)">${p.n} — هنبعتلك إيميل أول ما يرجع المخزون.</p>
-  <form id="bisf" style="display:grid;gap:10px"><input required type="email" placeholder="الإيميل بتاعك" autocomplete="email"><input type="tel" placeholder="رقم الواتساب (اختياري)" autocomplete="tel"><button class="cta dark" type="submit">بلّغني</button></form>`;
-  ['#pm', '#drawer'].forEach(s => $(s).classList.remove('on')); $('#cm').classList.add('on'); $('#ov').classList.add('on');
-  $('#bisf').onsubmit = e => { e.preventDefault(); BIS.push({ k, at: Date.now() }); try { localStorage.setItem('shofBis', JSON.stringify(BIS)); } catch (x) {} $('#cmb').innerHTML = `<button class="x" data-close aria-label="إغلاق">×</button><div style="text-align:center;display:grid;gap:10px;padding:16px 0"><div style="font-size:48px">🔔</div><h2>تمام! هنقولّك أول ما يرجع</h2><p style="margin:0;color:var(--mut)">ده ديمو — في المتجر الحقيقي الإيميل بيتبعت لوحده أول ما المخزون يرجع (Back in stock).</p><button class="cta or" data-close>تمام</button></div>`; };
-}
-document.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
-  if (t.dataset.tour != null) { closeAll(); openTour(); }
-  if (t.dataset.tt) openTour(t.dataset.tt);
-  if (t.dataset.bis != null) { closeAll(); openBis(+t.dataset.bis); }
-  if (t.dataset.chat != null) { closeAll(); const b = [...document.querySelectorAll('.nr button, .nr [role=button]')].find(x => /شات/.test(x.textContent)) || document.querySelector('.nr-char'); if (b) b.click(); }
+document.addEventListener('click', e => {
+  const t = e.target.closest('button,a,[data-open],.ov'); if (!t) return;
+  if (t.dataset.tab) { tab = t.dataset.tab; drawRail(); }
+  if (t.dataset.chipgo) { tab = t.dataset.chipgo; drawRail(); }
+  if (t.dataset.goal) { tab = t.dataset.goal; drawRail(); $('#shop').scrollIntoView(); }
+  if (t.dataset.rail) { const r = $('#rail'); r.scrollBy({ left: r.clientWidth * 0.9 * +t.dataset.rail, behavior: 'smooth' }); }
+  if (t.dataset.scroll) $(t.dataset.scroll).scrollIntoView();
+  if (t.dataset.open != null) { e.preventDefault(); closeAll(); openProduct(+t.dataset.open); }
+  if (t.dataset.add != null) addP(+t.dataset.add);
+  if (t.dataset.addSoft != null) addP(+t.dataset.addSoft, 1);
+  if (t.dataset.qa != null) { QA.push(+t.dataset.qa); drawQuiz(); }
+  if (t.dataset.qreset != null) { QA = []; drawQuiz(); }
+  if (t.dataset.bundle != null) { const b = BUNDLES[+t.dataset.bundle]; add({ id: 'b' + t.dataset.bundle, n: b.n, img: P[b.ids[0]].i[0], price: b.price }); }
+  if (t.dataset.q != null) { const x = cart[+t.dataset.q]; x.q += +t.dataset.d; if (x.q < 1) cart.splice(+t.dataset.q, 1); save(); drawCart(); }
+  if (t.id === 'cartBtn') openCart();
+  if (t.id === 'checkout') openCheckout();
+  if (t.dataset.close != null || t.id === 'ov') closeAll();
 });
-drawGrid(); drawBundles(); drawCart();
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+['#pm', '#cm'].forEach(s => $(s).addEventListener('click', e => { if (e.target === $(s)) closeAll(); }));
+drawRail(); drawGoals(); drawBundles(); drawQuiz(); drawCart();
+const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target); } }), { threshold: .12 }) : null;
+document.querySelectorAll('.reveal').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 }
 </script>
 <script>window.NourConfig = { mode: 'store', lang: 'ar', brand: 'شوفانجي', name: 'Tia', nameAr: 'تيا', character: 'girl', style: 'chat', whatsapp: '201030622180', currency: 'ج.م', api: '', hub: '', key: '', voice: false,
