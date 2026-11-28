@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XO ضد GPA</title>
+<link rel="icon" href="/gpa-logo.png">
+<style>
+/* VOICE: cheeky, confident — GPA never loses
+   IDEA: a GPA-yellow game board, big chunky marks
+   PICTURE: the 3×3 board itself, centred, filling the screen
+   COLOUR and TYPE: GPA yellow #ffde59, ink #121212, paper #faf8f2; system Arabic sans, heavy weights
+   LAYOUT: title, score strip, board, controls — one column */
+:root{--y:#ffde59;--ink:#121212;--bg:#faf8f2;--line:#e7e2d4;--mut:#6f6a5e;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--ink:#f6f3ea;--line:#2c2a25;--mut:#a8a296;--card:#1c1b18}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,"Segoe UI",Tahoma,sans-serif;display:flex;justify-content:center}
+main{width:min(460px,100%);padding:28px 18px 40px;display:grid;gap:18px;align-content:start}
+.top{display:flex;align-items:center;gap:10px}
+.top img{width:40px;height:40px;border-radius:10px}
+h1{margin:0;font-size:28px;line-height:1.1}
+.sub{margin:2px 0 0;color:var(--mut);font-size:14px}
+.score{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.score div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}
+.score b{display:block;font-size:26px;line-height:1.1}
+.score span{font-size:13px;color:var(--mut)}
+.score .g{background:var(--y);border-color:var(--y);color:#121212}.score .g span{color:#121212;opacity:.7}
+.board{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:10px;aspect-ratio:1;background:var(--ink);padding:10px;border-radius:24px}
+.cell{border:0;border-radius:16px;background:var(--card);font:900 clamp(48px,16vw,84px)/1 system-ui,sans-serif;color:var(--ink);cursor:pointer;display:grid;place-items:center;transition:background .15s,transform .15s}
+.cell:hover:not(:disabled){background:#fff7cc}
+.cell:disabled{cursor:default}
+.cell.o{color:#121212;background:var(--y)}
+.cell.win{animation:pop .5s ease both}
+@keyframes pop{50%{transform:scale(1.08)}}
+.msg{min-height:30px;text-align:center;font-weight:800;font-size:19px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.btn{flex:1;min-height:48px;border-radius:14px;border:1.5px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;font-size:16px;font-family:inherit;cursor:pointer}
+.btn.dark{background:var(--ink);color:var(--bg)}
+.who{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px}
+.who button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:var(--ink);font-weight:700;font-size:14px;font-family:inherit;cursor:pointer}
+.who button.on{background:var(--ink);color:var(--bg)}
+.note{color:var(--mut);font-size:13px;text-align:center;margin:0}
+:focus-visible{outline:3px solid #f5b400;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><img src="/gpa-logo.png" alt="GPA"><div><h1>XO ضد GPA</h1><p class="sub">إنت X وGPA هو O. جرّب تكسب… لو تقدر.</p></div></div>
+  <div class="score"><div><b id="sYou">0</b><span>إنت</span></div><div><b id="sDraw">0</b><span>تعادل</span></div><div class="g"><b id="sGpa">0</b><span>GPA</span></div></div>
+  <div class="who" role="group" aria-label="مين يبدأ"><button type="button" data-first="you" class="on">إنت تبدأ</button><button type="button" data-first="gpa">GPA يبدأ</button></div>
+  <div class="board" id="board" role="grid" aria-label="لوحة اللعب"></div>
+  <div class="msg" id="msg" aria-live="polite"></div>
+  <div class="row"><button type="button" class="btn dark" id="again">جولة كمان</button><button type="button" class="btn" id="reset">صفّر النتيجة</button></div>
+  <p class="note">GPA بيلعب كل الاحتمالات قبل كل حركة، فأحسن نتيجة ليك تعادل.</p>
+</main>
+<script>
+{
+const $ = s => document.querySelector(s), LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+let B = Array(9).fill(''), over = false, first = 'you', S = { you: 0, draw: 0, gpa: 0 };
+try { S = Object.assign(S, JSON.parse(localStorage.getItem('gpaXO') || '{}')); } catch (e) {}
+const TAUNT = ['دوري… خلاص فكّرت 😎', 'حلوة، بس مش كفاية', 'GPA شايف الحركة الجاية', 'كمّل كمّل', 'ممم… متوقعة'];
+const WIN = ['GPA كسب 🏆 جرّب تاني', 'قولتلك مستحيل 😄', 'GPA بيكسب دايمًا… زي مبيعاتك معانا'];
+const DRAW = ['تعادل 🤝 ده أحسن حاجة تقدر تعملها', 'تعادل! إنت لعيب فعلًا', 'تعادل — GPA مبيخسرش'];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+function winner(b) { for (const [a, c, d] of LINES) if (b[a] && b[a] === b[c] && b[a] === b[d]) return { p: b[a], line: [a, c, d] }; return b.every(Boolean) ? { p: 'draw' } : null; }
+// perfect play: minimax with depth, so GPA wins fastest and never loses
+function mm(b, turn, depth) {
+  const w = winner(b); if (w) return w.p === 'O' ? 10 - depth : w.p === 'X' ? depth - 10 : 0;
+  let best = turn === 'O' ? -99 : 99;
+  for (let i = 0; i < 9; i++) if (!b[i]) { b[i] = turn; const v = mm(b, turn === 'O' ? 'X' : 'O', depth + 1); b[i] = ''; best = turn === 'O' ? Math.max(best, v) : Math.min(best, v); }
+  return best;
+}
+function gpaMove() {
+  let best = -99, moves = [];
+  for (let i = 0; i < 9; i++) if (!B[i]) { B[i] = 'O'; const v = mm(B, 'X', 1); B[i] = ''; if (v > best) { best = v; moves = [i]; } else if (v === best) moves.push(i); }
+  return moves[Math.floor(Math.random() * moves.length)]; // equally perfect moves → vary the game
+}
+function save() { try { localStorage.setItem('gpaXO', JSON.stringify(S)); } catch (e) {} }
+function paint(line) {
+  $('#board').innerHTML = B.map((v, i) => `<button type="button" class="cell ${v === 'O' ? 'o' : ''} ${line && line.includes(i) ? 'win' : ''}" data-i="${i}" ${v || over ? 'disabled' : ''} aria-label="خانة ${i + 1}${v ? ' ' + v : ''}">${v}</button>`).join('');
+  $('#sYou').textContent = S.you; $('#sDraw').textContent = S.draw; $('#sGpa').textContent = S.gpa;
+}
+function end() {
+  const w = winner(B); if (!w) return false; over = true;
+  if (w.p === 'O') { S.gpa++; $('#msg').textContent = pick(WIN); } else if (w.p === 'X') { S.you++; $('#msg').textContent = 'إزاي؟! 😳'; } else { S.draw++; $('#msg').textContent = pick(DRAW); }
+  save(); paint(w.line); return true;
+}
+function gpaTurn() { $('#msg').textContent = '…'; setTimeout(() => { B[gpaMove()] = 'O'; if (!end()) { $('#msg').textContent = pick(TAUNT); paint(); } }, 380); }
+function start() { B = Array(9).fill(''); over = false; $('#msg').textContent = first === 'you' ? 'دورك — اختار خانة' : ''; paint(); if (first === 'gpa') { over = true; paint(); over = false; gpaTurn(); } }
+$('#board').addEventListener('click', e => { const c = e.target.closest('.cell'); if (!c || over || B[+c.dataset.i]) return; B[+c.dataset.i] = 'X'; paint(); if (!end()) { over = true; paint(); over = false; gpaTurn(); } });
+document.querySelectorAll('[data-first]').forEach(b => b.onclick = () => { first = b.dataset.first; document.querySelectorAll('[data-first]').forEach(x => x.classList.toggle('on', x === b)); start(); });
+$('#again').onclick = start;
+$('#reset').onclick = () => { S = { you: 0, draw: 0, gpa: 0 }; save(); start(); };
+start();
+}
+</script>
+</body>
+</html>
