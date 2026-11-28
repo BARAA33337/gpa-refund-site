@@ -139,6 +139,18 @@ footer h3{color:#fff;font-size:18px;margin-bottom:10px}footer a{text-decoration:
 .ck input,.ck select{width:100%;font:inherit;font-size:16px;padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff;min-height:48px}
 .pay{display:grid;gap:8px}.pay label{display:flex;gap:10px;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px;font-weight:700}.pay label:has(input:checked){border-color:var(--o)}
 .pay input{width:auto;min-height:0}
+.add.bis{background:#fff;color:var(--b);border:1.5px solid var(--b)}
+.rvbox{background:#fff;border:1px dashed var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;font-size:14px;color:var(--mut)}.rvbox b{color:var(--ink)}.rvbox small{color:var(--o);font-weight:700}
+.tourbtn{border:0;background:var(--o);color:#fff;border-radius:999px;padding:4px 12px;font-weight:800;margin-inline-start:10px;font-size:13px}
+.tour{max-width:760px;grid-template-columns:1fr;padding:24px;gap:14px}
+.tt{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.tp{display:grid;gap:10px}.tp p{margin:0;color:#4d3b2d}
+.mock{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:8px}
+.ord{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-bottom:1px dashed var(--line);padding-bottom:8px}.ord:last-child{border:0;padding:0}
+.lv{border-radius:999px;padding:2px 10px;font-size:13px;font-weight:800}.lv.h{background:#fde4e1;color:#a3261a}.lv.m{background:#fff6d1;color:#7a5b00}.lv.l{background:#e3f6ea;color:#14713c}
+.wa-msg{background:#dcf8c6;border-radius:12px 12px 2px 12px;padding:10px 12px;max-width:88%;justify-self:start;font-size:14px;color:#1d2b1d}
+.flowrow{display:flex;gap:10px;align-items:flex-start}.flowrow .tag{flex:none;background:var(--b);color:#fff;border-radius:10px;padding:4px 8px;font-size:12px;font-weight:700;margin-top:4px}
+.sample{font-size:12px;color:var(--mut)}
 .sticky{position:fixed;bottom:0;left:0;right:0;z-index:50;background:#fff;border-top:1px solid var(--line);padding:10px 14px;display:none;gap:10px;align-items:center}
 .wa{position:fixed;bottom:18px;inset-inline-start:18px;z-index:45;width:56px;height:56px;border-radius:50%;background:#25d366;display:grid;place-items:center;box-shadow:0 10px 24px rgba(0,0,0,.2)}
 .wa svg{width:30px;height:30px;color:#fff}
@@ -151,7 +163,7 @@ footer h3{color:#fff;font-size:18px;margin-bottom:10px}footer a{text-decoration:
 </style>
 </head>
 <body>
-<div class="bar">🚚 توصيل لكل المحافظات · الدفع عند الاستلام · <b>شحن مجاني فوق 800 ج.م</b></div>
+<div class="bar">🚚 توصيل لكل المحافظات · الدفع عند الاستلام · <b>شحن مجاني فوق 800 ج.م</b><button class="tourbtn" data-tour>ديمو · شوف تطبيقات GPA</button></div>
 <header><div class="wrap hd">
   <a class="logo" href="#top"><img src="https://shofangy.com/wp-content/uploads/2025/10/cropped-1000192168-1-e1760244549113.jpg" alt="شوفانجي"></a>
   <nav class="nav"><a href="#shop">المنتجات</a><a href="#bundles">الباكدجات</a><a href="#why">ليه شوفانجي</a><a href="#faq">أسئلة</a></nav>
@@ -223,6 +235,7 @@ footer h3{color:#fff;font-size:18px;margin-bottom:10px}footer a{text-decoration:
   <div class="df" id="df"></div>
 </aside>
 <div class="modal" id="pm"><div class="mb" id="pmb"></div></div>
+<div class="modal" id="tm"><div class="mb tour" id="tmb"></div></div>
 <div class="modal" id="cm"><div class="mb ck" id="cmb"></div></div>
 <div class="sticky" id="sticky"></div>
 <div class="toast" id="toast"></div>
@@ -232,7 +245,7 @@ footer h3{color:#fff;font-size:18px;margin-bottom:10px}footer a{text-decoration:
 const IMG = 'https://shofangy.com/wp-content/uploads/', u = p => IMG + encodeURI(p);
 const P = [
   { n: 'شيكر رياضي شوفانجي — أسود', c: 'acc', p: 100, r: 150, i: ['2026/02/photo_5776266908003929458_y-800x800.jpg'], d: 'شيكر بيخلط المكملات بسهولة، وتحته مكان تشيل فيه الكبسولات أو الأقراص أو السكوب — يتنقل معاك في أي حتة.' },
-  { n: 'شيكر رياضي شوفانجي — أزرق', c: 'acc', p: 100, r: 150, i: ['2026/02/photo_5776266908003929457_y-800x800.jpg'], d: 'شيكر بيخلط المكملات بسهولة، وتحته مكان تشيل فيه الكبسولات أو الأقراص أو السكوب — يتنقل معاك في أي حتة.' },
+  { n: 'شيكر رياضي شوفانجي — أزرق', c: 'acc', p: 100, r: 150, out: 1, i: ['2026/02/photo_5776266908003929457_y-800x800.jpg'], d: 'شيكر بيخلط المكملات بسهولة، وتحته مكان تشيل فيه الكبسولات أو الأقراص أو السكوب — يتنقل معاك في أي حتة.' },
   { n: 'Recovery واي بروتين + شوفان — بيناكولادا 900 جم', c: 'rec', p: 549, r: 699, hot: 'الطعم الجديد', i: ['2025/12/Gemini_Generated_Image_p3yd6zp3yd6zp3yd-800x800.jpg', '2025/12/1000218943-1-800x800.jpg'], d: 'المزيج بين الواي بروتين عالي الجودة والشوفان الخفيف على المعدة، بطعم بيناكولادا. معمول لدعم الرياضيين قبل وبعد التمرين.', f: 1 },
   { n: 'جرانولا بالتمر والعسل والقرفة 350 جم', c: 'oats', p: 140, r: 180, i: ['2025/12/جرانولا-قرفه-800x800.jpg', '2025/12/جرانولا-تفاصيل-قرفة--800x800.jpg'], d: 'جرانولا مقرمشة بالتمر والعسل والقرفة. كُلها مع اللبن أو الزبادي أو الفاكهة، أو لوحدها كسناك مغذي.' },
   { n: 'جرانولا كلاسيك بالعسل وجوز الهند 350 جم', c: 'oats', p: 140, r: 180, i: ['2025/12/جرانولا-كلاسيك-800x800.jpg', '2025/12/جرانولا-تفاصيل-كلاسيك-800x800.jpg', '2025/12/1000218164-800x800.jpg'], d: 'شوفان ومكسرات وبذور وعسل متحمصين لقرمشة مميزة — بداية يوم بطاقة عالية.' },
@@ -255,8 +268,8 @@ let cart = []; try { cart = JSON.parse(localStorage.getItem('shofCart') || '[]')
 let tab = 'all';
 const save = () => { try { localStorage.setItem('shofCart', JSON.stringify(cart)); } catch (e) {} };
 
-function card(k) { const p = P[k]; return `<div class="card"><div class="ph" data-open="${k}"><img src="${u(p.i[0])}" alt="${p.n}" loading="lazy">${p.i[1] ? `<img class="alt" src="${u(p.i[1])}" alt="" loading="lazy">` : ''}<span class="badge">-${off(p)}%</span>${p.hot ? `<span class="badge hot">${p.hot}</span>` : ''}</div>
-  <div class="cb"><h3 data-open="${k}">${p.n}</h3><div class="pr"><b>${LE(p.p)}</b><s>${LE(p.r)}</s><span class="save">وفّر ${p.r - p.p}</span></div><button class="add" data-add="${k}">أضف للسلة</button></div></div>`; }
+function card(k) { const p = P[k]; return `<div class="card"><div class="ph" data-open="${k}"><img src="${u(p.i[0])}" alt="${p.n}" loading="lazy">${p.i[1] ? `<img class="alt" src="${u(p.i[1])}" alt="" loading="lazy">` : ''}<span class="badge">${p.out ? 'نفدت الكمية' : '-' + off(p) + '%'}</span>${p.hot ? `<span class="badge hot">${p.hot}</span>` : ''}</div>
+  <div class="cb"><h3 data-open="${k}">${p.n}</h3><div class="pr"><b>${LE(p.p)}</b><s>${LE(p.r)}</s><span class="save">وفّر ${p.r - p.p}</span></div>${p.out ? `<button class="add bis" data-bis="${k}">🔔 قولّي لما يرجع</button>` : `<button class="add" data-add="${k}">أضف للسلة</button>`}</div></div>`; }
 function drawGrid() {
   $('#tabs').innerHTML = TABS.map(t => `<button class="tab ${t[0] === tab ? 'on' : ''}" data-tab="${t[0]}">${t[1]}</button>`).join('');
   $('#grid').innerHTML = ORDER.filter(k => tab === 'all' || P[k].c === tab).map(card).join('');
@@ -282,16 +295,17 @@ function drawCart() {
   $('#df').innerHTML = cart.length ? `<div class="tot"><span>الإجمالي</span><span>${LE(t)}</span></div><button class="cta dark" id="checkout">إتمام الطلب · الدفع عند الاستلام</button><span style="text-align:center;font-size:13px;color:var(--mut)">الشحن بيتحسب في الخطوة الجاية</span>` : `<a class="cta dark" href="#shop" data-close>تسوّق دلوقتي</a>`;
 }
 function openCart() { $('#drawer').classList.add('on'); $('#ov').classList.add('on'); }
-function closeAll() { ['#drawer', '#ov'].forEach(s => $(s).classList.remove('on')); ['#pm', '#cm'].forEach(s => $(s).classList.remove('on')); document.body.style.overflow = ''; $('#sticky').classList.remove('show'); }
+function closeAll() { ['#drawer', '#ov'].forEach(s => $(s).classList.remove('on')); ['#pm', '#cm', '#tm'].forEach(s => $(s).classList.remove('on')); document.body.style.overflow = ''; $('#sticky').classList.remove('show'); }
 function openProduct(k) {
   const p = P[k]; let qn = 1;
   $('#pmb').innerHTML = `<button class="x" data-close aria-label="إغلاق">×</button><div class="gal"><img class="main" id="mainImg" src="${u(p.i[0])}" alt="${p.n}">${p.i.length > 1 ? `<div class="th">${p.i.map((x, j) => `<img src="${u(x)}" data-th="${j}" class="${j ? '' : 'on'}" alt="">`).join('')}</div>` : ''}</div>
   <div class="pd"><span class="badge" style="position:static;justify-self:start">خصم ${off(p)}%</span><h2>${p.n}</h2><div class="pr"><b>${LE(p.p)}</b><s>${LE(p.r)}</s><span class="save">وفّر ${p.r - p.p} ج.م</span></div><p>${p.d}</p>
   ${p.f ? `<div class="facts"><div><b>30 جم</b>بروتين</div><div><b>333</b>سعر حراري</div><div><b>45 جم</b>كارب</div><div><b>5.5 جم</b>دهون</div></div><span style="font-size:13px;color:var(--mut)">لكل 100 جم — من عبوة Recovery شوكولاتة</span>` : ''}
-  <div class="row"><div class="qty"><button data-mq="1" aria-label="زيادة">+</button><span id="mq">1</span><button data-mq="-1" aria-label="نقص">−</button></div><button class="cta dark" id="pAdd">أضف للسلة · <span id="pTot">${LE(p.p)}</span></button></div>
-  <span class="ok">✓ متوفر · الدفع عند الاستلام · توصيل لكل المحافظات</span></div>`;
+  <div class="row"><div class="qty"><button data-mq="1" aria-label="زيادة">+</button><span id="mq">1</span><button data-mq="-1" aria-label="نقص">−</button></div>${p.out ? `<button class="cta dark" data-bis="${k}">🔔 قولّي لما يرجع</button>` : `<button class="cta dark" id="pAdd">أضف للسلة · <span id="pTot">${LE(p.p)}</span></button>`}</div>
+  ${p.out ? '<span class="ok" style="color:var(--o)">نفدت الكمية — سيب إيميلك ونبعتلك أول ما يرجع</span>' : '<span class="ok">✓ متوفر · الدفع عند الاستلام · توصيل لكل المحافظات</span>'}
+  <div class="rvbox"><b>⭐ تقييمات اللي اشتروا فعلًا</b><span>لسه مفيش تقييمات للمنتج ده. بعد ما أوردرك يوصل هيجيلك إيميل تقيّم فيه، وتاخد <b>50 نقطة</b> في نادي شوفانجي.</span><small>GPA Reviews</small></div></div>`;
   $('#pm').classList.add('on'); $('#ov').classList.add('on'); document.body.style.overflow = 'hidden';
-  $('#sticky').innerHTML = `<div style="flex:1;font-weight:700;font-size:14px;line-height:1.3">${LE(p.p)} <s style="color:var(--mut);font-weight:400">${LE(p.r)}</s></div><button class="cta dark" id="sAdd" style="padding:12px 18px;min-height:46px">أضف للسلة</button>`; $('#sticky').classList.add('show');
+  $('#sticky').innerHTML = `<div style="flex:1;font-weight:700;font-size:14px;line-height:1.3">${LE(p.p)} <s style="color:var(--mut);font-weight:400">${LE(p.r)}</s></div>${p.out ? `<button class="cta dark" data-bis="${k}" style="padding:12px 18px;min-height:46px">🔔 قولّي لما يرجع</button>` : `<button class="cta dark" id="sAdd" style="padding:12px 18px;min-height:46px">أضف للسلة</button>`}`; $('#sticky').classList.add('show');
   $('#pmb').onclick = e => { const t = e.target;
     if (t.dataset.th != null) { $('#mainImg').src = u(p.i[+t.dataset.th]); $('#pmb').querySelectorAll('.th img').forEach(x => x.classList.toggle('on', x === t)); }
     if (t.dataset.mq) { qn = Math.max(1, Math.min(20, qn + +t.dataset.mq)); $('#mq').textContent = qn; $('#pTot').textContent = LE(p.p * qn); }
@@ -324,11 +338,11 @@ document.addEventListener('click', e => {
   if (t.dataset.close != null || t.id === 'ov') closeAll();
 });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
-['#pm', '#cm'].forEach(s => $(s).addEventListener('click', e => { if (e.target === $(s)) closeAll(); }));
+['#pm', '#cm', '#tm'].forEach(s => $(s).addEventListener('click', e => { if (e.target === $(s)) closeAll(); }));
 
 // ---- the store the GPA Assistant talks to: Shopify's storefront endpoints, answered from this page's products ----
 const handleOf = k => 'p' + k, kOf = h => +String(h).replace(/\D/g, ''), vid = k => 7000 + k;
-const SP = k => { const p = P[k]; return { id: k + 1, handle: handleOf(k), title: p.n, product_type: { rec: 'Recovery whey protein بروتين', oats: 'Oats شوفان granola جرانولا', fiber: 'Fiber ألياف', acc: 'Shaker شيكر' }[p.c], vendor: 'شوفانجي', tags: [p.c], body_html: p.d, options: [{ name: 'Title', values: ['Default Title'] }], images: p.i.map(x => ({ src: u(x) })), variants: [{ id: vid(k), title: 'Default Title', price: p.p.toFixed(2), compare_at_price: p.r.toFixed(2), available: true }] }; };
+const SP = k => { const p = P[k]; return { id: k + 1, handle: handleOf(k), title: p.n, product_type: { rec: 'Recovery whey protein بروتين', oats: 'Oats شوفان granola جرانولا', fiber: 'Fiber ألياف', acc: 'Shaker شيكر' }[p.c], vendor: 'شوفانجي', tags: [p.c], body_html: p.d, options: [{ name: 'Title', values: ['Default Title'] }], images: p.i.map(x => ({ src: u(x) })), variants: [{ id: vid(k), title: 'Default Title', price: p.p.toFixed(2), compare_at_price: p.r.toFixed(2), available: !p.out }] }; };
 const ALLP = ORDER.map(SP), json = (o, st) => new Response(JSON.stringify(o), { status: st || 200, headers: { 'Content-Type': 'application/json' } });
 const realFetch = window.fetch.bind(window);
 window.fetch = async (input, init) => {
@@ -346,6 +360,46 @@ window.fetch = async (input, init) => {
 };
 // links inside the assistant: a product opens here, «check out» opens this checkout
 document.addEventListener('click', e => { const a = e.target.closest('a[href^="/products/"], a[href="/checkout"]'); if (!a) return; e.preventDefault(); e.stopPropagation(); closeAll(); if (a.getAttribute('href') === '/checkout') { if (cart.length) openCheckout(); else openCart(); } else openProduct(kOf(a.getAttribute('href').split('/')[2])); }, true);
+
+// ---- demo only: what the GPA apps look like for Shofangy (sample data, marked) ----
+const TOUR = [
+  ['assistant', 'GPA Assistant', `<p>نور بتقرا كل منتجاتك وأسعارك وسياسة الشحن، وبتساعد العميل يختار ويضيف للسلة من الشات — 24 ساعة.</p><button class="cta dark" data-chat>جرّب الشات دلوقتي</button>`],
+  ['shield', 'GPA Shield', `<p>كل أوردر كاش بياخد درجة خطورة من تاريخ رقم العميل على كل متاجر GPA. الأوردر الخطر بيتعمله Tag في Shopify ويوصلك إشعار قبل ما تشحن.</p>
+    <div class="mock"><div class="ord"><b>#1043</b><span>أوردر كاش · 899 ج.م</span><span class="sp"></span><span class="lv h">عالي الخطورة · 95</span><small style="width:100%;color:var(--mut)">رفض الاستلام مرتين في متاجر تانية — كلّمه قبل الشحن</small></div>
+    <div class="ord"><b>#1042</b><span>أوردر كاش · 389 ج.م</span><span class="sp"></span><span class="lv m">متوسط · 55</span><small style="width:100%;color:var(--mut)">الرقم شكله غلط</small></div>
+    <div class="ord"><b>#1041</b><span>أوردر كاش · 549 ج.م</span><span class="sp"></span><span class="lv l">آمن · 10</span><small style="width:100%;color:var(--mut)">استلم 3 مرات قبل كده</small></div></div><span class="sample">بيانات مثال لشكل الشاشة في حسابك.</span>`],
+  ['reviews', 'GPA Reviews', `<p>بعد ما الأوردر يتسلّم بـ 5 أيام، العميل بيوصله إيميل يقيّم القطع. التقييم بيظهر في صفحة المنتج بعلامة «اشترى فعلًا»، والعميل بياخد 50 نقطة.</p>
+    <div class="mock"><b>إيه رأيك في أوردرك من شوفانجي؟</b><span style="color:var(--mut);font-size:14px">قولّنا رأيك في المنتجات اللي وصلتك — 30 ثانية بس. وهتاخد 50 نقطة على تقييمك.</span><span style="font-size:28px;color:#f5b400;letter-spacing:2px;direction:ltr;justify-self:start">★★★★★</span><span class="cta dark" style="justify-self:start;padding:10px 18px;min-height:0">قيّم دلوقتي</span></div><span class="sample">شكل إيميل طلب التقييم.</span>`],
+  ['stock', 'Back in stock', `<p>المنتج اللي يخلص بيظهر عليه «قولّي لما يرجع». أول ما يرجع المخزون العميل بيوصله إيميل فيه لينك الشراء. جرّبها على الشيكر الأزرق في الديمو.</p>
+    <div class="mock"><b>رجع تاني: شيكر رياضي شوفانجي — أزرق</b><span style="color:var(--mut);font-size:14px">المنتج اللي كنت مستنيه رجع في شوفانجي. الكمية محدودة.</span><span class="cta dark" style="justify-self:start;padding:10px 18px;min-height:0">اطلبه دلوقتي</span></div><button class="cta or" data-open="1">افتح الشيكر الأزرق</button>`],
+  ['flow', 'GPA Flow', `<p>4 رسايل أوتوماتيك جاهزة تشغّلها بضغطة، على الواتساب أو الإيميل:</p>
+    <div class="mock">
+    <div class="flowrow"><span class="tag">سلة متسابة</span><div class="wa-msg">أهلًا 👋 سبت Recovery بيناكولادا في السلة. كمّل طلبك من هنا، والدفع عند الاستلام.</div></div>
+    <div class="flowrow"><span class="tag">بطّل يشتري</span><div class="wa-msg">وحشتنا! الشوفان بتاعك قرّب يخلص؟ اطلب تاني من شوفانجي.</div></div>
+    <div class="flowrow"><span class="tag">عيد ميلاد</span><div class="wa-msg">كل سنة وإنت طيب 🎂 هدية من شوفانجي مستنياك في حسابك.</div></div>
+    <div class="flowrow"><span class="tag">بعد الشراء</span><div class="wa-msg">شكرًا إنك اشتريت من شوفانجي 💛 طلبك في الطريق.</div></div></div><span class="sample">نصوص مثال — بتتعدّل من حسابك.</span>`]
+];
+let TT = 'assistant';
+function openTour(k) {
+  TT = k || TT; const t = TOUR.find(x => x[0] === TT);
+  $('#tmb').innerHTML = `<button class="x" data-close aria-label="إغلاق" style="position:absolute;top:12px;inset-inline-end:12px">×</button><h2 style="font-size:24px">تطبيقات GPA على متجر شوفانجي</h2>
+  <div class="tt">${TOUR.map(x => `<button class="tab ${x[0] === TT ? 'on' : ''}" data-tt="${x[0]}">${x[1]}</button>`).join('')}</div><div class="tp">${t[2]}</div>`;
+  $('#tm').classList.add('on'); $('#ov').classList.add('on');
+}
+let BIS = []; try { BIS = JSON.parse(localStorage.getItem('shofBis') || '[]'); } catch (e) {}
+function openBis(k) {
+  const p = P[k];
+  $('#cmb').innerHTML = `<button class="x" data-close aria-label="إغلاق">×</button><h2 style="font-size:22px">🔔 قولّي لما يرجع</h2><p style="margin:0;color:var(--mut)">${p.n} — هنبعتلك إيميل أول ما يرجع المخزون.</p>
+  <form id="bisf" style="display:grid;gap:10px"><input required type="email" placeholder="الإيميل بتاعك" autocomplete="email"><input type="tel" placeholder="رقم الواتساب (اختياري)" autocomplete="tel"><button class="cta dark" type="submit">بلّغني</button></form>`;
+  ['#pm', '#drawer'].forEach(s => $(s).classList.remove('on')); $('#cm').classList.add('on'); $('#ov').classList.add('on');
+  $('#bisf').onsubmit = e => { e.preventDefault(); BIS.push({ k, at: Date.now() }); try { localStorage.setItem('shofBis', JSON.stringify(BIS)); } catch (x) {} $('#cmb').innerHTML = `<button class="x" data-close aria-label="إغلاق">×</button><div style="text-align:center;display:grid;gap:10px;padding:16px 0"><div style="font-size:48px">🔔</div><h2>تمام! هنقولّك أول ما يرجع</h2><p style="margin:0;color:var(--mut)">ده ديمو — في المتجر الحقيقي الإيميل بيتبعت لوحده أول ما المخزون يرجع (Back in stock).</p><button class="cta or" data-close>تمام</button></div>`; };
+}
+document.addEventListener('click', e => { const t = e.target.closest('button'); if (!t) return;
+  if (t.dataset.tour != null) { closeAll(); openTour(); }
+  if (t.dataset.tt) openTour(t.dataset.tt);
+  if (t.dataset.bis != null) { closeAll(); openBis(+t.dataset.bis); }
+  if (t.dataset.chat != null) { closeAll(); const b = [...document.querySelectorAll('.nr button, .nr [role=button]')].find(x => /شات/.test(x.textContent)) || document.querySelector('.nr-char'); if (b) b.click(); }
+});
 drawGrid(); drawBundles(); drawCart();
 }
 </script>

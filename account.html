@@ -26,6 +26,15 @@ body{background:var(--bg)}
 .side a.tab:hover{background:#f3f1ea}.side a.tab.on{background:var(--y);color:var(--ink)}
 .side .brand{margin-top:auto;font-size:13px;color:var(--muted);padding:10px 12px;border-top:1px solid var(--line)}
 .side .brand b{display:block;color:var(--ink);font-size:15px}
+.side button.brand{background:none;border:0;border-top:1px solid var(--line);text-align:start;font:inherit;cursor:pointer;border-radius:0;display:block;width:100%}
+.side .brand .sw{display:block;white-space:nowrap;font-size:12px;color:var(--muted);margin-top:4px}.side button.brand:hover .sw{color:var(--ink)}
+.accsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
+.accbox{background:var(--card,#fff);color:var(--ink);border-radius:20px;padding:18px;width:min(420px,100%);display:grid;gap:10px;max-height:90vh;overflow:auto}
+.accit{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:none;border-radius:14px;padding:10px 12px;font:inherit;color:inherit;cursor:pointer;min-height:56px}
+.accit.on{border-color:var(--ink)}.accit small{display:block;font-size:12px;overflow:hidden;text-overflow:ellipsis}
+.accit .av{width:36px;height:36px;border-radius:50%;background:#ffde59;color:#121212;display:grid;place-items:center;font-weight:800;flex:none}
+.asbar{position:relative;z-index:150;background:#121212;color:#ffde59;text-align:center;padding:8px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.asbar .btn{color:#fff;border-color:#555}
 main{padding:clamp(18px,3vw,36px);display:grid;gap:22px;align-content:start;max-width:1180px;width:100%}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;border:0;border-bottom:1px solid var(--line)}.side .logo{display:none}.side a.tab{flex:none;padding:9px 12px}.side .brand{display:none}}
 h1{font-size:clamp(26px,3.4vw,36px);line-height:1.2}
@@ -277,7 +286,7 @@ code.snip{display:block;direction:ltr;text-align:left;background:#121212;color:#
 
 <div id="appView" class="shell" hidden>
   <header class="mtop" aria-label="الحساب">
-    <img class="mlogo" src="/gpa-logo.png" alt=""><div class="mname"><b id="mBrand">GPA</b><span class="muted" id="mPlan"></span></div>
+    <img class="mlogo" src="/gpa-logo.png" alt=""><div class="mname" data-acc-open role="button" tabindex="0" style="cursor:pointer"><b id="mBrand">GPA</b><span class="muted" id="mPlan"></span></div>
     <a class="ptsbar" href="#billing" id="ptsBar" hidden aria-label="نقاط GPA"><span class="pl">🎁 خصم 50%</span><span class="prog"><i id="ptsFill"></i></span><span class="pn en" id="ptsTxt"></span></a>
     <nav class="hicons" aria-label="الحساب">
       <a class="hico" href="#notes" data-tab="notes" aria-label="التنبيهات">🔔<span class="hl">التنبيهات</span><span class="bdg" id="bNote" hidden></span></a>
@@ -297,7 +306,7 @@ code.snip{display:block;direction:ltr;text-align:left;background:#121212;color:#
     <a class="tab" href="#shield" data-tab="shield" data-need="plus"><i>🛡️</i><span>GPA Shield</span></a>
     <a class="tab" href="#reviews" data-tab="reviews" data-need="plus"><i>⭐</i><span>التقييمات</span></a>
     <a class="tab" href="#apps" data-tab="apps"><i>🧩</i><span>الباقات</span></a>
-    <div class="brand"><b id="sBrand">—</b><span id="sPlan"></span></div>
+    <button type="button" class="brand" data-acc-open title="تبديل الحساب"><b id="sBrand">—</b><span id="sPlan"></span><span class="sw">⇄ تبديل الحساب</span></button>
   </nav>
   <main id="main"></main>
 </div>
@@ -322,7 +331,43 @@ async function api(path, opt = {}) {
   if (!r.ok) { const e = new Error(j.error || 'حصلت مشكلة، جرّب تاني'); e.data = j; throw e; }
   return j;
 }
-function logout() { TOKEN = ''; try { localStorage.removeItem('gpaHubToken'); } catch (e) {} ME = null; showAuth(); }
+// ---------------- several accounts on one device (switch without signing out) ----------------
+const ACC_K = 'gpaHubAccounts';
+const accs = () => { try { return JSON.parse(localStorage.getItem(ACC_K) || '[]').filter(x => x && x.t); } catch (e) { return []; } };
+const saveAccs = l => { try { localStorage.setItem(ACC_K, JSON.stringify(l.slice(0, 12))); } catch (e) {} };
+let AS_ADMIN = false;
+(function () { const m = /#as=([^&]+)/.exec(location.hash); if (!m) return; TOKEN = decodeURIComponent(m[1]); AS_ADMIN = true; try { localStorage.setItem('gpaHubToken', TOKEN); } catch (e) {} history.replaceState(null, '', location.pathname + location.search + '#overview'); })();
+function rememberMe() {
+  if (!ME || !TOKEN) return; const old = accs(), was = old.find(x => x.id === ME.id || x.t === TOKEN);
+  saveAccs([{ id: ME.id, t: TOKEN, brand: ME.brand, email: ME.email, admin: AS_ADMIN || !!(was && was.admin && was.t === TOKEN) }].concat(old.filter(x => x.id !== ME.id && x.t !== TOKEN)));
+  AS_ADMIN = false; const cur = accs()[0];
+  let b = $('#asBar'); if (cur && cur.admin) { if (!b) { b = document.createElement('div'); b.id = 'asBar'; b.className = 'asbar'; document.body.prepend(b); } b.innerHTML = `👁 إنت داخل كـ GPA على حساب <b>${esc(ME.brand)}</b> <button type="button" class="btn btn-ghost btn-sm" data-acc-out>اقفل الحساب ده</button>`; } else if (b) b.remove();
+}
+function useAcc(t) { TOKEN = t; try { localStorage.setItem('gpaHubToken', t); } catch (e) {} ME = null; closeAccs(); location.hash = '#overview'; boot(); }
+function logout() {
+  const rest = accs().filter(x => x.t !== TOKEN && (!ME || x.id !== ME.id)); saveAccs(rest);
+  TOKEN = ''; try { localStorage.removeItem('gpaHubToken'); } catch (e) {} ME = null; closeAccs(); const b = $('#asBar'); if (b) b.remove();
+  if (rest.length) return useAcc(rest[0].t); showAuth();
+}
+function closeAccs() { const m = $('#accSheet'); if (m) m.remove(); }
+function openAccs() {
+  closeAccs(); const l = accs(), m = document.createElement('div'); m.id = 'accSheet'; m.className = 'accsheet';
+  m.innerHTML = `<div class="accbox" role="dialog" aria-label="تبديل الحساب"><div class="row"><b style="font-size:18px">الحسابات</b><span class="sp"></span><button type="button" class="btn btn-ghost btn-sm" data-acc-close aria-label="إغلاق">×</button></div>
+  ${l.map(x => `<button type="button" class="accit ${ME && x.id === ME.id ? 'on' : ''}" data-acc="${esc(x.t)}"><span class="av">${esc((x.brand || '?').slice(0, 1).toUpperCase())}</span><span style="flex:1;min-width:0;text-align:start"><b>${esc(x.brand)}</b><small class="muted en">${esc(x.email || '')}</small></span>${x.admin ? '<span class="pill">GPA</span>' : ''}${ME && x.id === ME.id ? '<span>✓</span>' : ''}</button>`).join('')}
+  <button type="button" class="btn btn-ghost" data-acc-add>➕ ضيف حساب تاني</button><button type="button" class="btn btn-ghost" data-acc-out>تسجيل خروج من ${esc(ME ? ME.brand : '')}</button></div>`;
+  document.body.appendChild(m);
+}
+let ADDING = false;
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-acc],[data-acc-add],[data-acc-out],[data-acc-close],[data-acc-open],#accSheet,#aBack'); if (!t) return;
+  if (t.id === 'accSheet' && e.target !== t) return;
+  if (t.id === 'accSheet' || t.dataset.accClose != null) return closeAccs();
+  if (t.dataset.accOpen != null) return openAccs();
+  if (t.dataset.acc) { if (!ME || t.dataset.acc !== TOKEN) useAcc(t.dataset.acc); else closeAccs(); return; }
+  if (t.dataset.accAdd != null) { closeAccs(); ADDING = true; showAuth(); setMode('login'); $('#aEmail').value = ''; $('#aPass').value = ''; let bk = $('#aBack'); if (!bk) { bk = document.createElement('button'); bk.type = 'button'; bk.id = 'aBack'; bk.className = 'btn btn-ghost'; bk.style.marginTop = '10px'; bk.textContent = '← رجوع للحساب'; $('#authForm').appendChild(bk); } bk.hidden = false; return; }
+  if (t.id === 'aBack') { ADDING = false; t.hidden = true; const c = accs()[0]; if (c) useAcc(c.t); return; }
+  if (t.dataset.accOut != null) return logout();
+});
 
 // ---------------- auth ----------------
 let MODE = 'register';
@@ -352,7 +397,7 @@ $('#authForm').addEventListener('submit', async e => {
 // ---------------- shell ----------------
 async function boot() {
   try { const j = await api('/hub/api/me'); ME = j.account; CAT = j.catalog; } catch (e) { return showAuth(); }
-  $('#authView').hidden = true; $('#appView').hidden = false;
+  $('#authView').hidden = true; $('#appView').hidden = false; rememberMe(); ADDING = false; if ($('#aBack')) $('#aBack').hidden = true;
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
@@ -940,7 +985,7 @@ function viewSettings() {
       <form class="card" id="pwForm" style="display:grid;gap:10px"><b>تغيير الباسورد</b><label class="f">الباسورد الحالي<input class="i" id="pw1" type="password" autocomplete="current-password" dir="ltr"></label><label class="f">الباسورد الجديد<input class="i" id="pw2" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label><button class="btn btn-ghost" type="submit">غيّر</button></form>
       ${creditCard()}
       ${installCard()}
-      <button class="btn btn-ghost" id="logout">تسجيل خروج</button>
+      <button class="btn btn-ghost" type="button" data-acc-open>⇄ تبديل الحساب</button> <button class="btn btn-ghost" id="logout">تسجيل خروج</button>
     </div>
   </div>`;
 }
