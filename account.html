@@ -163,7 +163,10 @@ input.i:focus,select.i:focus,textarea.i:focus{outline:0;border-color:var(--ink)}
 .bars i{display:block;width:100%;border-radius:6px 6px 2px 2px;background:var(--y);min-height:3px}
 .bars i.cur{background:#fff}
 @media(max-width:860px){.hero{grid-template-columns:1fr}}
-.app-card{display:grid;gap:10px;align-content:start}
+@keyframes attIn{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.app-card{display:flex;flex-direction:column;gap:10px}
+.app-card ul{margin-top:auto}
+.app-card .vs{font:600 12.5px var(--latin);color:var(--muted);margin-top:-6px}.app-card .vs.up{color:#1c8a4e}.app-card .vs.dn{color:#c0392b}
 .app-card .top{display:flex;align-items:center;gap:10px}
 .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font:800 14px var(--latin);background:var(--y)}
 .app-card .val{font:800 28px var(--latin)}
@@ -503,8 +506,9 @@ async function viewOverview() {
   $('#main').innerHTML = `<div class="row"><div><h1>أهلًا ${esc(ME.brand)} 👋</h1><p class="muted">ده اللي تطبيقات GPA عملته للبراند بتاعك — أرقام حقيقية من الأوردرات والطلبات.</p></div><span class="sp"></span><select class="i" id="mPick" style="width:auto" aria-label="الشهر"></select></div><div class="skel"></div><div class="grid"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>`;
   const opts = []; const d = new Date(); for (let i = 0; i < 12; i++) { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() - i, 1)).toISOString().slice(0, 7); opts.push(`<option value="${x}" ${x === MONTH ? 'selected' : ''}>${mLabel(x)}</option>`); }
   $('#mPick').innerHTML = opts.join(''); $('#mPick').onchange = e => { MONTH = e.target.value; viewOverview(); };
-  let j; try { j = await api('/hub/api/summary?month=' + MONTH); } catch (e) { $('#main').insertAdjacentHTML('beforeend', `<p class="err">${esc(e.message)}</p>`); return; }
-  const S = j.current, H = j.history, mx = Math.max(1, ...H.map(x => x.total)); LASTSUM = S; if (MTAB === 'overview') { MTIPS = mascotTips('overview'); mascotSay(0); }
+  const PM = (([y, m]) => new Date(Date.UTC(+y, +m - 2, 1)).toISOString().slice(0, 7))(MONTH.split('-'));
+  let j; try { [j, PREVSUM] = await Promise.all([api('/hub/api/summary?month=' + MONTH), api('/hub/api/summary?month=' + PM).then(x => x.current).catch(() => null)]); } catch (e) { $('#main').insertAdjacentHTML('beforeend', `<p class="err">${esc(e.message)}</p>`); return; }
+  const S = j.current, H = j.history, mx = Math.max(1, ...H.map(x => x.total)); LASTSUM = S; if (MTAB === 'overview') MTIPS = mascotTips('overview');
   const roi = S.fee ? `<div class="roi"><span>اشتراكك الشهر ده</span><b class="en">${LE(S.fee)}</b><span>كل جنيه دفعته رجعلك <b class="en" style="font-size:26px;color:var(--y)">${S.roi}×</b></span></div>` : `<div class="roi"><span>أنت في فترة التجربة</span><b style="font-size:22px">كل الأرقام دي من غير ما تدفع حاجة</b><a class="btn btn-y btn-sm" href="#apps">اختار باقتك</a></div>`;
   const cards = Object.keys(S.apps).filter(k => APPN[k]).map(k => appCard(k, S.apps[k])).join(''); // an app this page doesn't know yet (newer server) is skipped, never shown as «undefined»
   const missing = ['confirm', 'loyalty', 'refund', 'size', 'assistant', 'flow'].filter(k => !S.apps[k]).map(k => `<div class="card app-card off"><div class="top"><span class="ic">${APPI[k]}</span><b>${APPN[k]}</b><span class="sp"></span><span class="pill off">مش مفعّل</span></div><p class="muted">${MISS[k]}</p><a class="btn btn-ghost btn-sm" href="${k === 'flow' ? '#flows' : k === 'assistant' ? '#assistant' : '#apps'}">فعّله</a></div>`).join('');
@@ -515,21 +519,51 @@ async function viewOverview() {
   <div class="grid">${cards}</div>
   ${upgradeCard()}`;
   $('#mPick').onchange = e => { MONTH = e.target.value; viewOverview(); };
+  attentionPop();
+}
+// «Needs your attention»: a popup once per visit with what is waiting for the brand
+async function attentionPop() {
+  try { if (sessionStorage.getItem('gpa-att')) return; sessionStorage.setItem('gpa-att', '1'); } catch (e) { return; }
+  const items = [], acc = ME.access || {};
+  const [rq, inv, pl] = await Promise.all([
+    (ME.links || {}).refund || acc.refund !== false ? api('/hub/api/requests?status=new').catch(() => null) : null,
+    api('/hub/api/invoices').catch(() => null),
+    acc.plus !== false ? api('/hub/api/plus').catch(() => null) : null]);
+  const nReq = rq ? ((rq.counts || {}).new || 0) : 0;
+  if (nReq) items.push(['📦', T2(`${nReq} طلب استرجاع/استبدال مستنيك`, `${nReq} return/exchange request${nReq > 1 ? 's' : ''} waiting`), '#requests']);
+  const risky = pl && Array.isArray(pl.shield) ? pl.shield.filter(o => o.level === 'high' && !['cancelled', 'refused', 'delivered', 'fulfilled'].includes(o.status)).length : 0;
+  if (risky) items.push(['🛡️', T2(`${risky} أوردر كاش عالي الخطورة — راجعه قبل الشحن`, `${risky} high-risk COD order${risky > 1 ? 's' : ''} — check before shipping`), '#shield']);
+  const due = inv && Array.isArray(inv.invoices) ? inv.invoices.filter(x => x.status === 'due') : [];
+  if (due.length) items.push(['🧾', T2(`فاتورة ${due.map(x => x.month).join('، ')} مستنية الدفع — ${LE(due.reduce((t, x) => t + (Number(x.total) || 0), 0))}`, `Invoice ${due.map(x => x.month).join(', ')} is due — ${LE(due.reduce((t, x) => t + (Number(x.total) || 0), 0))}`), '#billing']);
+  if (!items.length || !location.hash.startsWith('#overview') && location.hash) return;
+  const o = document.createElement('div'); o.className = 'attpop'; o.setAttribute('data-noi18n', '');
+  o.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(17,17,17,.45);display:grid;place-items:center;padding:16px';
+  o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${T2('محتاج انتباهك', 'Needs your attention')}" style="background:#fff;border-radius:22px;width:min(440px,100%);padding:22px;display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:attIn .25s ease"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">🔔</span><b style="flex:1;font-size:19px">${T2('محتاج انتباهك', 'Needs your attention')}</b><button type="button" data-attx class="hico" aria-label="${T2('اقفل', 'Close')}">✕</button></div>${items.map(x => `<a href="${x[2]}" data-attgo style="display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit"><span style="font-size:20px">${x[0]}</span><span style="flex:1;font-weight:600">${x[1]}</span><span class="muted">›</span></a>`).join('')}<button type="button" data-attx class="btn btn-dark">${T2('تمام', 'Got it')}</button></div>`;
+  o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-attx]') || e.target.closest('[data-attgo]')) o.remove(); });
+  document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', k); } });
+  document.body.appendChild(o);
 }
 const MISS = { size: 'العميل يكتب طوله ووزنه ويطلعله مقاسه — أقل استبدال بسبب المقاس.', confirm: 'أكّد الأوردرات الكاش على الواتساب، واعرض Upsell بعد التأكيد.', loyalty: 'نقاط وكارت باسم البراند يخلي العميل يرجع يشتري.', refund: 'صفحة استبدال واسترجاع، والاستبدال بيفضّل الفلوس جوه البراند.', assistant: 'شخصية بتتكلم مع العملاء على متجرك، بتقترح وبتبيع.', flow: 'رسايل أوتوماتيك: سلة متروكة، عيد ميلاد، عميل غاب.' };
+const T2 = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
+let PREVSUM = null;
 function appCard(k, a) {
   const est = (a.estimated || []).length ? ' <span class="pill wait" title="محسوبة من إعداداتك">≈ تقديري</span>' : '';
+  const L = v => LE(v), N = v => Number(v || 0).toLocaleString('en-US');
   let story = '', rows = [];
-  if (k === 'confirm') { story = `${a.upsells} عميل قبل عرض الـ Upsell وجابوا <b>${LE(a.upsellRevenue)}</b>، و${a.cancelled} أوردر اتلغى قبل الشحن فوفّرت <b>${LE(a.shippingSaved)}</b> شحن رايح جاي.`; rows = [['أوردرات اتبعتلها تأكيد', a.orders], ['اتأكدت', a.confirmed], ['اتلغت قبل الشحن', a.cancelled], ['مردوش', a.noReply]]; }
-  if (k === 'loyalty') { story = `${a.memberOrders || 0} أوردر من أعضاء النادي = <b>${LE(a.memberRevenue != null ? a.memberRevenue : a.repeatRevenue)}</b>.`; rows = [['أوردرات الأعضاء', a.memberOrders], ['أعضاء جداد', a.newMembers]]; }
-  if (k === 'refund') { story = a.perItem ? `من ${a.requests} طلب، <b>${a.exchanges} استبدال بدل استرجاع</b>. ${a.exchangesDone} اتنفذوا فـ <b>${LE(a.keptRevenue)}</b> فضلوا جوه البراند بدل ما يترجعوا.` : `من ${a.requests} طلب، ${a.exchanges} استبدال بدل استرجاع. <a href="#settings">حط متوسط سعر القطعة</a> علشان نحسبلك الفلوس اللي فضلت.`; rows = [['طلبات', a.requests], ['استبدال', a.exchanges], ['استرجاع', a.refunds]]; }
-  if (k === 'assistant') { story = `${a.chats} عميل اتكلم مع المساعد، ${a.addedToCart} ضافوا للشنطة منه، و${a.orders} أوردر اتعمل عن طريقه بـ <b>${LE(a.revenue)}</b>.`; rows = [['محادثات', a.chats], ['رسايل', a.messages], ['إضافة للشنطة', a.addedToCart], ['أوردرات', a.orders]]; }
-  if (k === 'size') { story = `التول اتستخدم ${a.runs || 0} مرة، و<b>${a.orders}</b> عميل كمّلوا واشتروا بعدها بـ <b>${LE(a.revenue)}</b>.`; rows = [['مرات استخدام التول', a.runs || 0], ['كمّلوا واشتروا', a.orders]]; }
-  if (k === 'shield') { story = `${a.checked} أوردر كاش اتفحص، <b>${a.high}</b> عالي الخطورة و${a.medium} متوسط. ${a.stopped} اتلغوا قبل الشحن فوفّروا <b>${LE(a.shippingSaved)}</b> شحن رايح جاي.`; rows = [['أوردرات كاش اتفحصت', a.checked], ['عالي الخطورة', a.high], ['متوسط', a.medium], ['اتوقفوا قبل الشحن', a.stopped]]; }
-  if (k === 'reviews') { story = `${a.reviews} تقييم جديد${a.reviews ? ` بمتوسط <b>${a.avg} ★</b>` : ''} — العملاء خدوا <b>${Number(a.points || 0).toLocaleString('en-US')}</b> نقطة عليهم.`; rows = [['طلبات تقييم اتبعتت', a.asked], ['تقييمات', a.reviews], ['نقاط اتصرفت', a.points]]; }
-  if (k === 'stock') { story = `${a.requests} عميل طلب «قولّي لما يرجع»، اتبعت لـ ${a.sent} لما المقاس رجع، و<b>${a.orders}</b> اشتروا بـ <b>${LE(a.revenue)}</b>.`; rows = [['طلبات', a.requests], ['اتبلّغوا', a.sent], ['اشتروا', a.orders], ['لسه مستنيين', a.waiting]]; }
-  if (k === 'flow') { story = `${a.sent} رسالة أوتوماتيك اتبعتت، و${a.recovered} عميل رجع اشترى بعدها بـ <b>${LE(a.revenue)}</b>.`; rows = [['رسايل', a.sent], ['عملاء رجعوا', a.recovered]]; }
-  return `<div class="card app-card"><div class="top"><span class="ic">${APPI[k]}</span><b>${APPN[k]}</b><span class="sp"></span><span class="pill ok">شغّال</span></div><div class="val en">${k === 'reviews' ? (a.reviews ? a.avg + ' ★' : '—') : LE(a.value)}${est}</div><p class="story">${story}</p><ul>${rows.map(r => `<li><span>${r[0]}</span><b>${Number(r[1] || 0).toLocaleString('en-US')}</b></li>`).join('')}</ul></div>`;
+  if (k === 'confirm') { story = T2(`${N(a.upsells)} عميل قبل عرض الـ Upsell وجابوا <b>${L(a.upsellRevenue)}</b>، و${N(a.cancelled)} أوردر اتلغى قبل الشحن فوفّرت <b>${L(a.shippingSaved)}</b> شحن رايح جاي.`, `${N(a.upsells)} customers took the upsell for <b>${L(a.upsellRevenue)}</b>, and ${N(a.cancelled)} orders were cancelled before shipping, saving <b>${L(a.shippingSaved)}</b> in two-way shipping.`); rows = [[T2('أوردرات اتبعتلها تأكيد', 'Orders sent for confirmation'), a.orders], [T2('اتأكدت', 'Confirmed'), a.confirmed], [T2('اتلغت قبل الشحن', 'Cancelled before shipping'), a.cancelled], [T2('مردوش', 'No reply'), a.noReply]]; }
+  if (k === 'loyalty') { story = T2(`${N(a.memberOrders)} أوردر من أعضاء النادي = <b>${L(a.memberRevenue != null ? a.memberRevenue : a.repeatRevenue)}</b>.`, `${N(a.memberOrders)} orders from club members = <b>${L(a.memberRevenue != null ? a.memberRevenue : a.repeatRevenue)}</b>.`); rows = [[T2('أوردرات الأعضاء', 'Member orders'), a.memberOrders], [T2('أعضاء جداد', 'New members'), a.newMembers]]; }
+  if (k === 'refund') { story = a.perItem ? T2(`من ${N(a.requests)} طلب، <b>${N(a.exchanges)} استبدال بدل استرجاع</b>. ${N(a.exchangesDone)} اتنفذوا فـ <b>${L(a.keptRevenue)}</b> فضلوا جوه البراند بدل ما يترجعوا.`, `Of ${N(a.requests)} requests, <b>${N(a.exchanges)} were exchanges instead of refunds</b>. ${N(a.exchangesDone)} were completed, so <b>${L(a.keptRevenue)}</b> stayed in the brand.`) : T2(`من ${N(a.requests)} طلب، ${N(a.exchanges)} استبدال بدل استرجاع. <a href="#settings">حط متوسط سعر القطعة</a> علشان نحسبلك الفلوس اللي فضلت.`, `Of ${N(a.requests)} requests, ${N(a.exchanges)} were exchanges. <a href="#settings">Add your average item price</a> so we can count the money kept.`); rows = [[T2('طلبات', 'Requests'), a.requests], [T2('استبدال', 'Exchanges'), a.exchanges], [T2('استرجاع', 'Refunds'), a.refunds]]; }
+  if (k === 'assistant') { story = T2(`${N(a.chats)} عميل اتكلم مع المساعد، ${N(a.addedToCart)} ضافوا للشنطة منه، و${N(a.orders)} أوردر اتعمل عن طريقه بـ <b>${L(a.revenue)}</b>.`, `${N(a.chats)} customers talked to the assistant, ${N(a.addedToCart)} added to cart from it, and ${N(a.orders)} orders came through it for <b>${L(a.revenue)}</b>.`); rows = [[T2('محادثات', 'Chats'), a.chats], [T2('رسايل', 'Messages'), a.messages], [T2('إضافة للشنطة', 'Added to cart'), a.addedToCart], [T2('أوردرات', 'Orders'), a.orders]]; }
+  if (k === 'size') { story = T2(`التول اتستخدم ${N(a.runs)} مرة، و<b>${N(a.orders)}</b> عميل كمّلوا واشتروا بعدها بـ <b>${L(a.revenue)}</b>.`, `The size tool was used ${N(a.runs)} times, and <b>${N(a.orders)}</b> customers went on to buy for <b>${L(a.revenue)}</b>.`); rows = [[T2('مرات استخدام التول', 'Times used'), a.runs || 0], [T2('كمّلوا واشتروا', 'Went on to buy'), a.orders]]; }
+  if (k === 'shield') { story = T2(`${N(a.checked)} أوردر كاش اتفحص، <b>${N(a.high)}</b> عالي الخطورة و${N(a.medium)} متوسط. ${N(a.stopped)} اتلغوا قبل الشحن فوفّروا <b>${L(a.shippingSaved)}</b> شحن رايح جاي.`, `${N(a.checked)} COD orders checked: <b>${N(a.high)}</b> high risk and ${N(a.medium)} medium. ${N(a.stopped)} were stopped before shipping, saving <b>${L(a.shippingSaved)}</b> in two-way shipping.`); rows = [[T2('أوردرات كاش اتفحصت', 'COD orders checked'), a.checked], [T2('عالي الخطورة', 'High risk'), a.high], [T2('متوسط', 'Medium'), a.medium], [T2('اتوقفوا قبل الشحن', 'Stopped before shipping'), a.stopped]]; }
+  if (k === 'reviews') { story = T2(`${N(a.reviews)} تقييم جديد${a.reviews ? ` بمتوسط <b>${a.avg} ★</b>` : ''} — العملاء خدوا <b>${N(a.points)}</b> نقطة عليهم.`, `${N(a.reviews)} new reviews${a.reviews ? `, average <b>${a.avg} ★</b>` : ''} — customers earned <b>${N(a.points)}</b> points for them.`); rows = [[T2('طلبات تقييم اتبعتت', 'Review requests sent'), a.asked], [T2('تقييمات', 'Reviews'), a.reviews], [T2('نقاط اتصرفت', 'Points given'), a.points]]; }
+  if (k === 'stock') { story = T2(`${N(a.requests)} عميل طلب «قولّي لما يرجع»، اتبعت لـ ${N(a.sent)} لما المقاس رجع، و<b>${N(a.orders)}</b> اشتروا بـ <b>${L(a.revenue)}</b>.`, `${N(a.requests)} customers asked to be told when it is back, ${N(a.sent)} were told, and <b>${N(a.orders)}</b> bought for <b>${L(a.revenue)}</b>.`); rows = [[T2('طلبات', 'Requests'), a.requests], [T2('اتبلّغوا', 'Notified'), a.sent], [T2('اشتروا', 'Bought'), a.orders], [T2('لسه مستنيين', 'Still waiting'), a.waiting]]; }
+  const viaShopify = k === 'flow' && !Number(a.value) && !Number(a.sent);
+  if (k === 'flow') { story = viaShopify ? T2('الـ Flows شغالة من Shopify Email على متجرك (سلة متروكة، شكر بعد الأوردر، رجّع الغايبين). نتايجها بتظهر في Shopify ← Messaging.', 'Your Flows run through Shopify Email on your store (abandoned cart, thank-you, win-back). Their results show in Shopify → Messaging.') : T2(`${N(a.sent)} رسالة أوتوماتيك اتبعتت، و${N(a.recovered)} عميل رجع اشترى بعدها بـ <b>${L(a.revenue)}</b>.`, `${N(a.sent)} automatic messages sent, and ${N(a.recovered)} customers came back and bought for <b>${L(a.revenue)}</b>.`); rows = viaShopify ? [] : [[T2('رسايل', 'Messages'), a.sent], [T2('عملاء رجعوا', 'Came back'), a.recovered]]; }
+  const pv = PREVSUM && PREVSUM.apps && PREVSUM.apps[k] ? Number(PREVSUM.apps[k].value) || 0 : null, cv = Number(a.value) || 0;
+  const vs = k === 'reviews' || viaShopify || pv === null || (!pv && !cv) ? '' : !pv ? `<div class="vs up">${T2('جديد الشهر ده', 'New this month')}</div>` : (d => `<div class="vs ${d >= 0 ? 'up' : 'dn'}">${d >= 0 ? '↑' : '↓'} ${Math.abs(d)}% ${T2('عن الشهر اللي فات', 'vs last month')}</div>`)(Math.round((cv - pv) / pv * 100));
+  const val = viaShopify ? `<span style="font-size:20px">${T2('شغّال من Shopify ✓', 'Running via Shopify ✓')}</span>` : k === 'reviews' ? (a.reviews ? a.avg + ' ★' : '—') : LE(a.value);
+  return `<div class="card app-card" data-noi18n><div class="top"><span class="ic">${APPI[k]}</span><b>${APPN[k]}</b><span class="sp"></span><span class="pill ok">${T2('شغّال', 'Running')}</span></div><div class="val en">${val}${est}</div>${vs}<p class="story">${story}</p>${rows.length ? `<ul>${rows.map(r => `<li><span>${r[0]}</span><b>${N(r[1])}</b></li>`).join('')}</ul>` : ''}</div>`;
 }
 
 // ---------------- games: beat GPA, win a discount on the GPA invoice (the server referees every move) ----------------
@@ -948,8 +982,8 @@ async function pollNotes(first) {
     const j = await api('/hub/api/notes'); NOTES = j.notes || []; setBadge('#bNote', j.unread);
     const top = NOTES.find(n => !n.read); const newest = NOTES.length ? NOTES[0].id : 0;
     if (newest > NSEEN && !first) NOTES.filter(n => n.id > NSEEN && !n.read).slice(0, 3).forEach(sysNotify);
-    if (top && newest > NSEEN && !first && location.hash.slice(1) !== 'notes') { MTIPS = [`<b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b><br>${esc(top.body)}`]; mascotSay(0); }
-    else if (top && first && top.important) { MTIPS = [`عندك ${j.unread} تنبيه جديد — أهمهم: <b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b>`].concat(mascotTips(MTAB || 'overview')); mascotSay(0); }
+    if (top && newest > NSEEN && !first && location.hash.slice(1) !== 'notes') { MTIPS = [`<b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b><br>${esc(top.body)}`]; }
+    else if (top && first && top.important) { MTIPS = [`عندك ${j.unread} تنبيه جديد — أهمهم: <b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b>`].concat(mascotTips(MTAB || 'overview')); }
     NSEEN = Math.max(NSEEN, newest);
     if ((ME.links || {}).refund) { const r = await api('/hub/api/requests?status=new'); setBadge('#bReq', (r.counts || {}).new || 0); }
   } catch (e) {}
@@ -1042,7 +1076,7 @@ function mascotSay(i) {
   if (!$('#mascot') || !MTIPS.length) return; MI = (i + MTIPS.length) % MTIPS.length;
   $('#mb').hidden = false; $('#mbT').innerHTML = MTIPS[MI]; drawMascot('talk'); clearTimeout(mascotSay.h); mascotSay.h = setTimeout(() => drawMascot(), 2200); clearTimeout(mascotSay.k); mascotSay.k = setTimeout(() => { if ($('#mb')) $('#mb').hidden = true; }, innerWidth < 700 ? 6000 : 12000);
 }
-function mascotTab(t) { MTAB = t; drawMascot(); MTIPS = mascotTips(t); let q = false; try { q = localStorage.getItem('gpa-mascot-quiet') === '1'; } catch (x) {} if (q || t === 'apps') { if ($('#mb')) $('#mb').hidden = true; return; } mascotSay(0); }
+function mascotTab(t) { MTAB = t; drawMascot(); MTIPS = mascotTips(t); let q = false; try { q = localStorage.getItem('gpa-mascot-quiet') === '1'; } catch (x) {} if ($('#mb')) $('#mb').hidden = true; }
 // ---------------- flows ----------------
 const TRG = { native: ['🛍️', 'من Shopify', 'Shopify بيبعته لوحده'], abandoned_checkout: ['🛒', 'سلة متروكة', 'العميل وصل للدفع ومكملش'], order_created: ['📦', 'أوردر جديد', 'بعد أي أوردر'], cod_order: ['💵', 'أوردر كاش', 'بعد أي أوردر دفع عند الاستلام'], no_purchase: ['💤', 'عميل غاب', 'مشتراش من فترة (من GPA Loyalty)'], birthday: ['🎂', 'عيد ميلاد', 'يوم عيد ميلاد العضو (من GPA Loyalty)'], refund_requested: ['🔁', 'طلب استبدال/استرجاع', 'لما يتقدم طلب من GPA Refund'] };
 let FLWA = false; // WhatsApp steps in GPA Flow (off for now)
