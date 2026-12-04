@@ -312,9 +312,6 @@ code.snip{display:block;direction:ltr;text-align:left;background:#121212;color:#
 .empty{text-align:center;padding:28px;color:var(--muted)}
 .skel{background:linear-gradient(90deg,#eee,#f6f6f6,#eee);background-size:200% 100%;animation:sk 1.2s infinite;border-radius:12px;height:120px}
 html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#141414);background-size:200% 100%}
-.skel:first-of-type{position:relative}
-.skel:first-of-type::after{content:"";position:absolute;inset:0;margin:auto;width:46px;height:46px;border-radius:14px;background:#FFDE59 url(/gpa-logo.png) center/70% no-repeat;animation:gpaPulse 1s ease-in-out infinite}
-@keyframes gpaPulse{0%,100%{transform:scale(.9);opacity:.75}50%{transform:scale(1.05);opacity:1}}
 @keyframes sk{to{background-position:-200% 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
