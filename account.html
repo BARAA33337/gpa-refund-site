@@ -456,7 +456,7 @@ async function paintPoints() {
   try { const j = await api('/hub/api/invoices'), pt = j.points, b = $('#ptsBar'); if (!pt || !b) { if (b) b.hidden = true; return; }
     const pct = Math.round(pt.progress / pt.per * 100), soon = (pt.rewards || []).find(m => m >= MONTH);
     b.hidden = false; b.classList.toggle('win', !!soon); $('#ptsFill').style.width = (soon ? 100 : pct) + '%';
-    $('#ptsTxt').textContent = soon ? `🎉 الشهر ده بنص التمن` : `${pt.progress.toLocaleString('en-US')} / ${pt.per.toLocaleString('en-US')} ${LANG === 'en' ? 'EGP' : 'ج.م'}`;
+    $('#ptsTxt').textContent = soon ? `🎉 الشهر ده بنص التمن` : `${pt.progress.toLocaleString('en-US')} / ${pt.per.toLocaleString('en-US')} ${document.documentElement.lang === 'en' ? 'EGP' : 'ج.م'}`;
     b.title = soon ? 'خصم 50% على فاتورة ' + mLabel(soon) : `باقي ${pt.left.toLocaleString('en-US')} ج.م وتاخد خصم 50% الشهر اللي بعده`;
   } catch (e) {}
 }
@@ -667,7 +667,7 @@ const alertBox = m => { $('#main').insertAdjacentHTML('afterbegin', `<p class="e
 // ---------------- apps & plans ----------------
 let PICK = null;
 const SYSAPPS = [['refund', 'RF', 'GPA Refund', 'صفحة الاستبدال والاسترجاع على متجرك', 'The exchange & return page on your store'], ['size', 'SZ', 'GPA Size', 'العميل يعرف مقاسه من طوله ووزنه', 'Customers find their size from height and weight'], ['loyalty', 'LY', 'GPA Loyalty', 'النقاط والكارت ونادي الأعضاء', 'Points, the club card and members'], ['assistant', 'AI', 'GPA Assistant', 'المساعد اللي بيرد على عملائك', 'The assistant that answers your customers'], ['flow', '⚡', 'GPA Flow', 'الإيميلات الأوتوماتيك (سلة متروكة، عيد ميلاد…)', 'Automatic emails (abandoned cart, birthday…)'], ['plus', '🛡️', 'GPA Shield + Reviews', 'فحص الأوردرات الكاش والتقييمات', 'COD order checks and reviews']];
-const SX = (ar, en) => LANG === 'en' ? en : ar;
+const isEn = () => document.documentElement.lang === 'en', SX = (ar, en) => isEn() ? en : ar;
 function viewSysApps() {
   const off = (ME.access || {}).off || {};
   $('#main').innerHTML = `<div><h1 data-noi18n>${SX('تطبيقاتك', 'Your apps')}</h1><p class="muted" data-noi18n>${SX('إنت على GPA System — كل التطبيقات معاك. قفّل أو شغّل أي تطبيق بضغطة، وبيتنفذ على متجرك على طول.', 'You are on GPA System — every app is yours. Switch any app off or on with one tap; it applies to your store right away.')}</p></div>
@@ -1260,7 +1260,7 @@ document.addEventListener('input', e => {
   if (CI[el.id] && AS.custom) { AS.custom[CI[el.id]] = el.value; drawChar(); }
   if (PI[el.id] && AS.wear) { AS.wear[PI[el.id]] = el.value; if (el.id === 'pColor') document.querySelectorAll('[data-pcol]').forEach(b => b.classList.toggle('on', b.dataset.pcol === el.value)); drawChar(); }
 });
-document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-sysapp]'); if (!t) return; const k = t.dataset.sysapp, on = t.getAttribute('aria-checked') !== 'true'; t.disabled = true; try { const j = await api('/hub/api/apps/toggle', { method: 'POST', body: JSON.stringify({ app: k, on }) }); ME.access = j.access; if (typeof paintShell === 'function') paintShell(); toast(on ? (LANG === 'en' ? 'On ✓' : 'اتشغّل ✓') : (LANG === 'en' ? 'Off ✓ — removed from your store' : 'اتقفل ✓ — اختفى من متجرك')); viewSysApps(); } catch (err) { toast(err.message); t.disabled = false; } });
+document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-sysapp]'); if (!t) return; const k = t.dataset.sysapp, on = t.getAttribute('aria-checked') !== 'true'; t.disabled = true; try { const j = await api('/hub/api/apps/toggle', { method: 'POST', body: JSON.stringify({ app: k, on }) }); ME.access = j.access; if (typeof paintShell === 'function') paintShell(); toast(on ? (isEn() ? 'On ✓' : 'اتشغّل ✓') : (isEn() ? 'Off ✓ — removed from your store' : 'اتقفل ✓ — اختفى من متجرك')); viewSysApps(); } catch (err) { toast(err.message); t.disabled = false; } });
 document.addEventListener('change', e => { if (e.target.closest('#panel') && e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
 document.addEventListener('submit', async e => {
   if (e.target.id === 'setForm') { e.preventDefault(); try { const j = await api('/hub/api/settings', { method: 'PUT', body: JSON.stringify({ brand: $('#sB').value, shop: $('#sS').value, phone: $('#sP').value, shippingCost: $('#sShip').value, avgItem: $('#sAvg').value || 0, margin: $('#sMargin').value, notifyPush: $('#sMail').checked }) }); ME = j.account; paintShell(); toast('اتحفظ ✓'); viewSettings(); } catch (err) { toast(err.message); } }
