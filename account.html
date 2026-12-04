@@ -930,7 +930,7 @@ async function viewRequests() {
     <div style="display:grid;gap:12px">${(j.requests || []).map(card).join('') || `<div class="card muted">${RQST === 'new' ? 'مفيش طلبات مستنية — كله تمام 👌' : 'مفيش طلبات هنا.'}</div>`}</div>`;
 }
 // ---------------- notifications ----------------
-const NK = { shield: '🛡️', reviews: '⭐', stock: '🔔', refund: '📦', flow: '⚡', flow_error: '⚠️', assistant: '🤖', billing: '🧾', invoice: '💳', report: '📊', plan: '✅' };
+const NK = { shield: '🛡️', reviews: '⭐', stock: '🔔', refund: '📦', flow: '⚡', flow_error: '⚠️', assistant: '🤖', billing: '🧾', invoice: '💳', report: '📊', plan: '✅', gpa: '📣' };
 let NOTES = [], NSEEN = 0;
 function setBadge(sel, n) { const b = $(sel); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 1 ? 'دلوقتي' : m < 60 ? `من ${m} دقيقة` : m < 1440 ? `من ${Math.round(m / 60)} ساعة` : `من ${Math.round(m / 1440)} يوم`; };
