@@ -52,6 +52,9 @@ html[data-theme="white"] body{background:#fff}
 html[data-theme="white"] .side{background:#fafafa!important}
 html[data-theme="white"] .story{background:#f7f7f7}
 html[data-theme="white"] .pill,html[data-theme="white"] .pill.off{background:#f2f2f2}
+
+.offbar{position:fixed;inset-inline:0;top:0;z-index:200;background:#c0392b;color:#fff;text-align:center;font-weight:700;font-size:14px;padding:9px 14px;transform:translateY(-100%);transition:transform .25s}
+.offbar.on{transform:none}.offbar.back{background:#1c8a4e}
 .thpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .thpick button{border:2px solid var(--line);border-radius:14px;padding:10px;background:transparent;color:inherit;cursor:pointer;display:grid;gap:8px;font:inherit;text-align:start}
 .thpick button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,89,.35)}
@@ -375,6 +378,7 @@ code.snip{display:block;direction:ltr;text-align:left;background:#121212;color:#
       <a class="hico" href="#notes" data-tab="notes" aria-label="التنبيهات">🔔<span class="hl">التنبيهات</span><span class="bdg" id="bNote" hidden></span></a>
       <a class="hico" href="#billing" data-tab="billing" aria-label="الفواتير">🧾<span class="hl">الفواتير</span></a>
       <a class="hico" href="#settings" data-tab="settings" aria-label="الإعدادات">⚙️<span class="hl">الإعدادات</span></a>
+      <button class="hico" type="button" data-theme-quick aria-label="Light / dark" title="Light / dark" style="display:grid;place-items:center;font-size:16px"></button>
       <a class="hico" href="https://instagram.com/gpa.app" target="_blank" rel="noopener" aria-label="GPA on Instagram" title="Instagram" style="display:grid;place-items:center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
       <button class="hico langbtn" type="button" data-lang-toggle aria-label="Language">EN</button>
     </nav>
@@ -1358,6 +1362,20 @@ document.addEventListener('keydown', e => {
 window.__nourLinesOnly = true; window.__nourRenderOnly = true;
 const sc = document.createElement('script'); sc.src = API + '/hub/nour.js'; sc.onload = sc.onerror = () => { TOKEN && !window.__resetTok ? boot() : (showAuth(), window.__resetTok || setMode(qp.get('login') ? 'login' : 'register')); }; document.head.appendChild(sc);
 }
+
+// offline banner + the quick light/dark switch
+(function () {
+  const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
+  const bar = document.createElement('div'); bar.className = 'offbar'; bar.setAttribute('role', 'status'); bar.setAttribute('data-noi18n', ''); document.body.appendChild(bar);
+  let hide = 0;
+  const off = () => { clearTimeout(hide); bar.classList.remove('back'); bar.textContent = T('📡 مفيش إنترنت — الأرقام اللي قدامك ممكن تكون قديمة. هنحدّثها أول ما النت يرجع.', '📡 You are offline — the numbers you see may be out of date. We will refresh them when you are back online.'); bar.classList.add('on'); };
+  const on = () => { bar.classList.add('back'); bar.textContent = T('✓ النت رجع', '✓ Back online'); bar.classList.add('on'); hide = setTimeout(() => bar.classList.remove('on'), 2500); try { if (typeof route === 'function') route(); } catch (e) {} };
+  window.addEventListener('offline', off); window.addEventListener('online', on); if (navigator.onLine === false) off();
+  const paint = () => { const d = document.documentElement.getAttribute('data-theme') === 'dark'; document.querySelectorAll('[data-theme-quick]').forEach(b => { b.textContent = d ? '☀️' : '🌙'; b.title = d ? T('الوضع الفاتح', 'Light mode') : T('الوضع الغامق', 'Dark mode'); }); };
+  document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-theme-quick]'); if (!b) return; const k = document.documentElement.getAttribute('data-theme') === 'dark' ? 'white' : 'dark'; try { localStorage.setItem('gpa-theme', k); } catch (x) {} document.documentElement.setAttribute('data-theme', k); document.querySelectorAll('[data-theme-pick]').forEach(x => x.classList.toggle('on', x.dataset.themePick === k)); paint(); });
+  document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-theme-pick]')) setTimeout(paint, 0); });
+  paint();
+})();
 </script>
 </body>
 </html>
