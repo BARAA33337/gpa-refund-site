@@ -105,7 +105,15 @@ html[data-theme="white"] .pill,html[data-theme="white"] .pill.off{background:#f2
 .sq .rk,.sq .fl{position:absolute;font-size:10px;font-style:normal;font-weight:700;opacity:.6;color:#121212}.sq .rk{top:3px;left:4px}.sq .fl{bottom:2px;right:4px}
 .promo{position:absolute;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;align-content:center;gap:10px;color:#fff;z-index:2}.promo .btn{background:#fff;color:#121212;min-width:56px}
 .side button.brand{background:none;border:0;border-top:1px solid var(--line);text-align:start;font:inherit;cursor:pointer;border-radius:0;display:block;width:100%}
-.side .brand .sw{display:block;white-space:nowrap;font-size:12px;color:var(--muted);margin-top:4px}.side button.brand:hover .sw{color:var(--ink)}
+.side button.brand{display:flex!important;align-items:center;gap:10px;margin:10px 4px 0;padding:10px;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--card)!important;transition:border-color .15s}
+.side button.brand:hover{border-color:var(--y)!important}
+.side .brand .bav{width:42px;height:42px;flex:none;border-radius:12px;background:var(--y);color:#111;display:grid;place-items:center;font:800 17px var(--latin);overflow:hidden}
+.side .brand .bav img{width:100%;height:100%;object-fit:cover;background:#fff}
+.side .brand .bmeta{flex:1;min-width:0;display:grid;gap:2px}
+.side .brand .bmeta b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14.5px}
+.side .brand #sPlan{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.side .brand .sw{flex:none;width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:var(--muted);background:var(--bg);font-size:14px}
+.side button.brand:hover .sw{color:var(--ink)}
 .accsheet{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px}
 .loybox{background:#111;color:#fff;border-radius:22px;padding:16px;margin-top:18px;display:grid;gap:12px}.loyhd{display:grid;gap:3px}.loyhd b{font-size:17px}.loyhd span:last-child{color:#bdbdbd;font-size:14px}.loytag{justify-self:start;background:var(--y);color:#111;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px}.loybox .card{background:#1d1d1d;border-color:#2c2c2c;color:#fff}.loybox .muted{color:#a9a9a9!important}
 .fl-lock{background:#faf8f2;border-style:dashed}.lockic{font-size:22px;width:52px;text-align:center}
@@ -397,7 +405,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#apps" data-tab="apps"><i>🧩</i><span>الباقات</span></a>
     <a class="tab" href="#games" data-tab="games"><i>🎮</i><span>العب واكسب</span></a>
     <a class="tab" href="#settings" data-tab="settings"><i>⚙️</i><span>الإعدادات</span></a>
-    <button type="button" class="brand" data-acc-open title="تبديل الحساب"><b id="sBrand">—</b><span id="sPlan"></span><span class="sw">⇄ تبديل الحساب</span></button>
+    <button type="button" class="brand" data-acc-open title="تبديل الحساب"><span class="bav" id="sAv">—</span><span class="bmeta"><b id="sBrand">—</b><span id="sPlan"></span></span><span class="sw" aria-hidden="true">⇄</span></button>
   </nav>
   <main id="main"></main>
 </div>
@@ -496,8 +504,18 @@ async function boot() {
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
+
+// the brand's own logo in the menu (uploaded in Settings, or taken from Shopify) — first letter until it loads
+let LOGO = null;
+function paintLogo() {
+  const el = $('#sAv'); if (!el || !ME) return;
+  const url = (ME.settings || {}).logo || LOGO;
+  if (url) { if (!el.querySelector('img') || el.querySelector('img').src !== url) el.innerHTML = `<img src="${esc(url)}" alt="">`; }
+  else el.textContent = String(ME.brand || '?').trim().charAt(0).toUpperCase();
+  if (LOGO === null && !(ME.settings || {}).logo) { LOGO = ''; api('/hub/api/logo').then(j => { LOGO = j.url || ''; if (LOGO) paintLogo(); }).catch(() => {}); }
+}
 function paintShell() {
-  $('#sBrand').textContent = ME.brand; $('#sPlan').textContent = planLabel(ME.plan); $('#mBrand').textContent = ME.brand; $('#mPlan').textContent = planLabel(ME.plan);
+  $('#sBrand').textContent = ME.brand; $('#sPlan').textContent = planLabel(ME.plan); paintLogo(); $('#mBrand').textContent = ME.brand; $('#mPlan').textContent = planLabel(ME.plan);
   const pend = ME.status === 'pending';
   document.querySelectorAll('.side [data-tab]').forEach(a => { const t = a.dataset.tab, need = a.dataset.need; a.hidden = pend ? !['settings'].includes(t) : (need ? !can(need) : false); });
   $('#tStart').hidden = pend || !!(ME.settings || {}).onboardDone;
@@ -1290,6 +1308,7 @@ function viewSettings() {
   $('#main').innerHTML = `<h1>الإعدادات</h1>
   <div class="card" style="display:grid;gap:12px;margin-bottom:16px" data-noi18n><b>${T2('شكل البورتال', 'Portal theme')}</b>
     <div class="thpick">${[['dark', T2('أسود وذهبي', 'Black & Gold'), 'linear-gradient(135deg,#141414 60%,#FFDE59 60%)'], ['white', T2('أبيض نضيف', 'Clean white'), 'linear-gradient(135deg,#fff 60%,#121212 60%)'], ['cream', T2('كلاسيك', 'Classic'), 'linear-gradient(135deg,#faf9f6 60%,#FFDE59 60%)']].map(([k, n, g]) => `<button type="button" data-theme-pick="${k}" class="${TH === k ? 'on' : ''}"><i style="background:${g}"></i><b>${n}</b></button>`).join('')}</div>
+    <div style="display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px"><span class="bav" style="width:52px;height:52px;border-radius:14px;background:var(--y);color:#111;display:grid;place-items:center;font:800 20px var(--latin);overflow:hidden;flex:none">${(ME.settings || {}).logo || LOGO ? `<img src="${esc((ME.settings || {}).logo || LOGO)}" alt="" style="width:100%;height:100%;object-fit:cover;background:#fff">` : esc(String(ME.brand || '?').charAt(0).toUpperCase())}</span><span style="flex:1"><b>${T2('لوجو البراند', 'Brand logo')}</b><br><span class="muted" style="font-size:13px">${(ME.settings || {}).logo ? T2('اللوجو اللي رفعته', 'The logo you uploaded') : LOGO ? T2('من Shopify — تقدر ترفع غيره', 'From Shopify — you can upload another') : T2('ارفع لوجو مربع (PNG أو JPG)', 'Upload a square logo (PNG or JPG)')}</span></span><label class="btn btn-ghost btn-sm" style="cursor:pointer">${T2('ارفع', 'Upload')}<input type="file" accept="image/png,image/jpeg,image/webp" id="logoUp" hidden></label>${(ME.settings || {}).logo ? `<button type="button" class="btn btn-ghost btn-sm" data-logo-rm>✕</button>` : ''}</div>
     <label style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;cursor:pointer"><input type="checkbox" id="sndOn" ${(() => { try { return localStorage.getItem('gpa-sound') === 'off' ? '' : 'checked'; } catch (e) { return 'checked'; } })()} style="width:20px;height:20px;accent-color:#FFDE59"><span style="flex:1"><b>🔊 ${T2('صوت الإشعارات', 'Notification sound')}</b><br><span class="muted" style="font-size:13px">${T2('صوت GPA لما يجيلك تنبيه جديد والبورتال مفتوح — كل نوع تنبيه ليه نغمته', 'The GPA sound when a new notification arrives while the portal is open — each kind has its own tone')}</span></span><button type="button" class="btn btn-ghost btn-sm" data-snd-test>▶ ${T2('اسمع', 'Play')}</button></label></div>
   <div class="grid">
     <form class="card" id="setForm" style="display:grid;gap:12px"><b>البراند</b>
@@ -1405,6 +1424,15 @@ document.addEventListener('input', e => {
   if (CI[el.id] && AS.custom) { AS.custom[CI[el.id]] = el.value; drawChar(); }
   if (PI[el.id] && AS.wear) { AS.wear[PI[el.id]] = el.value; if (el.id === 'pColor') document.querySelectorAll('[data-pcol]').forEach(b => b.classList.toggle('on', b.dataset.pcol === el.value)); drawChar(); }
 });
+document.addEventListener('change', async e => {
+  if (!e.target || e.target.id !== 'logoUp' || !e.target.files || !e.target.files[0]) return;
+  const f = e.target.files[0], img = new Image(), u = URL.createObjectURL(f);
+  img.onload = async () => { const S = 192, c = document.createElement('canvas'); c.width = c.height = S; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, S, S); const k = Math.min(S / img.width, S / img.height), w = img.width * k, h = img.height * k; x.drawImage(img, (S - w) / 2, (S - h) / 2, w, h); URL.revokeObjectURL(u);
+    let d = c.toDataURL('image/png'); if (d.length > 150000) d = c.toDataURL('image/jpeg', 0.85);
+    try { await api('/hub/api/settings', { method: 'PUT', body: JSON.stringify({ logo: d }) }); ME.settings = Object.assign({}, ME.settings, { logo: d }); paintLogo(); toast(T2('اللوجو اتحفظ ✓', 'Logo saved ✓')); viewSettings(); } catch (err) { toast(err.message); } };
+  img.onerror = () => toast(T2('الصورة دي مش شغالة', 'That image could not be read')); img.src = u;
+});
+document.addEventListener('click', async e => { if (!(e.target.closest && e.target.closest('[data-logo-rm]'))) return; try { await api('/hub/api/settings', { method: 'PUT', body: JSON.stringify({ logo: '' }) }); if (ME.settings) delete ME.settings.logo; LOGO = null; paintLogo(); viewSettings(); } catch (err) { toast(err.message); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'sndOn') { try { localStorage.setItem('gpa-sound', e.target.checked ? 'on' : 'off'); } catch (x) {} if (e.target.checked) chaChing(true); } });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-snd-test]')) { e.preventDefault(); chaChing(true); } });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-theme-pick]'); if (!b) return; const k = b.dataset.themePick; try { localStorage.setItem('gpa-theme', k); } catch (x) {} document.documentElement.setAttribute('data-theme', k); document.querySelectorAll('[data-theme-pick]').forEach(x => x.classList.toggle('on', x === b)); });
