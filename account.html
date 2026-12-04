@@ -366,7 +366,7 @@ let API = 'https://gpa-confirm-production.up.railway.app';
 try { if (qp.get('api')) localStorage.setItem('gpaApi', qp.get('api')); API = localStorage.getItem('gpaApi') || API; } catch (e) {}
 let TOKEN = ''; try { TOKEN = localStorage.getItem('gpaHubToken') || ''; } catch (e) {}
 let ME = null, CAT = null, MONTH = new Date().toISOString().slice(0, 7);
-const LE = n => Number(n || 0).toLocaleString('en-US') + ' ج.م';
+const LE = n => Number(n || 0).toLocaleString('en-US') + (document.documentElement.lang === 'en' ? ' EGP' : ' ج.م');
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
 async function api(path, opt = {}) {
   const r = await fetch(API + path, Object.assign({}, opt, { headers: Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}, opt.headers || {}) }));
@@ -547,7 +547,7 @@ const MISS = { size: 'العميل يكتب طوله ووزنه ويطلعله �
 const T2 = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
 let PREVSUM = null;
 function appCard(k, a) {
-  const est = (a.estimated || []).length ? ' <span class="pill wait" title="محسوبة من إعداداتك">≈ تقديري</span>' : '';
+  const est = (a.estimated || []).length ? ` <span class="pill wait" title="${T2('محسوبة من إعداداتك', 'Worked out from your settings')}">≈ ${T2('تقديري', 'Estimate')}</span>` : '';
   const L = v => LE(v), N = v => Number(v || 0).toLocaleString('en-US');
   let story = '', rows = [];
   if (k === 'confirm') { story = T2(`${N(a.upsells)} عميل قبل عرض الـ Upsell وجابوا <b>${L(a.upsellRevenue)}</b>، و${N(a.cancelled)} أوردر اتلغى قبل الشحن فوفّرت <b>${L(a.shippingSaved)}</b> شحن رايح جاي.`, `${N(a.upsells)} customers took the upsell for <b>${L(a.upsellRevenue)}</b>, and ${N(a.cancelled)} orders were cancelled before shipping, saving <b>${L(a.shippingSaved)}</b> in two-way shipping.`); rows = [[T2('أوردرات اتبعتلها تأكيد', 'Orders sent for confirmation'), a.orders], [T2('اتأكدت', 'Confirmed'), a.confirmed], [T2('اتلغت قبل الشحن', 'Cancelled before shipping'), a.cancelled], [T2('مردوش', 'No reply'), a.noReply]]; }
