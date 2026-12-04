@@ -1046,22 +1046,47 @@ let NOTES = [], NSEEN = 0;
 function setBadge(sel, n) { const b = $(sel); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 1 ? 'دلوقتي' : m < 60 ? `من ${m} دقيقة` : m < 1440 ? `من ${Math.round(m / 60)} ساعة` : `من ${Math.round(m / 1440)} يوم`; };
 
-// GPA's notification sound: «cha-ching» (made in code, no file). Off switch in Settings.
-let GPA_AC = null;
-function gpaAudio() { try { if (!GPA_AC) GPA_AC = new (window.AudioContext || window.webkitAudioContext)(); if (GPA_AC.state === 'suspended') GPA_AC.resume(); return GPA_AC; } catch (e) { return null; } }
+// GPA's notification sound: «Midnight» (5A) — the GPA signature, made in code (no file). Each kind of notification
+// gets its own version of the same motif. Off switch in Settings.
+let GPA_AC = null, GPA_OUT = null, GPA_REV = null;
+function gpaAudio() {
+  try {
+    if (!GPA_AC) {
+      const c = GPA_AC = new (window.AudioContext || window.webkitAudioContext)();
+      GPA_OUT = c.createDynamicsCompressor(); GPA_OUT.threshold.value = -18; GPA_OUT.connect(c.destination);
+      const len = c.sampleRate * 2.6, b = c.createBuffer(2, len, c.sampleRate);
+      for (let ch = 0; ch < 2; ch++) { const a = b.getChannelData(ch); for (let k = 0; k < len; k++) a[k] = (Math.random() * 2 - 1) * Math.pow(1 - k / len, 2.5); }
+      GPA_REV = c.createConvolver(); GPA_REV.buffer = b; const g = c.createGain(); g.gain.value = 0.5; GPA_REV.connect(g); g.connect(GPA_OUT);
+    }
+    if (GPA_AC.state === 'suspended') GPA_AC.resume(); return GPA_AC;
+  } catch (e) { return null; }
+}
 document.addEventListener('pointerdown', () => gpaAudio(), { once: true }); // browsers only allow sound after the first tap
-function chaChing(force) {
+function gpaVoice(f, t, d, vol, o) {
+  o = o || {}; const c = GPA_AC, g = c.createGain(), lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(o.cut || 6000, t);
+  const atk = o.atk || 0.008; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + atk); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  (o.det || [0]).forEach(dt => { const s = c.createOscillator(); s.type = o.type || 'sine'; s.frequency.setValueAtTime(f, t); s.detune.value = dt; s.connect(lp); s.start(t); s.stop(t + d + 0.1); });
+  lp.connect(g); g.connect(GPA_OUT); g.connect(GPA_REV);
+}
+const GPA_SND = { refund: 'refund', shield: 'risk', flow_error: 'risk', invoice: 'invoice', plan: 'invoice', gpa: 'gpa', report: 'money' };
+function chaChing(force, kind) {
   try { if (!force && localStorage.getItem('gpa-sound') === 'off') return; } catch (e) {}
-  const c = gpaAudio(); if (!c) return;
-  const tone = (f, t0, d, type, v) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0; o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.05); };
-  tone(2000, 0, 0.08, 'square', 0.06); tone(2600, 0.06, 0.08, 'square', 0.06); tone(3200, 0.12, 0.5, 'triangle', 0.18); tone(4200, 0.14, 0.4, 'sine', 0.08);
+  if (!gpaAudio()) return;
+  const v = GPA_SND[kind] || 'main', sh = { refund: 0.84, risk: 0.75, invoice: 0.89, gpa: 1.12 }[v] || 1, t = GPA_AC.currentTime + 0.03;
+  let M = [[1047, 0], [1319, 0.11], [1568, 0.22], [2093, 0.36]]; if (v === 'risk') M = M.map(([f], i, a) => [a[a.length - 1 - i][0], M[i][1]]);
+  gpaVoice(65 * sh, t, 1.6, 0.18, { atk: 0.05 });
+  M.forEach(([f, x], i) => gpaVoice(f * sh / 2, t + x, i === 3 ? 1.8 : 0.7, 0.16, { type: 'triangle', det: [-6, 6], cut: 2200, atk: 0.02 }));
+  gpaVoice(M[3][0] * sh, t + 0.36, 1.4, 0.05, { det: [-3, 3] });
+  if (v === 'money') [0, 0.05, 0.1, 0.16, 0.22].forEach((x, i) => gpaVoice(3500 + i * 420, t + 0.3 + x, 0.35, 0.025));
+  if (v === 'risk') gpaVoice(98, t, 0.7, 0.1, { type: 'triangle', cut: 500 });
+  if (v === 'invoice') gpaVoice(4000, t - 0.02, 0.04, 0.04, { type: 'square', cut: 5000 });
 }
 async function pollNotes(first) {
   if (!ME || !TOKEN) return;
   try {
     const j = await api('/hub/api/notes'); NOTES = j.notes || []; setBadge('#bNote', j.unread);
     const top = NOTES.find(n => !n.read); const newest = NOTES.length ? NOTES[0].id : 0;
-    if (newest > NSEEN && !first) { const fresh = NOTES.filter(n => n.id > NSEEN && !n.read); fresh.slice(0, 3).forEach(sysNotify); if (fresh.length) chaChing(); }
+    if (newest > NSEEN && !first) { const fresh = NOTES.filter(n => n.id > NSEEN && !n.read); fresh.slice(0, 3).forEach(sysNotify); if (fresh.length) chaChing(false, fresh[0].kind); }
     if (top && newest > NSEEN && !first && location.hash.slice(1) !== 'notes') { MTIPS = [`<b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b><br>${esc(top.body)}`]; }
     else if (top && first && top.important) { MTIPS = [`عندك ${j.unread} تنبيه جديد — أهمهم: <b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b>`].concat(mascotTips(MTAB || 'overview')); }
     NSEEN = Math.max(NSEEN, newest);
@@ -1264,7 +1289,7 @@ function viewSettings() {
   $('#main').innerHTML = `<h1>الإعدادات</h1>
   <div class="card" style="display:grid;gap:12px;margin-bottom:16px" data-noi18n><b>${T2('شكل البورتال', 'Portal theme')}</b>
     <div class="thpick">${[['dark', T2('أسود وذهبي', 'Black & Gold'), 'linear-gradient(135deg,#141414 60%,#FFDE59 60%)'], ['white', T2('أبيض نضيف', 'Clean white'), 'linear-gradient(135deg,#fff 60%,#121212 60%)'], ['cream', T2('كلاسيك', 'Classic'), 'linear-gradient(135deg,#faf9f6 60%,#FFDE59 60%)']].map(([k, n, g]) => `<button type="button" data-theme-pick="${k}" class="${TH === k ? 'on' : ''}"><i style="background:${g}"></i><b>${n}</b></button>`).join('')}</div>
-    <label style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;cursor:pointer"><input type="checkbox" id="sndOn" ${(() => { try { return localStorage.getItem('gpa-sound') === 'off' ? '' : 'checked'; } catch (e) { return 'checked'; } })()} style="width:20px;height:20px;accent-color:#FFDE59"><span style="flex:1"><b>🔊 ${T2('صوت الإشعارات', 'Notification sound')}</b><br><span class="muted" style="font-size:13px">${T2('«كاتشينج» لما يجيلك تنبيه جديد والبورتال مفتوح', 'A «cha-ching» when a new notification arrives while the portal is open')}</span></span><button type="button" class="btn btn-ghost btn-sm" data-snd-test>▶ ${T2('اسمع', 'Play')}</button></label></div>
+    <label style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;cursor:pointer"><input type="checkbox" id="sndOn" ${(() => { try { return localStorage.getItem('gpa-sound') === 'off' ? '' : 'checked'; } catch (e) { return 'checked'; } })()} style="width:20px;height:20px;accent-color:#FFDE59"><span style="flex:1"><b>🔊 ${T2('صوت الإشعارات', 'Notification sound')}</b><br><span class="muted" style="font-size:13px">${T2('صوت GPA لما يجيلك تنبيه جديد والبورتال مفتوح — كل نوع تنبيه ليه نغمته', 'The GPA sound when a new notification arrives while the portal is open — each kind has its own tone')}</span></span><button type="button" class="btn btn-ghost btn-sm" data-snd-test>▶ ${T2('اسمع', 'Play')}</button></label></div>
   <div class="grid">
     <form class="card" id="setForm" style="display:grid;gap:12px"><b>البراند</b>
       <label class="f">اسم البراند<input class="i" id="sB" value="${esc(ME.brand)}"></label>
