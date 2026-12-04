@@ -1045,12 +1045,23 @@ const NK = { shield: '🛡️', reviews: '⭐', stock: '🔔', refund: '📦', f
 let NOTES = [], NSEEN = 0;
 function setBadge(sel, n) { const b = $(sel); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 1 ? 'دلوقتي' : m < 60 ? `من ${m} دقيقة` : m < 1440 ? `من ${Math.round(m / 60)} ساعة` : `من ${Math.round(m / 1440)} يوم`; };
+
+// GPA's notification sound: «cha-ching» (made in code, no file). Off switch in Settings.
+let GPA_AC = null;
+function gpaAudio() { try { if (!GPA_AC) GPA_AC = new (window.AudioContext || window.webkitAudioContext)(); if (GPA_AC.state === 'suspended') GPA_AC.resume(); return GPA_AC; } catch (e) { return null; } }
+document.addEventListener('pointerdown', () => gpaAudio(), { once: true }); // browsers only allow sound after the first tap
+function chaChing(force) {
+  try { if (!force && localStorage.getItem('gpa-sound') === 'off') return; } catch (e) {}
+  const c = gpaAudio(); if (!c) return;
+  const tone = (f, t0, d, type, v) => { const o = c.createOscillator(), g = c.createGain(), t = c.currentTime + t0; o.type = type; o.frequency.setValueAtTime(f, t); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.05); };
+  tone(2000, 0, 0.08, 'square', 0.06); tone(2600, 0.06, 0.08, 'square', 0.06); tone(3200, 0.12, 0.5, 'triangle', 0.18); tone(4200, 0.14, 0.4, 'sine', 0.08);
+}
 async function pollNotes(first) {
   if (!ME || !TOKEN) return;
   try {
     const j = await api('/hub/api/notes'); NOTES = j.notes || []; setBadge('#bNote', j.unread);
     const top = NOTES.find(n => !n.read); const newest = NOTES.length ? NOTES[0].id : 0;
-    if (newest > NSEEN && !first) NOTES.filter(n => n.id > NSEEN && !n.read).slice(0, 3).forEach(sysNotify);
+    if (newest > NSEEN && !first) { const fresh = NOTES.filter(n => n.id > NSEEN && !n.read); fresh.slice(0, 3).forEach(sysNotify); if (fresh.length) chaChing(); }
     if (top && newest > NSEEN && !first && location.hash.slice(1) !== 'notes') { MTIPS = [`<b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b><br>${esc(top.body)}`]; }
     else if (top && first && top.important) { MTIPS = [`عندك ${j.unread} تنبيه جديد — أهمهم: <b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b>`].concat(mascotTips(MTAB || 'overview')); }
     NSEEN = Math.max(NSEEN, newest);
@@ -1252,7 +1263,8 @@ function viewSettings() {
   const TH = localStorage.getItem('gpa-theme') || 'dark';
   $('#main').innerHTML = `<h1>الإعدادات</h1>
   <div class="card" style="display:grid;gap:12px;margin-bottom:16px" data-noi18n><b>${T2('شكل البورتال', 'Portal theme')}</b>
-    <div class="thpick">${[['dark', T2('أسود وذهبي', 'Black & Gold'), 'linear-gradient(135deg,#141414 60%,#FFDE59 60%)'], ['white', T2('أبيض نضيف', 'Clean white'), 'linear-gradient(135deg,#fff 60%,#121212 60%)'], ['cream', T2('كلاسيك', 'Classic'), 'linear-gradient(135deg,#faf9f6 60%,#FFDE59 60%)']].map(([k, n, g]) => `<button type="button" data-theme-pick="${k}" class="${TH === k ? 'on' : ''}"><i style="background:${g}"></i><b>${n}</b></button>`).join('')}</div></div>
+    <div class="thpick">${[['dark', T2('أسود وذهبي', 'Black & Gold'), 'linear-gradient(135deg,#141414 60%,#FFDE59 60%)'], ['white', T2('أبيض نضيف', 'Clean white'), 'linear-gradient(135deg,#fff 60%,#121212 60%)'], ['cream', T2('كلاسيك', 'Classic'), 'linear-gradient(135deg,#faf9f6 60%,#FFDE59 60%)']].map(([k, n, g]) => `<button type="button" data-theme-pick="${k}" class="${TH === k ? 'on' : ''}"><i style="background:${g}"></i><b>${n}</b></button>`).join('')}</div>
+    <label style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;cursor:pointer"><input type="checkbox" id="sndOn" ${(() => { try { return localStorage.getItem('gpa-sound') === 'off' ? '' : 'checked'; } catch (e) { return 'checked'; } })()} style="width:20px;height:20px;accent-color:#FFDE59"><span style="flex:1"><b>🔊 ${T2('صوت الإشعارات', 'Notification sound')}</b><br><span class="muted" style="font-size:13px">${T2('«كاتشينج» لما يجيلك تنبيه جديد والبورتال مفتوح', 'A «cha-ching» when a new notification arrives while the portal is open')}</span></span><button type="button" class="btn btn-ghost btn-sm" data-snd-test>▶ ${T2('اسمع', 'Play')}</button></label></div>
   <div class="grid">
     <form class="card" id="setForm" style="display:grid;gap:12px"><b>البراند</b>
       <label class="f">اسم البراند<input class="i" id="sB" value="${esc(ME.brand)}"></label>
@@ -1367,6 +1379,8 @@ document.addEventListener('input', e => {
   if (CI[el.id] && AS.custom) { AS.custom[CI[el.id]] = el.value; drawChar(); }
   if (PI[el.id] && AS.wear) { AS.wear[PI[el.id]] = el.value; if (el.id === 'pColor') document.querySelectorAll('[data-pcol]').forEach(b => b.classList.toggle('on', b.dataset.pcol === el.value)); drawChar(); }
 });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'sndOn') { try { localStorage.setItem('gpa-sound', e.target.checked ? 'on' : 'off'); } catch (x) {} if (e.target.checked) chaChing(true); } });
+document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-snd-test]')) { e.preventDefault(); chaChing(true); } });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-theme-pick]'); if (!b) return; const k = b.dataset.themePick; try { localStorage.setItem('gpa-theme', k); } catch (x) {} document.documentElement.setAttribute('data-theme', k); document.querySelectorAll('[data-theme-pick]').forEach(x => x.classList.toggle('on', x === b)); });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-sysapp]'); if (!t) return; const k = t.dataset.sysapp, on = t.getAttribute('aria-checked') !== 'true'; t.disabled = true; try { const j = await api('/hub/api/apps/toggle', { method: 'POST', body: JSON.stringify({ app: k, on }) }); ME.access = j.access; if (typeof paintShell === 'function') paintShell(); toast(on ? (isEn() ? 'On ✓' : 'اتشغّل ✓') : (isEn() ? 'Off ✓ — removed from your store' : 'اتقفل ✓ — اختفى من متجرك')); viewSysApps(); } catch (err) { toast(err.message); t.disabled = false; } });
 document.addEventListener('change', e => { if (e.target.closest('#panel') && e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
