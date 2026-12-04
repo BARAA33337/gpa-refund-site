@@ -15,8 +15,45 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
+<script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("gpa-theme")||"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <style>
 body{background:var(--bg)}
+/* ===== themes: dark (Black & Gold, default) · white (Clean) · cream (Classic) ===== */
+html[data-theme="dark"]{--bg:#0a0a0a;--card:#141414;--ink:#f2f2f2;--ink2:#cfcfcf;--muted:#9a9a9a;--line:#262626;--shadow:none;color-scheme:dark}
+html[data-theme="dark"] body{background:#0a0a0a;color:#ececec}
+html[data-theme="dark"] .side,html[data-theme="dark"] .card,html[data-theme="dark"] .rep,html[data-theme="dark"] .canvas,html[data-theme="dark"] .node,html[data-theme="dark"] .menu,html[data-theme="dark"] .fstats div,html[data-theme="dark"] .opt,html[data-theme="dark"] .prod,html[data-theme="dark"] .apick button,html[data-theme="dark"] .colors label,html[data-theme="dark"] .add,html[data-theme="dark"] .hico,html[data-theme="dark"] .ptsbar{background:#141414!important;color:#ececec;border-color:#262626!important}
+html[data-theme="dark"] .side{background:#0f0f0f!important}
+html[data-theme="dark"] .side a.tab:hover{background:#1c1c1c}
+html[data-theme="dark"] .side .tab.on,html[data-theme="dark"] .side .tab[aria-current]{background:var(--y)!important;color:#111!important}
+html[data-theme="dark"] .i,html[data-theme="dark"] select.i,html[data-theme="dark"] textarea.i{background:#0f0f0f;color:#f2f2f2;border-color:#2c2c2c}
+html[data-theme="dark"] .story,html[data-theme="dark"] .paybox{background:#1b1a14!important;color:#e6e2cf}
+html[data-theme="dark"] .story b{color:var(--y)}
+html[data-theme="dark"] .pill,html[data-theme="dark"] .pill.off{background:#222;color:#bdbdbd}
+html[data-theme="dark"] .pill.ok{background:#14301f;color:#7fdc9f}
+html[data-theme="dark"] .pill.wait{background:#2d2610;color:#ffd75a}
+html[data-theme="dark"] .btn-dark{background:var(--y);color:#111}
+html[data-theme="dark"] .btn-ghost{color:#f2f2f2;border-color:#3a3a3a}
+html[data-theme="dark"] .hero{background:linear-gradient(135deg,#161616,#0d0d0d);border:1px solid #262626}
+html[data-theme="dark"] .hero .big{color:var(--y)}
+html[data-theme="dark"] .seg button.on{background:#2a2a2a;color:#fff}
+html[data-theme="dark"] .mascot .mb,html[data-theme="dark"] .stage .bub{background:#1b1b1b;color:#ececec}
+html[data-theme="dark"] .app-card .val{color:#fff}
+html[data-theme="dark"] .app-card ul li{border-color:#232323}
+html[data-theme="dark"] a{color:inherit}
+html[data-theme="dark"] .muted{color:#9a9a9a}
+html[data-theme="dark"] .err{background:#2a1414;color:#ff9b9b}
+html[data-theme="dark"] .banner{background:#1b1a14;color:#ece6c8;border-color:#3a3420}
+html[data-theme="dark"] .attpop>div{background:#141414!important;color:#ececec}
+html[data-theme="white"]{--bg:#ffffff;--card:#ffffff;--line:#ececec;--shadow:0 1px 2px rgba(0,0,0,.03)}
+html[data-theme="white"] body{background:#fff}
+html[data-theme="white"] .side{background:#fafafa!important}
+html[data-theme="white"] .story{background:#f7f7f7}
+html[data-theme="white"] .pill,html[data-theme="white"] .pill.off{background:#f2f2f2}
+.thpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.thpick button{border:2px solid var(--line);border-radius:14px;padding:10px;background:transparent;color:inherit;cursor:pointer;display:grid;gap:8px;font:inherit;text-align:start}
+.thpick button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,89,.35)}
+.thpick i{display:block;height:46px;border-radius:10px;border:1px solid rgba(128,128,128,.25)}
+
 [hidden]{display:none!important}
 .shell{display:grid;grid-template-columns:240px 1fr;grid-template-rows:auto 1fr;grid-template-areas:'side top' 'side main';min-height:100vh}
 .shell>.side{grid-area:side}.shell>main{grid-area:main}
@@ -538,7 +575,7 @@ async function attentionPop() {
   if (!items.length || !location.hash.startsWith('#overview') && location.hash) return;
   const o = document.createElement('div'); o.className = 'attpop'; o.setAttribute('data-noi18n', '');
   o.style.cssText = 'position:fixed;inset:0;z-index:80;background:rgba(17,17,17,.45);display:grid;place-items:center;padding:16px';
-  o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${T2('محتاج انتباهك', 'Needs your attention')}" style="background:#fff;border-radius:22px;width:min(440px,100%);padding:22px;display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:attIn .25s ease"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">🔔</span><b style="flex:1;font-size:19px">${T2('محتاج انتباهك', 'Needs your attention')}</b><button type="button" data-attx class="hico" aria-label="${T2('اقفل', 'Close')}">✕</button></div>${items.map(x => `<a href="${x[2]}" data-attgo style="display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit"><span style="font-size:20px">${x[0]}</span><span style="flex:1;font-weight:600">${x[1]}</span><span class="muted">›</span></a>`).join('')}<button type="button" data-attx class="btn btn-dark">${T2('تمام', 'Got it')}</button></div>`;
+  o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="${T2('محتاج انتباهك', 'Needs your attention')}" style="background:var(--card);border-radius:22px;width:min(440px,100%);padding:22px;display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.25);animation:attIn .25s ease"><div style="display:flex;align-items:center;gap:10px"><span style="font-size:24px">🔔</span><b style="flex:1;font-size:19px">${T2('محتاج انتباهك', 'Needs your attention')}</b><button type="button" data-attx class="hico" aria-label="${T2('اقفل', 'Close')}">✕</button></div>${items.map(x => `<a href="${x[2]}" data-attgo style="display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit"><span style="font-size:20px">${x[0]}</span><span style="flex:1;font-weight:600">${x[1]}</span><span class="muted">›</span></a>`).join('')}<button type="button" data-attx class="btn btn-dark">${T2('تمام', 'Got it')}</button></div>`;
   o.addEventListener('click', e => { if (e.target === o || e.target.closest('[data-attx]') || e.target.closest('[data-attgo]')) o.remove(); });
   document.addEventListener('keydown', function k(e) { if (e.key === 'Escape') { o.remove(); document.removeEventListener('keydown', k); } });
   document.body.appendChild(o);
@@ -1180,7 +1217,10 @@ function addMenu(btn) {
 function viewSettings() {
   const s = ME.settings || {}, L = ME.links || {};
   const LN = { confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', refund: 'GPA Refund', size: 'GPA Size', profit: 'GPA Profit' };
+  const TH = localStorage.getItem('gpa-theme') || 'dark';
   $('#main').innerHTML = `<h1>الإعدادات</h1>
+  <div class="card" style="display:grid;gap:12px;margin-bottom:16px" data-noi18n><b>${T2('شكل البورتال', 'Portal theme')}</b>
+    <div class="thpick">${[['dark', T2('أسود وذهبي', 'Black & Gold'), 'linear-gradient(135deg,#141414 60%,#FFDE59 60%)'], ['white', T2('أبيض نضيف', 'Clean white'), 'linear-gradient(135deg,#fff 60%,#121212 60%)'], ['cream', T2('كلاسيك', 'Classic'), 'linear-gradient(135deg,#faf9f6 60%,#FFDE59 60%)']].map(([k, n, g]) => `<button type="button" data-theme-pick="${k}" class="${TH === k ? 'on' : ''}"><i style="background:${g}"></i><b>${n}</b></button>`).join('')}</div></div>
   <div class="grid">
     <form class="card" id="setForm" style="display:grid;gap:12px"><b>البراند</b>
       <label class="f">اسم البراند<input class="i" id="sB" value="${esc(ME.brand)}"></label>
@@ -1295,6 +1335,7 @@ document.addEventListener('input', e => {
   if (CI[el.id] && AS.custom) { AS.custom[CI[el.id]] = el.value; drawChar(); }
   if (PI[el.id] && AS.wear) { AS.wear[PI[el.id]] = el.value; if (el.id === 'pColor') document.querySelectorAll('[data-pcol]').forEach(b => b.classList.toggle('on', b.dataset.pcol === el.value)); drawChar(); }
 });
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-theme-pick]'); if (!b) return; const k = b.dataset.themePick; try { localStorage.setItem('gpa-theme', k); } catch (x) {} document.documentElement.setAttribute('data-theme', k); document.querySelectorAll('[data-theme-pick]').forEach(x => x.classList.toggle('on', x === b)); });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-sysapp]'); if (!t) return; const k = t.dataset.sysapp, on = t.getAttribute('aria-checked') !== 'true'; t.disabled = true; try { const j = await api('/hub/api/apps/toggle', { method: 'POST', body: JSON.stringify({ app: k, on }) }); ME.access = j.access; if (typeof paintShell === 'function') paintShell(); toast(on ? (isEn() ? 'On ✓' : 'اتشغّل ✓') : (isEn() ? 'Off ✓ — removed from your store' : 'اتقفل ✓ — اختفى من متجرك')); viewSysApps(); } catch (err) { toast(err.message); t.disabled = false; } });
 document.addEventListener('change', e => { if (e.target.closest('#panel') && e.target.tagName === 'SELECT') e.target.dispatchEvent(new Event('input', { bubbles: true })); });
 document.addEventListener('submit', async e => {
