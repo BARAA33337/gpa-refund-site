@@ -491,7 +491,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(() => { if (ME && ME.status !== 'pending') { installNag(); gamesPop(); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
+  setTimeout(() => { if (ME && ME.status !== 'pending') { installNag(); notifPop() || gamesPop(); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
@@ -946,6 +946,29 @@ const REPL = { confirm: a => `${a.upsells || 0} upsell · ${a.cancelled || 0} أ
 function csv(name, rows) { const t = '﻿' + rows.map(r => r.map(v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 // ---------------- install as an app + phone notifications ----------------
 let INSTALL = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; document.querySelectorAll('[data-install]').forEach(b => b.hidden = false); });
+
+// installed app without notifications → ask, every time the app opens (or once a day if they chose «later»)
+function notifPop() {
+  if (!standalone() || !('Notification' in window) || $('#nPop')) return false;
+  const p = Notification.permission; if (p === 'granted') return false;
+  try { if (+localStorage.getItem('gpaNotifSnooze') > Date.now()) return false; } catch (e) {}
+  const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar, ios = isIOS();
+  const o = document.createElement('div'); o.id = 'nPop'; o.setAttribute('data-noi18n', '');
+  o.style.cssText = 'position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:16px';
+  const body = p === 'denied'
+    ? `<p class="muted" style="font-size:14px">${T('الإشعارات مقفولة للتطبيق ده من إعدادات الموبايل. افتحها من هنا:', 'Notifications are blocked for this app in your phone settings. Turn them on here:')}</p><div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px">${ios ? T('الإعدادات ← الإشعارات ← GPA ← اسمح بالإشعارات', 'Settings → Notifications → GPA → Allow Notifications') : T('الإعدادات ← التطبيقات ← GPA (أو Chrome) ← الإشعارات ← شغّلها', 'Settings → Apps → GPA (or Chrome) → Notifications → On')}</div><button type="button" class="btn btn-dark" data-nlater>${T('تمام', 'OK')}</button>`
+    : `<p class="muted" style="font-size:14px">${T('علشان يوصلك على الموبايل أول ما يحصل حاجة مهمة: طلب استرجاع، أوردر كاش خطر، فاتورة، أو رسالة من GPA — حتى والتطبيق مقفول.', 'So you hear right away when something matters — a return request, a risky COD order, an invoice or a message from GPA — even when the app is closed.')}</p><button type="button" class="btn btn-y" data-nyes style="min-height:50px;font-size:16px">🔔 ${T('فعّل الإشعارات', 'Turn on notifications')}</button><button type="button" class="btn btn-ghost btn-sm" data-nlater>${T('بعدين', 'Later')}</button>`;
+  o.innerHTML = `<div role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border-radius:24px;width:min(420px,100%);padding:22px;display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:attIn .25s ease"><div style="font-size:40px;line-height:1">🔔</div><b style="font-size:20px">${p === 'denied' ? T('الإشعارات مقفولة', 'Notifications are off') : T('فعّل الإشعارات', 'Turn on notifications')}</b>${body}</div>`;
+  o.addEventListener('click', async e => {
+    if (e.target.closest('[data-nyes]')) {
+      const b = e.target.closest('[data-nyes]'); b.disabled = true;
+      try { const r = await Notification.requestPermission(); if (r === 'granted') { const ok = await pushSubscribe(true); if (ok) api('/hub/api/push/test', { method: 'POST' }).catch(() => {}); toast(T('الإشعارات اتفعّلت ✓', 'Notifications on ✓')); } } catch (x) {}
+      o.remove(); return;
+    }
+    if (e.target === o || e.target.closest('[data-nlater]')) { try { localStorage.setItem('gpaNotifSnooze', String(Date.now() + (p === 'denied' ? 3 : 1) * 864e5)); } catch (x) {} o.remove(); }
+  });
+  document.body.appendChild(o); return true;
+}
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 function creditCard() {
