@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>حسابي | GPA</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#FFDE59">
+<meta name="theme-color" content="#0B0B0B">
 <link rel="icon" href="/favicon.ico">
 <link rel="manifest" href="/account-manifest.json">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/app-icon-180.png?v=xmas">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GPA">
@@ -57,6 +57,14 @@ html[data-theme="white"] .pill,html[data-theme="white"] .pill.off{background:#f2
 .offbar.on{transform:none}.offbar.back{background:#1c8a4e}
 .mascot svg *{animation-play-state:paused!important}.mascot:hover svg *,.mascot:focus-within svg *{animation-play-state:running!important}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* ===== Christmas season (1 Dec – 7 Jan), off switch in Settings ===== */
+html.xmas .logo{position:relative}
+html.xmas .side .logo::after,html.xmas .mtop .logo::after{content:"";position:absolute;width:30px;height:24px;left:-6px;top:-13px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cpath d='M6 40 L44 40 L58 6 Z' fill='%23C8102E'/%3E%3Ccircle cx='57' cy='7' r='6' fill='%23fff'/%3E%3Crect x='2' y='36' width='46' height='12' rx='6' fill='%23fff'/%3E%3C/svg%3E") center/contain no-repeat;transform:rotate(-14deg);pointer-events:none}
+html.xmas .hero{border-top:3px solid transparent;background-image:linear-gradient(135deg,#161616,#0d0d0d),repeating-linear-gradient(90deg,#C8102E 0 18px,#ffffff 18px 26px,#1c8a4e 26px 44px,#ffffff 44px 52px);background-origin:border-box;background-clip:padding-box,border-box}
+html.xmas:not([data-theme="dark"]) .hero{background-image:linear-gradient(135deg,#121212,#121212),repeating-linear-gradient(90deg,#C8102E 0 18px,#ffffff 18px 26px,#1c8a4e 26px 44px,#ffffff 44px 52px)}
+#xsnow{position:fixed;inset:0;pointer-events:none;z-index:60}
+.xgreet{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#fff;background:#C8102E;border-radius:999px;padding:4px 12px;margin-inline-start:10px;vertical-align:middle}
 .thpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .thpick button{border:2px solid var(--line);border-radius:14px;padding:10px;background:transparent;color:inherit;cursor:pointer;display:grid;gap:8px;font:inherit;text-align:start}
 .thpick button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,89,.35)}
@@ -577,7 +585,7 @@ async function viewOverview() {
   const roi = S.fee ? `<div class="roi"><span>اشتراكك الشهر ده</span><b class="en">${LE(S.fee)}</b><span>كل جنيه دفعته رجعلك <b class="en" style="font-size:26px;color:var(--y)">${S.roi}×</b></span></div>` : `<div class="roi"><span>أنت في فترة التجربة</span><b style="font-size:22px">كل الأرقام دي من غير ما تدفع حاجة</b><a class="btn btn-y btn-sm" href="#apps">اختار باقتك</a></div>`;
   const cards = Object.keys(S.apps).filter(k => APPN[k]).map(k => appCard(k, S.apps[k])).join(''); // an app this page doesn't know yet (newer server) is skipped, never shown as «undefined»
   const missing = ['confirm', 'loyalty', 'refund', 'size', 'assistant', 'flow'].filter(k => !S.apps[k]).map(k => `<div class="card app-card off"><div class="top"><span class="ic">${APPI[k]}</span><b>${APPN[k]}</b><span class="sp"></span><span class="pill off">مش مفعّل</span></div><p class="muted">${MISS[k]}</p><a class="btn btn-ghost btn-sm" href="${k === 'flow' ? '#flows' : k === 'assistant' ? '#assistant' : '#apps'}">فعّله</a></div>`).join('');
-  $('#main').innerHTML = `<div class="row"><div><h1>أهلًا ${esc(ME.brand)} 👋</h1><p class="muted">ده اللي تطبيقات GPA عملته للبراند بتاعك — أرقام حقيقية من الأوردرات والطلبات.</p></div><span class="sp"></span><a class="btn btn-ghost btn-sm" href="#report/${MONTH}">📄 تقرير الشهر</a><select class="i" id="mPick" style="width:auto" aria-label="الشهر">${opts.join('')}</select></div>
+  $('#main').innerHTML = `<div class="row"><div><h1>أهلًا ${esc(ME.brand)} 👋${window.GPA_XMAS && window.GPA_XMAS.on ? `<span class="xgreet" data-noi18n>🎄 ${T2("كريسماس سعيد", "Merry Christmas")}</span>` : ""}</h1><p class="muted">ده اللي تطبيقات GPA عملته للبراند بتاعك — أرقام حقيقية من الأوردرات والطلبات.</p></div><span class="sp"></span><a class="btn btn-ghost btn-sm" href="#report/${MONTH}">📄 تقرير الشهر</a><select class="i" id="mPick" style="width:auto" aria-label="الشهر">${opts.join('')}</select></div>
   ${(() => { const ob = onboard(); return !(ME.settings || {}).onboardDone && ob.left ? `<a class="card row" href="#start" style="text-decoration:none;color:inherit;border-color:var(--ink);box-shadow:0 0 0 3px var(--y)"><span style="font-size:26px">🚀</span><div style="display:grid;gap:6px;flex:1"><b>كمّل تجهيز حسابك — ${ob.done} من ${ob.total}</b><div class="prog"><i style="width:${ob.pct}%"></i></div></div><span class="btn btn-y btn-sm">كمّل</span></a>` : ''; })()}
   <section class="hero"><div style="display:grid;gap:12px"><span style="opacity:.8">GPA جابلك / وفّرلك في ${mLabel(MONTH)}</span><div class="big en">${Number(S.total).toLocaleString('en-US')} <small>ج.م</small></div><p>${S.total ? 'فلوس دخلت أو فضلت جوه البراند بسبب التطبيقات. التفاصيل تحت لكل تطبيق.' : 'لسه مفيش أرقام الشهر ده. أول ما الأوردرات تبدأ تعدي على التطبيقات هتظهر هنا.'}</p>
     <div class="bars" aria-label="آخر 6 شهور">${H.map(x => `<div><i class="${x.month === MONTH ? 'cur' : ''}" style="height:${Math.round(x.total / mx * 80) + 3}px" title="${mLabel(x.month)}: ${LE(x.total)}"></i><span>${MN[+x.month.slice(5) - 1].slice(0, 3)}</span></div>`).join('')}</div></div>${roi}</section>
@@ -1309,6 +1317,7 @@ function viewSettings() {
   <div class="card" style="display:grid;gap:12px;margin-bottom:16px" data-noi18n><b>${T2('شكل البورتال', 'Portal theme')}</b>
     <div class="thpick">${[['dark', T2('أسود وذهبي', 'Black & Gold'), 'linear-gradient(135deg,#141414 60%,#FFDE59 60%)'], ['white', T2('أبيض نضيف', 'Clean white'), 'linear-gradient(135deg,#fff 60%,#121212 60%)'], ['cream', T2('كلاسيك', 'Classic'), 'linear-gradient(135deg,#faf9f6 60%,#FFDE59 60%)']].map(([k, n, g]) => `<button type="button" data-theme-pick="${k}" class="${TH === k ? 'on' : ''}"><i style="background:${g}"></i><b>${n}</b></button>`).join('')}</div>
     <div style="display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:12px"><span class="bav" style="width:52px;height:52px;border-radius:14px;background:var(--y);color:#111;display:grid;place-items:center;font:800 20px var(--latin);overflow:hidden;flex:none">${(ME.settings || {}).logo || LOGO ? `<img src="${esc((ME.settings || {}).logo || LOGO)}" alt="" style="width:100%;height:100%;object-fit:contain;padding:5px;background:#fff">` : esc(String(ME.brand || '?').charAt(0).toUpperCase())}</span><span style="flex:1"><b>${T2('لوجو البراند', 'Brand logo')}</b><br><span class="muted" style="font-size:13px">${(ME.settings || {}).logo ? T2('اللوجو اللي رفعته', 'The logo you uploaded') : LOGO ? T2('من Shopify — تقدر ترفع غيره', 'From Shopify — you can upload another') : T2('ارفع لوجو مربع (PNG أو JPG)', 'Upload a square logo (PNG or JPG)')}</span></span><label class="btn btn-ghost btn-sm" style="cursor:pointer">${T2('ارفع', 'Upload')}<input type="file" accept="image/png,image/jpeg,image/webp" id="logoUp" hidden></label>${(ME.settings || {}).logo ? `<button type="button" class="btn btn-ghost btn-sm" data-logo-rm>✕</button>` : ''}</div>
+    ${window.GPA_XMAS && window.GPA_XMAS.season ? `<label style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;cursor:pointer"><input type="checkbox" id="xmasOn" ${window.GPA_XMAS.on ? 'checked' : ''} style="width:20px;height:20px;accent-color:#C8102E"><span style="flex:1"><b>🎄 ${T2('ثيم الكريسماس', 'Christmas theme')}</b><br><span class="muted" style="font-size:13px">${T2('تلج خفيف وطاقية بابا نويل لحد 7 يناير', 'Light snow and a Santa hat until 7 January')}</span></span></label>` : ''}
     <label style="display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding-top:12px;cursor:pointer"><input type="checkbox" id="sndOn" ${(() => { try { return localStorage.getItem('gpa-sound') === 'off' ? '' : 'checked'; } catch (e) { return 'checked'; } })()} style="width:20px;height:20px;accent-color:#FFDE59"><span style="flex:1"><b>🔊 ${T2('صوت الإشعارات', 'Notification sound')}</b><br><span class="muted" style="font-size:13px">${T2('صوت GPA لما يجيلك تنبيه جديد والبورتال مفتوح — كل نوع تنبيه ليه نغمته', 'The GPA sound when a new notification arrives while the portal is open — each kind has its own tone')}</span></span><button type="button" class="btn btn-ghost btn-sm" data-snd-test>▶ ${T2('اسمع', 'Play')}</button></label></div>
   <div class="grid">
     <form class="card" id="setForm" style="display:grid;gap:12px"><b>البراند</b>
@@ -1433,6 +1442,7 @@ document.addEventListener('change', async e => {
   img.onerror = () => toast(T2('الصورة دي مش شغالة', 'That image could not be read')); img.src = u;
 });
 document.addEventListener('click', async e => { if (!(e.target.closest && e.target.closest('[data-logo-rm]'))) return; try { await api('/hub/api/settings', { method: 'PUT', body: JSON.stringify({ logo: '' }) }); if (ME.settings) delete ME.settings.logo; LOGO = null; paintLogo(); viewSettings(); } catch (err) { toast(err.message); } });
+document.addEventListener('change', e => { if (e.target && e.target.id === 'xmasOn') { try { localStorage.setItem('gpa-xmas', e.target.checked ? 'on' : 'off'); } catch (x) {} if (window.GPA_XMAS && window.GPA_XMAS.apply) window.GPA_XMAS.apply(e.target.checked); } });
 document.addEventListener('change', e => { if (e.target && e.target.id === 'sndOn') { try { localStorage.setItem('gpa-sound', e.target.checked ? 'on' : 'off'); } catch (x) {} if (e.target.checked) chaChing(true); } });
 document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-snd-test]')) { e.preventDefault(); chaChing(true); } });
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-theme-pick]'); if (!b) return; const k = b.dataset.themePick; try { localStorage.setItem('gpa-theme', k); } catch (x) {} document.documentElement.setAttribute('data-theme', k); document.querySelectorAll('[data-theme-pick]').forEach(x => x.classList.toggle('on', x === b)); });
@@ -1470,6 +1480,29 @@ const sc = document.createElement('script'); sc.src = API + '/hub/nour.js'; sc.a
   document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-theme-quick]'); if (!b) return; const k = document.documentElement.getAttribute('data-theme') === 'dark' ? 'white' : 'dark'; try { localStorage.setItem('gpa-theme', k); } catch (x) {} document.documentElement.setAttribute('data-theme', k); document.querySelectorAll('[data-theme-pick]').forEach(x => x.classList.toggle('on', x.dataset.themePick === k)); paint(); });
   document.addEventListener('click', e => { if (e.target.closest && e.target.closest('[data-theme-pick]')) setTimeout(paint, 0); });
   paint();
+})();
+
+// Christmas: on by itself from 1 Dec to 7 Jan (Cairo), unless turned off in Settings. Light snow, a hat on the logo, a ribbon on the big box.
+(function () {
+  const now = new Date(Date.now() + 2 * 36e5), m = now.getUTCMonth(), d = now.getUTCDate();
+  const season = (m === 11) || (m === 0 && d <= 7);
+  let off = false; try { off = localStorage.getItem('gpa-xmas') === 'off'; } catch (e) {}
+  window.GPA_XMAS = { season, on: season && !off };
+  if (!season) return;
+  const apply = on => {
+    document.documentElement.classList.toggle('xmas', on); window.GPA_XMAS.on = on;
+    let c = document.getElementById('xsnow');
+    if (!on || matchMedia('(prefers-reduced-motion: reduce)').matches) { if (c) c.remove(); return; }
+    if (c) return; c = document.createElement('canvas'); c.id = 'xsnow'; c.setAttribute('aria-hidden', 'true'); document.body.appendChild(c);
+    const x = c.getContext('2d'); let W, H, F = [];
+    const size = () => { W = c.width = innerWidth; H = c.height = innerHeight; F = Array.from({ length: Math.min(45, Math.round(W / 30)) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: 1 + Math.random() * 2.4, s: .3 + Math.random() * .7, w: Math.random() * 6 })); };
+    size(); addEventListener('resize', size);
+    const tick = () => { if (!document.getElementById('xsnow')) return; if (!document.hidden) { x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(255,255,255,.75)'; for (const f of F) { f.y += f.s; f.w += .01; f.x += Math.sin(f.w) * .3; if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; } x.beginPath(); x.arc(f.x, f.y, f.r, 0, 6.283); x.fill(); } } requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+  window.GPA_XMAS.apply = apply;
+  const go = () => apply(window.GPA_XMAS.on);
+  document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', go) : go();
 })();
 </script>
 </body>
