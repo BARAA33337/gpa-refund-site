@@ -70,6 +70,18 @@ html.xmas .hero::before{top:-14px;height:34px;background-size:220px 34px}
 .xgreet{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#fff;background:#C8102E;border-radius:999px;padding:4px 12px;margin-inline-start:10px;vertical-align:middle}
 .icpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px}.icpick button{padding:0;border:2px solid transparent;border-radius:16px;background:none;cursor:pointer;aspect-ratio:1;overflow:hidden}.icpick button img{width:100%;height:100%;display:block;border-radius:13px}.icpick button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,89,.35)}
 .instArrow{font-size:28px;animation:instB 1s ease-in-out infinite}@keyframes instB{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
+.xgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.xbox{position:relative;aspect-ratio:1;border:0;background:none;cursor:pointer;padding:0;transition:transform .15s}
+.xbox:not([disabled]):hover{transform:translateY(-3px)}.xbox[disabled]{cursor:default;filter:grayscale(.6) brightness(.6)}
+.xbox .xb-body{position:absolute;left:8%;right:8%;bottom:0;height:68%;border-radius:10px;background:#C8102E;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.xbox .xb-body::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:16%;transform:translateX(-50%);background:#FFDE59}
+.xbox .xb-lid{position:absolute;left:2%;right:2%;top:16%;height:22%;border-radius:8px;background:#e0233f;z-index:2;transition:transform .5s}
+.xbox .xb-lid::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:16%;transform:translateX(-50%);background:#FFDE59}
+.xbox .xb-lid::before{content:"";position:absolute;left:50%;top:-55%;width:42%;height:70%;transform:translateX(-50%);border:5px solid #FFDE59;border-radius:50% 50% 0 0;border-bottom:0}
+.xbox .xb-in{position:absolute;inset:0;display:grid;place-items:center;font-size:26px;z-index:3;padding-top:20%}
+.xbox.shake{animation:xshake .7s}.xbox.open .xb-lid{transform:translateY(-70%) rotate(-18deg)}
+.xbox.peek{opacity:.35}
+@keyframes xshake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
 .thpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .thpick button{border:2px solid var(--line);border-radius:14px;padding:10px;background:transparent;color:inherit;cursor:pointer;display:grid;gap:8px;font:inherit;text-align:start}
 .thpick button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,89,.35)}
@@ -513,7 +525,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(() => { if (ME && ME.status !== 'pending') { installNag(); if (!$('#instNag')) notifPop() || gamesPop(); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
+  setTimeout(async () => { if (ME && ME.status !== 'pending') { installNag(); if (!$('#instNag')) { if (await xmasPop()) return; notifPop() || gamesPop(); } } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
@@ -883,6 +895,45 @@ function upgradeCard() {
   return `<div class="card row" style="background:linear-gradient(135deg,#121212,#2a2a2a);color:#fff;border-color:#121212"><span style="font-size:30px">⬆️</span><div style="display:grid;gap:4px;flex:1"><b>رقّي باقتك</b><span style="opacity:.85;font-size:14px">${sug[1]}</span><span style="opacity:.7;font-size:13px">أو خد كل التطبيقات + GPA Assistant + GPA Flow في <b style="color:var(--y)">GPA System بـ 880</b> بس.</span></div><a class="btn btn-y btn-sm" href="#apps" data-addapp="${sug[0]}">ضيف ${APPN[sug[0]] || sug[0]}</a><a class="btn btn-sm" style="background:#fff;color:#111" href="#apps" data-addsys="1">GPA System</a></div>`;
 }
 // ---------------- install the app (for notifications) ----------------
+
+// 🎄 Christmas gift: 4 boxes, one opening per brand, unlocked after following GPA on Instagram
+async function xmasPop(force) {
+  try { if (!force && sessionStorage.getItem('gpa-xmas-pop')) return false; } catch (e) {}
+  let X; try { X = await api('/hub/api/xmas'); } catch (e) { return false; }
+  if (!X.season || (X.gift && !force)) return false;
+  try { sessionStorage.setItem('gpa-xmas-pop', '1'); } catch (e) {}
+  const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
+  let followed = false; try { followed = localStorage.getItem('gpa-xmas-follow') === '1'; } catch (e) {}
+  const o = document.createElement('div'); o.id = 'xPop'; o.setAttribute('data-noi18n', '');
+  o.style.cssText = 'position:fixed;inset:0;z-index:160;background:rgba(0,0,0,.7);display:grid;place-items:center;padding:16px';
+  const boxes = [0, 1, 2, 3].map(i => `<button type="button" class="xbox" data-xbox="${i}" ${followed ? '' : 'disabled'} aria-label="${T('هدية', 'Gift')} ${i + 1}"><span class="xb-lid"></span><span class="xb-body"></span><span class="xb-in"></span></button>`).join('');
+  o.innerHTML = `<div role="dialog" aria-modal="true" aria-label="Happy Christmas from GPA" style="position:relative;background:linear-gradient(160deg,#141414,#0a0a0a);color:#f2f2f2;border:1px solid #2a2a2a;border-radius:26px;width:min(460px,100%);padding:24px 20px 20px;display:grid;gap:16px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5);animation:attIn .3s ease">
+    <button type="button" data-xclose aria-label="${T('اقفل', 'Close')}" style="position:absolute;top:12px;inset-inline-end:12px;background:transparent;border:1px solid #333;color:#aaa;border-radius:999px;width:32px;height:32px;cursor:pointer">✕</button>
+    <div style="font-size:40px;line-height:1">🎄</div>
+    <div><b style="font-size:22px;letter-spacing:.3px">Happy Christmas from GPA</b><div style="color:#9a9a9a;font-size:14px;margin-top:6px">${T('اختار صندوق واحد — جواه هدية ليك', 'Pick one box — there is a gift inside for you')}</div></div>
+    <div id="xFollow" style="display:${followed ? 'none' : 'grid'};gap:8px"><a href="https://instagram.com/gpa.app" target="_blank" rel="noopener" data-xfollow style="display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(90deg,#833ab4,#e1306c,#f77737);color:#fff;border-radius:999px;padding:12px;font-weight:800;text-decoration:none">📸 ${T('تابع GPA على إنستجرام علشان تفتح', 'Follow GPA on Instagram to open')}</a><span style="color:#777;font-size:12px">@gpa.app</span></div>
+    <div class="xgrid">${boxes}</div>
+    <div id="xRes" style="min-height:22px;color:#FFDE59;font-weight:700"></div>
+    <div style="color:#666;font-size:12px">${T('مرة واحدة لكل براند · لحد 7 يناير', 'Once per brand · until 7 January')}</div></div>`;
+  document.body.appendChild(o);
+  const unlock = () => { followed = true; try { localStorage.setItem('gpa-xmas-follow', '1'); } catch (e) {} const f = $('#xFollow'); if (f) f.style.display = 'none'; o.querySelectorAll('[data-xbox]').forEach(b => b.disabled = false); $('#xRes').textContent = T('افتح صندوق 👇', 'Open a box 👇'); };
+  o.addEventListener('click', async e => {
+    if (e.target.closest('[data-xclose]') || e.target === o) { o.remove(); return; }
+    if (e.target.closest('[data-xfollow]')) { setTimeout(unlock, 2500); return; }
+    const b = e.target.closest('[data-xbox]'); if (!b || b.disabled) return;
+    o.querySelectorAll('[data-xbox]').forEach(x => x.disabled = true); b.classList.add('shake');
+    try {
+      const r = await api('/hub/api/xmas/open', { method: 'POST', body: JSON.stringify({ box: +b.dataset.xbox, followed: true }) });
+      setTimeout(() => {
+        b.classList.remove('shake'); b.classList.add('open'); b.querySelector('.xb-in').textContent = '🎁';
+        const others = (r.others || []).slice(); o.querySelectorAll('[data-xbox]').forEach(x => { if (x !== b) { x.classList.add('peek'); x.querySelector('.xb-in').textContent = others.length ? '·' : ''; } });
+        $('#xRes').innerHTML = `${T('مبروك! كسبت', 'You won')}: <span style="color:#fff">${esc(r.gift.label)}</span><br><span style="color:#9a9a9a;font-weight:500;font-size:13px">${r.gift.pending ? T('هتتطبق أول ما تضيف GPA Confirm', 'Applied as soon as you add GPA Confirm') : T('اتطبقت على حسابك ✓', 'Applied to your account ✓')}</span>`;
+        try { chaChing(false, 'report'); } catch (x) {}
+      }, 700);
+    } catch (err) { b.classList.remove('shake'); $('#xRes').textContent = err.message; o.querySelectorAll('[data-xbox]').forEach(x => x.disabled = false); }
+  });
+  return true;
+}
 function installNag(force) {
   // phones only. Days 1–2: «remind me later» is allowed. From day 3 it is required (no way to close it) until the app is installed.
   if (standalone() || $('#instNag')) return;
