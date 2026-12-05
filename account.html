@@ -82,6 +82,13 @@ html.xmas .hero::before{top:-14px;height:34px;background-size:220px 34px}
 .xbox.shake{animation:xshake .7s}.xbox.open .xb-lid{transform:translateY(-70%) rotate(-18deg)}
 .xbox.peek{opacity:.35}
 @keyframes xshake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
+.camp{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:900px){.camp{grid-template-columns:1fr}}
+.cfield{display:grid;gap:6px;font-size:13px;font-weight:600}.cfield[hidden]{display:none}
+.ctpl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.ctpl button{display:grid;gap:4px;justify-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 6px;background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.ctpl button span{font-size:22px}.ctpl button:hover{border-color:var(--y)}
+.cstyle{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cstyle button{display:grid;gap:6px;border:2px solid var(--line);border-radius:12px;padding:8px;background:transparent;color:inherit;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}.cstyle button.on{border-color:var(--y)}.cstyle i{height:30px;border-radius:8px;border:1px solid rgba(128,128,128,.25)}
+.caud{display:grid;gap:8px}.caudi{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;cursor:pointer;color:var(--ink)}.caudi.off{opacity:.55;cursor:default}.caudi small{color:var(--muted)}
+.cprev{position:sticky;top:80px;display:grid;gap:10px}.cprev iframe{width:100%;height:640px;border:0;border-radius:12px;background:#fff}
 .thpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .thpick button{border:2px solid var(--line);border-radius:14px;padding:10px;background:transparent;color:inherit;cursor:pointer;display:grid;gap:8px;font:inherit;text-align:start}
 .thpick button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,89,.35)}
@@ -424,6 +431,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#overview" data-tab="overview"><i>📊</i><span>الأرقام</span></a>
     <a class="tab" href="#requests" data-tab="requests" data-need="refund"><i>📦</i><span>طلبات الاسترجاع</span><span class="bdg" id="bReq" hidden></span></a>
     <a class="tab" href="#flows" data-tab="flows" data-need="flow"><i>⚡</i><span>GPA Flow</span></a>
+    <a class="tab" href="#campaigns" data-tab="campaigns"><i>📣</i><span>Campaigns</span></a>
     <a class="tab" href="#assistant" data-tab="assistant" data-need="assistant"><i>🤖</i><span>المساعد</span></a>
     <a class="tab" href="#shield" data-tab="shield" data-need="plus"><i>🛡️</i><span>GPA Shield</span></a>
     <a class="tab" href="#reviews" data-tab="reviews" data-need="plus"><i>⭐</i><span>التقييمات</span></a>
@@ -573,7 +581,7 @@ function onboard() {
   const done = S.filter(x => x.done).length; return { steps: S, done, total: S.length, left: S.length - done, pct: Math.round(done / S.length * 100) };
 }
 function planLabel(p) { if (!p || !p.type) return 'فترة تجربة'; return (p.type === 'apps' && (p.apps || []).length === 1 ? ({ refund: 'GPA Refund', confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', size: 'GPA Size', profit: 'GPA Profit', assistant: 'GPA Assistant' })[p.apps[0]] : PL[p.type] || '') + (p.status === 'active' ? ' · مفعّلة' : p.status === 'trial' ? ' · تجربة مجانية' : ' · مستنية التفعيل'); }
-const TABS = { profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
+const TABS = { campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
 const NEED = { assistant: 'assistant', flows: 'flow', profit: 'profit', shield: 'plus', reviews: 'plus' };
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
 function route() {
@@ -1375,6 +1383,56 @@ function addMenu(btn) {
 }
 
 // ---------------- settings ----------------
+
+// ---------------- 📣 Campaigns: design an email and send it to your customers ----------------
+let CAMP = { style: 'dark', color: '#C8102E', audience: 'members', subject: '', preheader: '', heading: '', body: '', image: '', button: '', link: '', code: '' };
+async function viewCampaigns() {
+  const E = document.documentElement.lang === 'en', T = (ar, en) => E ? en : ar;
+  try { CAMP = Object.assign(CAMP, JSON.parse(localStorage.getItem('gpa-camp') || '{}')); } catch (e) {}
+  if (!CAMP.link && ME.shop) CAMP.link = 'https://' + String(ME.shop).replace(/^https?:\/\//, '');
+  const TPL = [
+    ['🛍️', T('كولكشن جديد', 'New collection'), { subject: T('الكولكشن الجديد نزل 🔥', 'The new collection just dropped 🔥'), heading: T('وصل الجديد يا {name}', 'Something new for you, {name}'), body: T('نزلنا قطع جديدة اتعملت علشانك. الكميات محدودة — شوفها قبل ما تخلص.', 'We just dropped new pieces made for you. Quantities are limited — see them before they are gone.'), button: T('تسوّق دلوقتي', 'Shop now'), code: '' }],
+    ['🏷️', T('خصم', 'Discount'), { subject: T('خصم خاص ليك 🎁', 'A special discount for you 🎁'), heading: T('خصم مخصوص ليك', 'A discount just for you'), body: T('استخدم الكود ده عند الدفع — صالح لفترة محدودة.', 'Use this code at checkout — valid for a limited time.'), button: T('استخدم الخصم', 'Use the discount'), code: 'GPA10' }],
+    ['🎄', T('الأعياد', 'Holidays'), { subject: T('كل سنة وانت طيب 🎄', 'Happy holidays 🎄'), heading: T('كل سنة وانت طيب يا {name}', 'Happy holidays, {name}'), body: T('شكرًا إنك معانا السنة دي. جهزنالك هدية صغيرة في المتجر.', 'Thank you for being with us this year. We have a small gift waiting in the store.'), button: T('شوف الهدية', 'See your gift'), code: '' }],
+    ['💛', T('رجّع العملاء', 'Win back'), { subject: T('وحشتنا 💛', 'We miss you 💛'), heading: T('وحشتنا يا {name}', 'We miss you, {name}'), body: T('بقالك فترة مجيتش — رجعنالك بخصم علشان ترجع تشوف الجديد.', 'It has been a while — here is a discount to come back and see what is new.'), button: T('ارجع للمتجر', 'Back to the store'), code: 'MISSU15' }]
+  ];
+  $('#main').innerHTML = `<div data-noi18n><h1>📣 Campaigns</h1><p class="muted">${T('صمّم إيميل وابعته لعملائك — بيتبعت باسم البراند بتاعك.', 'Design an email and send it to your customers — it goes out in your brand name.')}</p></div>
+  <div class="camp" data-noi18n>
+    <div class="card" style="display:grid;gap:12px">
+      <b>${T('ابدأ من قالب', 'Start from a template')}</b>
+      <div class="ctpl">${TPL.map((x, i) => `<button type="button" data-ctpl="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>
+      <b>${T('الستايل', 'Style')}</b>
+      <div class="cstyle">${[['dark', T('أسود وذهبي', 'Black & Gold'), '#0b0b0b', '#FFDE59'], ['light', T('أبيض نضيف', 'Clean white'), '#ffffff', '#121212'], ['brand', T('لون البراند', 'Brand colour'), '#f7f5ef', CAMP.color]].map(([k, n, a, b]) => `<button type="button" data-cstyle="${k}" class="${CAMP.style === k ? 'on' : ''}"><i style="background:linear-gradient(135deg,${a} 60%,${b} 60%)"></i>${n}</button>`).join('')}</div>
+      <label class="cfield" ${CAMP.style === 'brand' ? '' : 'hidden'} id="cColorRow">${T('لون البراند', 'Brand colour')} <input type="color" data-cf="color" value="${esc(CAMP.color)}"></label>
+      <label class="cfield">${T('عنوان الإيميل', 'Subject')}<input class="i" data-cf="subject" maxlength="120" value="${esc(CAMP.subject)}"></label>
+      <label class="cfield">${T('سطر المعاينة (اختياري)', 'Preview line (optional)')}<input class="i" data-cf="preheader" maxlength="140" value="${esc(CAMP.preheader)}"></label>
+      <label class="cfield">${T('العنوان الرئيسي', 'Heading')}<input class="i" data-cf="heading" maxlength="120" value="${esc(CAMP.heading)}"></label>
+      <label class="cfield">${T('الرسالة', 'Message')} <span class="muted" style="font-size:12px">${T('اكتب {name} لاسم العميل', 'Write {name} for the customer name')}</span><textarea class="i" data-cf="body" rows="4" maxlength="1500">${esc(CAMP.body)}</textarea></label>
+      <label class="cfield">${T('صورة (لينك https، اختياري)', 'Image (https link, optional)')}<input class="i" data-cf="image" value="${esc(CAMP.image)}" placeholder="https://"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="cfield">${T('كود خصم (اختياري)', 'Discount code (optional)')}<input class="i" data-cf="code" maxlength="30" value="${esc(CAMP.code)}"></label><label class="cfield">${T('نص الزرار', 'Button text')}<input class="i" data-cf="button" maxlength="40" value="${esc(CAMP.button)}"></label></div>
+      <label class="cfield">${T('لينك الزرار', 'Button link')}<input class="i" data-cf="link" value="${esc(CAMP.link)}" placeholder="https://"></label>
+      <b>${T('هتتبعت لمين؟', 'Who gets it?')}</b>
+      <div id="cAud" class="caud muted">${T('بنحسب…', 'Counting…')}</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="button" class="btn btn-ghost" id="cTest">✉️ ${T('ابعتلي تجربة', 'Send me a test')}</button><span class="sp" style="flex:1"></span><button type="button" class="btn btn-y" id="cSend">📣 ${T('ابعت الكامبين', 'Send campaign')}</button></div>
+      <div id="cMsg" class="muted" style="font-size:13px"></div>
+    </div>
+    <div class="card cprev"><b>${T('المعاينة', 'Preview')}</b><iframe id="cFrame" title="preview" sandbox=""></iframe></div>
+  </div>
+  <div class="card" data-noi18n style="margin-top:14px"><b>${T('الكامبينز اللي اتبعتت', 'Sent campaigns')}</b><div id="cHist" class="muted" style="margin-top:8px">—</div></div>`;
+  let tmr = 0; const save = () => { try { localStorage.setItem('gpa-camp', JSON.stringify(CAMP)); } catch (e) {} };
+  const preview = () => { clearTimeout(tmr); tmr = setTimeout(async () => { try { const r = await fetch(API + '/hub/api/mail/preview', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify(CAMP) }); const f = $('#cFrame'); if (f) f.srcdoc = await r.text(); } catch (e) {} }, 300); };
+  const audRender = (A) => { const L = { members: T('أعضاء النادي (GPA Loyalty)', 'Club members (GPA Loyalty)'), buyers: T('اللي اشتروا قبل كده ووافقوا على الإيميلات', 'Past buyers who accepted marketing'), all: T('كل العملاء المشتركين في الإيميلات', 'All customers subscribed to email') }; $('#cAud').innerHTML = Object.keys(L).map(k => { const x = A.audiences[k] || {}, ok = x.n > 0; return `<label class="caudi ${ok ? '' : 'off'}"><input type="radio" name="caud" value="${k}" ${CAMP.audience === k && ok ? 'checked' : ''} ${ok ? '' : 'disabled'}><span style="flex:1">${L[k]}${ok ? '' : `<br><small>${esc(x.why || T('مفيش حد', 'No one yet'))}</small>`}</span><b>${(x.n || 0).toLocaleString('en-US')}</b></label>`; }).join('') + (A.ready ? `<small>${T('من:', 'From:')} ${esc(A.from)}</small>` : `<small style="color:#c0392b">${T('الإرسال مش متفعّل من GPA لسه', 'Sending is not switched on by GPA yet')}</small>`); if (!(A.audiences[CAMP.audience] || {}).n) { const f = Object.keys(L).find(k => (A.audiences[k] || {}).n); if (f) { CAMP.audience = f; const r = $('#cAud input[value="' + f + '"]'); if (r) r.checked = true; } } };
+  api('/hub/api/mail/audiences').then(audRender).catch(e => { $('#cAud').textContent = e.message; });
+  const hist = () => api('/hub/api/mail/campaigns').then(L => { $('#cHist').innerHTML = L.length ? L.map(x => `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1"><b style="color:var(--ink)">${esc(x.subject)}</b><br><small>${new Date(x.at).toLocaleString()}</small></span><b style="color:var(--ink)">${(x.sent || 0).toLocaleString('en-US')}</b> ✉️</div>`).join('') : T('لسه مبعتش كامبينز', 'No campaigns yet'); }).catch(() => {});
+  hist(); preview();
+  $('#main').oninput = e => { const k = e.target.dataset && e.target.dataset.cf; if (k) { CAMP[k] = e.target.value; save(); preview(); } if (e.target.name === 'caud') { CAMP.audience = e.target.value; save(); } };
+  $('#main').onclick = async e => {
+    const tp = e.target.closest('[data-ctpl]'); if (tp) { Object.assign(CAMP, TPL[+tp.dataset.ctpl][2]); save(); viewCampaigns(); return; }
+    const sb = e.target.closest('[data-cstyle]'); if (sb) { CAMP.style = sb.dataset.cstyle; save(); document.querySelectorAll('[data-cstyle]').forEach(x => x.classList.toggle('on', x === sb)); $('#cColorRow').hidden = CAMP.style !== 'brand'; preview(); return; }
+    if (e.target.id === 'cTest') { e.target.disabled = true; try { const r = await api('/hub/api/mail/test', { method: 'POST', body: JSON.stringify(CAMP) }); $('#cMsg').textContent = r.ok ? T('اتبعتت تجربة على ', 'Test sent to ') + r.to : T('ماتبعتتش', 'Not sent'); } catch (err) { $('#cMsg').textContent = err.message; } e.target.disabled = false; }
+    if (e.target.id === 'cSend') { const r0 = $('#cAud input[name="caud"]:checked'), n = r0 ? r0.closest('label').querySelector('b').textContent : '0'; if (!confirm(T(`هتتبعت لـ ${n} عميل. أكيد؟`, `This goes to ${n} customers. Sure?`))) return; e.target.disabled = true; $('#cMsg').textContent = T('بنبعت…', 'Sending…'); try { const r = await api('/hub/api/mail/send', { method: 'POST', body: JSON.stringify(CAMP) }); $('#cMsg').textContent = T(`اتبعت ✓ ${r.sent} إيميل`, `Sent ✓ ${r.sent} emails`) + (r.failed ? T(` · ${r.failed} فشلوا`, ` · ${r.failed} failed`) : ''); hist(); } catch (err) { $('#cMsg').textContent = err.message; } e.target.disabled = false; }
+  };
+}
 function viewSettings() {
   const s = ME.settings || {}, L = ME.links || {};
   const LN = { confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', refund: 'GPA Refund', size: 'GPA Size', profit: 'GPA Profit' };
