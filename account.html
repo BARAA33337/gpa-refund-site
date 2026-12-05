@@ -82,6 +82,8 @@ html.xmas .hero::before{top:-14px;height:34px;background-size:220px 34px}
 .xbox.shake{animation:xshake .7s}.xbox.open .xb-lid{transform:translateY(-70%) rotate(-18deg)}
 .xbox.peek{opacity:.35}
 @keyframes xshake{0%,100%{transform:rotate(0)}20%{transform:rotate(-8deg)}40%{transform:rotate(8deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(6deg)}}
+.cai{display:grid;gap:8px;border:1px solid var(--y);border-radius:16px;padding:14px;background:linear-gradient(135deg,rgba(255,222,89,.08),transparent)}
+.cimgs{display:flex;gap:6px}.cimgs span{position:relative}.cimgs img{width:48px;height:48px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block}.cimgs button{position:absolute;top:-6px;inset-inline-end:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#111;color:#fff;font-size:10px;cursor:pointer}
 .camp{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:14px;align-items:start}
 @media(max-width:900px){.camp{grid-template-columns:1fr}}
 .cfield{display:grid;gap:6px;font-size:13px;font-weight:600}.cfield[hidden]{display:none}
@@ -1385,7 +1387,7 @@ function addMenu(btn) {
 // ---------------- settings ----------------
 
 // ---------------- 📣 Campaigns: design an email and send it to your customers ----------------
-let CAMP = { style: 'dark', color: '#C8102E', audience: 'members', subject: '', preheader: '', heading: '', body: '', image: '', button: '', link: '', code: '' };
+let CAMP = { style: 'dark', color: '#C8102E', audience: 'members', subject: '', preheader: '', heading: '', body: '', image: '', images: [], button: '', link: '', code: '' };
 async function viewCampaigns() {
   const E = document.documentElement.lang === 'en', T = (ar, en) => E ? en : ar;
   try { CAMP = Object.assign(CAMP, JSON.parse(localStorage.getItem('gpa-camp') || '{}')); } catch (e) {}
@@ -1399,7 +1401,11 @@ async function viewCampaigns() {
   $('#main').innerHTML = `<div data-noi18n><h1>📣 Campaigns</h1><p class="muted">${T('صمّم إيميل وابعته لعملائك — بيتبعت باسم البراند بتاعك.', 'Design an email and send it to your customers — it goes out in your brand name.')}</p></div>
   <div class="camp" data-noi18n>
     <div class="card" style="display:grid;gap:12px">
-      <b>${T('ابدأ من قالب', 'Start from a template')}</b>
+      <div class="cai"><b>✨ ${T('اكتبلي الإيميل', 'Write it for me')}</b><span class="muted" style="font-size:13px">${T('قول عايز تبعت إيه ولمين، وارفع صورك — والإيميل يتعمل لوحده', 'Say what you want to send and to whom, add your photos — the email builds itself')}</span>
+        <textarea class="i" id="cPrompt" rows="3" maxlength="800" placeholder="${T('مثلًا: عايز أبعت لأعضاء النادي إن الكولكشن الشتوي نزل وفيه خصم 20%', 'e.g. Tell club members the winter collection is out with 20% off')}"></textarea>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><div class="cimgs">${(CAMP.images || []).map((u, i) => `<span><img src="${esc(u)}" alt=""><button type="button" data-cimgx="${i}" aria-label="✕">✕</button></span>`).join('')}</div>${(CAMP.images || []).length < 4 ? `<label class="btn btn-ghost btn-sm" style="cursor:pointer">📷 ${T('ارفع صور', 'Add photos')}<input type="file" accept="image/png,image/jpeg,image/webp" id="cImgs" multiple hidden></label>` : ''}<span class="sp" style="flex:1"></span><button type="button" class="btn btn-y" id="cGo">✨ ${T('اعملهولي', 'Create it')}</button></div>
+        <span id="cAiMsg" class="muted" style="font-size:12px"></span></div>
+      <b>${T('أو ابدأ من قالب', 'Or start from a template')}</b>
       <div class="ctpl">${TPL.map((x, i) => `<button type="button" data-ctpl="${i}"><span>${x[0]}</span>${x[1]}</button>`).join('')}</div>
       <b>${T('الستايل', 'Style')}</b>
       <div class="cstyle">${[['dark', T('أسود وذهبي', 'Black & Gold'), '#0b0b0b', '#FFDE59'], ['light', T('أبيض نضيف', 'Clean white'), '#ffffff', '#121212'], ['brand', T('لون البراند', 'Brand colour'), '#f7f5ef', CAMP.color]].map(([k, n, a, b]) => `<button type="button" data-cstyle="${k}" class="${CAMP.style === k ? 'on' : ''}"><i style="background:linear-gradient(135deg,${a} 60%,${b} 60%)"></i>${n}</button>`).join('')}</div>
@@ -1425,6 +1431,12 @@ async function viewCampaigns() {
   api('/hub/api/mail/audiences').then(audRender).catch(e => { $('#cAud').textContent = e.message; });
   const hist = () => api('/hub/api/mail/campaigns').then(L => { $('#cHist').innerHTML = L.length ? L.map(x => `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1"><b style="color:var(--ink)">${esc(x.subject)}</b><br><small>${new Date(x.at).toLocaleString()}</small></span><b style="color:var(--ink)">${(x.sent || 0).toLocaleString('en-US')}</b> ✉️</div>`).join('') : T('لسه مبعتش كامبينز', 'No campaigns yet'); }).catch(() => {});
   hist(); preview();
+  const shrink = f => new Promise((ok, no) => { const img = new Image(), u = URL.createObjectURL(f); img.onload = () => { const W = Math.min(1200, img.width), H = Math.round(img.height * W / img.width), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H); URL.revokeObjectURL(u); let q = .85, d = c.toDataURL('image/jpeg', q); while (d.length > 1.3e6 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); } ok(d); }; img.onerror = no; img.src = u; });
+  $('#main').addEventListener('change', async e => {
+    if (e.target.id !== 'cImgs' || !e.target.files) return; const files = [...e.target.files].slice(0, 4 - (CAMP.images || []).length); $('#cAiMsg').textContent = T('بنرفع الصور…', 'Uploading photos…');
+    for (const f of files) { try { const d = await shrink(f), r = await api('/hub/api/mail/image', { method: 'POST', body: JSON.stringify({ data: d }) }); CAMP.images = (CAMP.images || []).concat(r.url).slice(0, 4); } catch (err) { $('#cAiMsg').textContent = err.message || T('صورة مش شغالة', 'A photo could not be read'); } }
+    const pr = $('#cPrompt') ? $('#cPrompt').value : ''; save(); viewCampaigns().then(() => { if ($('#cPrompt')) $('#cPrompt').value = pr; });
+  });
   $('#main').onchange = e => {
     if (e.target.id !== 'cImg' || !e.target.files || !e.target.files[0]) return;
     const f = e.target.files[0], img = new Image(), u = URL.createObjectURL(f); $('#cImgMsg').textContent = T('بنرفع…', 'Uploading…');
@@ -1436,6 +1448,9 @@ async function viewCampaigns() {
   $('#main').oninput = e => { const k = e.target.dataset && e.target.dataset.cf; if (k) { CAMP[k] = e.target.value; save(); preview(); } if (e.target.name === 'caud') { CAMP.audience = e.target.value; save(); } };
   $('#main').onclick = async e => {
     if (e.target.closest('[data-cimg-rm]')) { CAMP.image = ''; save(); viewCampaigns(); return; }
+    const ix = e.target.closest('[data-cimgx]'); if (ix) { const pr = $('#cPrompt').value; CAMP.images.splice(+ix.dataset.cimgx, 1); save(); await viewCampaigns(); $('#cPrompt').value = pr; return; }
+    if (e.target.id === 'cGo') { const pr = $('#cPrompt').value.trim(); if (pr.length < 3) { $('#cAiMsg').textContent = T('اكتب عايز تبعت إيه', 'Write what you want to send'); return; } e.target.disabled = true; $('#cAiMsg').textContent = T('بنكتبهولك…', 'Writing it…');
+      try { const r = await api('/hub/api/mail/compose', { method: 'POST', body: JSON.stringify({ prompt: pr, lang: E ? 'en' : 'ar' }) }); const keep = { images: CAMP.images || [], link: CAMP.link, audience: CAMP.audience }; if (/أعضاء|النادي|members|club/i.test(pr)) keep.audience = 'members'; else if (/اشتر|buyers|bought/i.test(pr)) keep.audience = 'buyers'; else if (/الكل|كل العملاء|everyone|all customers/i.test(pr)) keep.audience = 'all'; Object.assign(CAMP, r.draft, keep); if (!CAMP.color) CAMP.color = '#C8102E'; save(); await viewCampaigns(); $('#cPrompt').value = pr; $('#cAiMsg').textContent = T('اتعمل ✓ — راجعه وعدّل اللي تحبه', 'Done ✓ — review it and change anything you like'); } catch (err) { $('#cAiMsg').textContent = err.message; e.target.disabled = false; } return; }
     const tp = e.target.closest('[data-ctpl]'); if (tp) { Object.assign(CAMP, TPL[+tp.dataset.ctpl][2]); save(); viewCampaigns(); return; }
     const sb = e.target.closest('[data-cstyle]'); if (sb) { CAMP.style = sb.dataset.cstyle; save(); document.querySelectorAll('[data-cstyle]').forEach(x => x.classList.toggle('on', x === sb)); $('#cColorRow').hidden = CAMP.style !== 'brand'; preview(); return; }
     if (e.target.id === 'cTest') { e.target.disabled = true; try { const r = await api('/hub/api/mail/test', { method: 'POST', body: JSON.stringify(CAMP) }); $('#cMsg').textContent = r.ok ? T('اتبعتت تجربة على ', 'Test sent to ') + r.to : T('ماتبعتتش', 'Not sent'); } catch (err) { $('#cMsg').textContent = err.message; } e.target.disabled = false; }
