@@ -1408,7 +1408,7 @@ async function viewCampaigns() {
       <label class="cfield">${T('سطر المعاينة (اختياري)', 'Preview line (optional)')}<input class="i" data-cf="preheader" maxlength="140" value="${esc(CAMP.preheader)}"></label>
       <label class="cfield">${T('العنوان الرئيسي', 'Heading')}<input class="i" data-cf="heading" maxlength="120" value="${esc(CAMP.heading)}"></label>
       <label class="cfield">${T('الرسالة', 'Message')} <span class="muted" style="font-size:12px">${T('اكتب {name} لاسم العميل', 'Write {name} for the customer name')}</span><textarea class="i" data-cf="body" rows="4" maxlength="1500">${esc(CAMP.body)}</textarea></label>
-      <label class="cfield">${T('صورة (لينك https، اختياري)', 'Image (https link, optional)')}<input class="i" data-cf="image" value="${esc(CAMP.image)}" placeholder="https://"></label>
+      <div class="cfield">${T('صورة (اختياري)', 'Image (optional)')}<div style="display:flex;align-items:center;gap:10px">${CAMP.image ? `<img src="${esc(CAMP.image)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:10px;border:1px solid var(--line)">` : ''}<label class="btn btn-ghost btn-sm" style="cursor:pointer">📷 ${CAMP.image ? T('غيّر الصورة', 'Change image') : T('ارفع صورة', 'Upload image')}<input type="file" accept="image/png,image/jpeg,image/webp" id="cImg" hidden></label>${CAMP.image ? `<button type="button" class="btn btn-ghost btn-sm" data-cimg-rm>✕</button>` : ''}<span id="cImgMsg" class="muted" style="font-size:12px"></span></div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px"><label class="cfield">${T('كود خصم (اختياري)', 'Discount code (optional)')}<input class="i" data-cf="code" maxlength="30" value="${esc(CAMP.code)}"></label><label class="cfield">${T('نص الزرار', 'Button text')}<input class="i" data-cf="button" maxlength="40" value="${esc(CAMP.button)}"></label></div>
       <label class="cfield">${T('لينك الزرار', 'Button link')}<input class="i" data-cf="link" value="${esc(CAMP.link)}" placeholder="https://"></label>
       <b>${T('هتتبعت لمين؟', 'Who gets it?')}</b>
@@ -1425,8 +1425,17 @@ async function viewCampaigns() {
   api('/hub/api/mail/audiences').then(audRender).catch(e => { $('#cAud').textContent = e.message; });
   const hist = () => api('/hub/api/mail/campaigns').then(L => { $('#cHist').innerHTML = L.length ? L.map(x => `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><span style="flex:1"><b style="color:var(--ink)">${esc(x.subject)}</b><br><small>${new Date(x.at).toLocaleString()}</small></span><b style="color:var(--ink)">${(x.sent || 0).toLocaleString('en-US')}</b> ✉️</div>`).join('') : T('لسه مبعتش كامبينز', 'No campaigns yet'); }).catch(() => {});
   hist(); preview();
+  $('#main').onchange = e => {
+    if (e.target.id !== 'cImg' || !e.target.files || !e.target.files[0]) return;
+    const f = e.target.files[0], img = new Image(), u = URL.createObjectURL(f); $('#cImgMsg').textContent = T('بنرفع…', 'Uploading…');
+    img.onload = async () => { const W = Math.min(1200, img.width), H = Math.round(img.height * W / img.width), c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.drawImage(img, 0, 0, W, H); URL.revokeObjectURL(u);
+      let q = .85, d = c.toDataURL('image/jpeg', q); while (d.length > 1.3e6 && q > .4) { q -= .1; d = c.toDataURL('image/jpeg', q); }
+      try { const r = await api('/hub/api/mail/image', { method: 'POST', body: JSON.stringify({ data: d }) }); CAMP.image = r.url; save(); viewCampaigns(); } catch (err) { $('#cImgMsg').textContent = err.message; } };
+    img.onerror = () => { $('#cImgMsg').textContent = T('الصورة دي مش شغالة', 'That image could not be read'); }; img.src = u;
+  };
   $('#main').oninput = e => { const k = e.target.dataset && e.target.dataset.cf; if (k) { CAMP[k] = e.target.value; save(); preview(); } if (e.target.name === 'caud') { CAMP.audience = e.target.value; save(); } };
   $('#main').onclick = async e => {
+    if (e.target.closest('[data-cimg-rm]')) { CAMP.image = ''; save(); viewCampaigns(); return; }
     const tp = e.target.closest('[data-ctpl]'); if (tp) { Object.assign(CAMP, TPL[+tp.dataset.ctpl][2]); save(); viewCampaigns(); return; }
     const sb = e.target.closest('[data-cstyle]'); if (sb) { CAMP.style = sb.dataset.cstyle; save(); document.querySelectorAll('[data-cstyle]').forEach(x => x.classList.toggle('on', x === sb)); $('#cColorRow').hidden = CAMP.style !== 'brand'; preview(); return; }
     if (e.target.id === 'cTest') { e.target.disabled = true; try { const r = await api('/hub/api/mail/test', { method: 'POST', body: JSON.stringify(CAMP) }); $('#cMsg').textContent = r.ok ? T('اتبعتت تجربة على ', 'Test sent to ') + r.to : T('ماتبعتتش', 'Not sent'); } catch (err) { $('#cMsg').textContent = err.message; } e.target.disabled = false; }
