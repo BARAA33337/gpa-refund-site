@@ -69,6 +69,7 @@ html.xmas .card::before,html.xmas .hero::before{content:"";position:absolute;lef
 html.xmas .hero::before{top:-14px;height:34px;background-size:220px 34px}
 .xgreet{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:#fff;background:#C8102E;border-radius:999px;padding:4px 12px;margin-inline-start:10px;vertical-align:middle}
 .icpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px}.icpick button{padding:0;border:2px solid transparent;border-radius:16px;background:none;cursor:pointer;aspect-ratio:1;overflow:hidden}.icpick button img{width:100%;height:100%;display:block;border-radius:13px}.icpick button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,89,.35)}
+.instArrow{font-size:28px;animation:instB 1s ease-in-out infinite}@keyframes instB{0%,100%{transform:translateY(0)}50%{transform:translateY(8px)}}
 .thpick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .thpick button{border:2px solid var(--line);border-radius:14px;padding:10px;background:transparent;color:inherit;cursor:pointer;display:grid;gap:8px;font:inherit;text-align:start}
 .thpick button.on{border-color:var(--y);box-shadow:0 0 0 3px rgba(255,222,89,.35)}
@@ -512,7 +513,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(() => { if (ME && ME.status !== 'pending') { installNag(); notifPop() || gamesPop(); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
+  setTimeout(() => { if (ME && ME.status !== 'pending') { installNag(); if (!$('#instNag')) notifPop() || gamesPop(); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
@@ -883,12 +884,20 @@ function upgradeCard() {
 }
 // ---------------- install the app (for notifications) ----------------
 function installNag(force) {
-  if (standalone() || $('#instNag')) return; let snooze = 0; try { snooze = +localStorage.getItem('gpaInstSnooze') || 0; } catch (e) {}
-  if (!force && Date.now() < snooze) return;
-  const ios = isIOS(), w = document.createElement('div'); w.className = 'payw'; w.id = 'instNag';
-  w.innerHTML = `<div class="card" role="dialog" aria-label="نزّل تطبيق GPA"><b style="font-size:20px">⚠️ نزّل تطبيق GPA علشان التنبيهات</b><p class="muted" style="font-size:14px">طلبات الاستبدال، الفواتير، والأوردرات اللي رجعت — بتوصلك إشعار على الموبايل بس لو التطبيق متنزّل.</p>
-    <ol style="display:grid;gap:8px;padding-inline-start:20px;font-size:15px">${ios ? '<li>افتح الصفحة دي من <b>Safari</b></li><li>دوس على زرار <b>المشاركة ⬆️</b> تحت</li><li>اختار <b>Add to Home Screen</b> ← <b>Add</b></li><li>افتح GPA من الشاشة الرئيسية ودوس <b>فعّل الإشعارات</b></li>' : '<li>افتح الصفحة دي من <b>Chrome</b></li><li>دوس <b>⋮</b> فوق ← <b>Install app</b> (أو Add to Home screen)</li><li>افتح GPA من الشاشة الرئيسية</li><li>دوس <b>فعّل الإشعارات</b> ← <b>Allow</b></li>'}</ol>
-    <div class="row">${INSTALL ? '<button class="btn btn-y" data-install>نزّل دلوقتي</button>' : ''}${'Notification' in window && Notification.permission === 'default' ? '<button class="btn btn-ghost" id="askNotif">🔔 فعّل الإشعارات</button>' : ''}<span class="sp"></span><button class="btn btn-ghost btn-sm" id="instLater">فكّرني بعدين</button></div></div>`;
+  // phones only. Days 1–2: «remind me later» is allowed. From day 3 it is required (no way to close it) until the app is installed.
+  if (standalone() || $('#instNag')) return;
+  const ios = isIOS(), android = /Android/i.test(navigator.userAgent); if (!ios && !android && !force) return;
+  const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar;
+  let first = 0, snooze = 0; try { first = +localStorage.getItem('gpaInstFirst') || 0; if (!first) { first = Date.now(); localStorage.setItem('gpaInstFirst', String(first)); } snooze = +localStorage.getItem('gpaInstSnooze') || 0; } catch (e) {}
+  const required = Date.now() - first >= 2 * 864e5;
+  if (!required && !force && Date.now() < snooze) return;
+  const w = document.createElement('div'); w.className = 'payw'; w.id = 'instNag'; w.setAttribute('data-noi18n', '');
+  const easy = INSTALL
+    ? `<button class="btn btn-y" data-install style="min-height:54px;font-size:17px">📲 ${T('ضيف GPA للشاشة الرئيسية', 'Add GPA to your home screen')}</button>`
+    : ios
+      ? `<div style="display:grid;gap:10px;text-align:center"><div style="font-size:15px">${T('دوس على زرار المشاركة تحت', 'Tap the Share button below')} <b style="display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--bg);border:1px solid var(--line)">⬆️</b></div><div style="font-size:15px">${T('وبعدين', 'then')} <b>Add to Home Screen ➕</b></div><div class="instArrow" aria-hidden="true">⬇️</div></div>`
+      : `<div style="font-size:15px;text-align:center">${T('من قايمة المتصفح ⋮ اختار', 'From the browser menu ⋮ choose')} <b>Add to Home screen / Install app</b></div>`;
+  w.innerHTML = `<div class="card" role="dialog" aria-modal="true" aria-label="${T('نزّل تطبيق GPA', 'Install the GPA app')}" style="display:grid;gap:14px;text-align:center"><img src="/icons/app-${(() => { const d = new Date(Date.now() + 72e5), m = d.getUTCMonth(), dd = d.getUTCDate(); return (m === 11 || (m === 0 && dd <= 7)) ? 13 : 10; })()}-180.png" alt="" width="76" height="76" style="justify-self:center;border-radius:18px"><b style="font-size:20px">${required ? T('نزّل تطبيق GPA علشان تكمّل', 'Install the GPA app to continue') : T('نزّل تطبيق GPA', 'Install the GPA app')}</b><p class="muted" style="font-size:14px;margin:0">${T('طلبات الاستبدال، الأوردرات الخطرة، الفواتير ورسايل GPA — بتوصلك إشعار على الموبايل بس لو التطبيق متنزّل.', 'Return requests, risky orders, invoices and messages from GPA reach your phone only when the app is installed.')}</p>${easy}${required ? '' : `<button class="btn btn-ghost btn-sm" id="instLater">${T('فكّرني بعدين', 'Remind me later')}</button>`}</div>`;
   document.body.appendChild(w);
 }
 // ---------------- first open of the installed app: «play & win» ----------------
@@ -976,7 +985,8 @@ async function viewReport() {
 const REPL = { confirm: a => `${a.upsells || 0} upsell · ${a.cancelled || 0} أوردر اتلغى قبل الشحن`, loyalty: a => `${a.memberOrders || 0} أوردر من أعضاء النادي`, refund: a => `${a.requests || 0} طلب · ${a.exchanges || 0} استبدال بدل استرجاع`, assistant: a => `${a.chats || 0} محادثة · ${a.orders || 0} أوردر`, flow: a => `${a.sent || 0} رسالة · ${a.recovered || 0} رجع اشترى` };
 function csv(name, rows) { const t = '﻿' + rows.map(r => r.map(v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 // ---------------- install as an app + phone notifications ----------------
-let INSTALL = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; document.querySelectorAll('[data-install]').forEach(b => b.hidden = false); });
+let INSTALL = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; document.querySelectorAll('[data-install]').forEach(b => b.hidden = false); const n = document.getElementById('instNag'); if (n) { n.remove(); installNag(true); } });
+addEventListener('appinstalled', () => { const n = document.getElementById('instNag'); if (n) n.remove(); });
 
 // installed app without notifications → ask, every time the app opens (or once a day if they chose «later»)
 function notifPop() {
@@ -1383,7 +1393,7 @@ document.addEventListener('click', async e => {
   if (t.id === 'crAsk') { $('#crRow').innerHTML = '<span style="font-size:14px">متأكد؟ هيتضاف <b class="en">500 ج.م</b> مرة واحدة على فاتورة الشهر ده.</span><button class="btn btn-y btn-sm" type="button" id="crYes">أيوه شيلها</button><button class="btn btn-ghost btn-sm" type="button" id="crNo">لأ</button>'; return; }
   if (t.id === 'crNo') { $('#crCard').outerHTML = creditCard(); return; }
   if (t.id === 'crYes') { t.disabled = true; try { await api('/hub/api/credits/remove', { method: 'POST', body: '{}' }); await refreshMe(); $('#crCard').outerHTML = creditCard(); toast('تمام ✓ المتاجر بتتحدّث لوحدها خلال دقايق'); pollNotes(); } catch (err) { toast(err.message); t.disabled = false; } return; }
-  if (t.id === 'instLater') { try { localStorage.setItem('gpaInstSnooze', String(Date.now() + 3 * 864e5)); } catch (err) {} $('#instNag').remove(); return; }
+  if (t.id === 'instLater') { try { localStorage.setItem('gpaInstSnooze', String(Date.now() + 864e5)); } catch (err) {} $('#instNag').remove(); return; }
   if (t.id === 'obDone') { try { await api('/hub/api/settings', { method: 'PUT', body: JSON.stringify({ onboardDone: true }) }); } catch (err) {} await refreshMe(); location.hash = '#overview'; return; }
   if (t.id === 'payNow') { t.disabled = true; try { const j = await api('/hub/api/pay', { method: 'POST', body: '{}' }); if (j.url) { location.href = j.url; return; } if (j.simulate) return paySim(j); } catch (err) { toast(err.message); } t.disabled = false; return; }
   if (t.dataset.closePay != null) { t.closest('.payw').remove(); history.replaceState(null, '', location.pathname + location.hash); return; }
