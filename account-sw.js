@@ -1,6 +1,6 @@
 // GPA brand portal as an installed app: keeps the shell for offline starts and opens the right screen from a notification.
 // The API is never cached — numbers always come fresh from the GPA server.
-const CACHE = 'gpa-account-v41';
+const CACHE = 'gpa-account-v42';
 const SHELL = ['/account.html', '/site.css', '/gpa-logo.png', '/app-icon-512.png', '/app-icon-192.png', '/app-icon-180.png', '/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -19,6 +19,7 @@ self.addEventListener('push', e => {
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   const link = (e.notification.data && e.notification.data.link) || '#notes';
+  if (/^https:\/\//.test(String(link))) return e.waitUntil(self.clients.openWindow(link)); // e.g. follow us on Instagram
   const url = '/account.html' + (String(link).startsWith('#') ? link : '');
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => { const c = cs.find(x => x.url.includes('/account.html')); if (c) { c.navigate(url); return c.focus(); } return self.clients.openWindow(url); }));
 });
