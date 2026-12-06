@@ -556,7 +556,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(async () => { if (ME && ME.status !== 'pending') { installNag(); if (!$('#instNag')) { if (await xmasPop()) return; notifPop() || followPop(); } welcomeApp(); if (location.hash === '#follow') followPop(true); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 60000);
+  setTimeout(async () => { if (ME && ME.status !== 'pending') { installNag(); if (!$('#instNag')) { if (await xmasPop()) return; notifPop() || followPop(); } welcomeApp(); if (location.hash === '#follow') followPop(true); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
@@ -1208,6 +1208,8 @@ function gpaVoice(f, t, d, vol, o) {
   lp.connect(g); g.connect(GPA_OUT); g.connect(GPA_REV);
 }
 const GPA_SND = { refund: 'refund', shield: 'risk', flow_error: 'risk', invoice: 'invoice', plan: 'invoice', gpa: 'gpa', report: 'money' };
+// browsers keep audio muted until the person taps once — unlock it on the first tap/key so later alerts can ring
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, function unlockSnd() { try { const c = gpaAudio(); if (c) { const o = c.createOscillator(), g = c.createGain(); g.gain.value = 0.0001; o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.02); } } catch (e) {} ['pointerdown', 'keydown', 'touchstart'].forEach(x => document.removeEventListener(x, unlockSnd, true)); }, true));
 function chaChing(force, kind) {
   try { if (!force && localStorage.getItem('gpa-sound') === 'off') return; } catch (e) {}
   if (!gpaAudio()) return;
@@ -1225,7 +1227,7 @@ async function pollNotes(first) {
   try {
     const j = await api('/hub/api/notes'); NOTES = j.notes || []; setBadge('#bNote', j.unread);
     const top = NOTES.find(n => !n.read); const newest = NOTES.length ? NOTES[0].id : 0;
-    if (newest > NSEEN && !first) { const fresh = NOTES.filter(n => n.id > NSEEN && !n.read); fresh.slice(0, 3).forEach(sysNotify); if (fresh.length) chaChing(false, fresh[0].kind); }
+    if (newest > NSEEN && !first) { const fresh = NOTES.filter(n => n.id > NSEEN && !n.read); fresh.slice(0, 3).forEach(sysNotify); if (fresh.length) { chaChing(false, fresh[0].kind); if (fresh.some(n => n.kind === 'refund') && location.hash.slice(1).startsWith('requests')) { try { viewRequests(); } catch (x) {} } } }
     if (top && newest > NSEEN && !first && location.hash.slice(1) !== 'notes') { MTIPS = [`<b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b><br>${esc(top.body)}`]; }
     else if (top && first && top.important) { MTIPS = [`عندك ${j.unread} تنبيه جديد — أهمهم: <b style="display:inline;color:var(--ink);font-size:14px">${esc(top.title)}</b>`].concat(mascotTips(MTAB || 'overview')); }
     NSEEN = Math.max(NSEEN, newest);
