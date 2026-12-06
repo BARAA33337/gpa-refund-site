@@ -1338,12 +1338,12 @@ async function viewAnalytics() {
   $('#main').innerHTML = '<div class="skel"></div>'; let j;
   try { j = await api('/hub/api/analytics?days=' + ANA_DAYS); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   const N = n => Number(n || 0).toLocaleString('en-US'), c = j.cur || {}, p = j.prev || {}, ch = (a, b) => { a = Number(a || 0); b = Number(b || 0); if (!b) return ''; const d = Math.round((a - b) / b * 100); return `<small style="color:${d >= 0 ? '#3ecf8e' : '#ff6b6b'}">${d >= 0 ? '↑' : '↓'} ${Math.abs(d)}%</small>`; };
-  const conv = c.sessions ? (j.orders && j.orders.n != null ? Math.round(j.orders.n / c.sessions * 1000) / 10 : null) : null;
+  const conv = c.sessions ? (j.orders && j.orders.n != null ? Math.min(100, Math.round(j.orders.n / c.sessions * 1000) / 10) : null) : null;
   const max = Math.max(1, ...j.daily.map(d => d.visitors)), hmax = Math.max(1, ...j.hours.map(x => x.n)), smax = Math.max(1, ...j.sources.map(x => x.n));
   const SRC = { direct: SX('مباشر', 'Direct'), instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', google: 'Google', whatsapp: 'WhatsApp', gpa: 'GPA' };
   const funnel = [[SX('زوار', 'Sessions'), c.sessions], [SX('شافوا منتج', 'Viewed a product'), c.pviews ? Math.min(c.sessions, c.pviews) : 0], [SX('ضافوا للسلة', 'Added to cart'), c.carts], [SX('راحوا للدفع', 'Reached checkout'), c.checkouts], [SX('اشتروا', 'Ordered'), j.orders ? j.orders.n : null]];
   $('#main').innerHTML = `<div data-noi18n><div class="row"><div><h1>📈 ${SX('أرقام متجرك', 'Your store analytics')}</h1><p class="muted">${SX('مين بيزور متجرك، جاي منين، وبيعمل إيه.', 'Who visits your store, where they come from and what they do.')} ${j.live ? `<b style="color:#3ecf8e">● ${N(j.live)} ${SX('على المتجر دلوقتي', 'on the store now')}</b>` : ''}</p></div>
-  <div class="seg" style="display:flex;gap:6px">${[1, 7, 30, 90].map(d => `<button class="btn btn-sm ${d === ANA_DAYS ? 'btn-y' : 'btn-ghost'}" data-anad="${d}">${d === 1 ? SX('النهارده', 'Today') : d + SX(' يوم', 'd')}</button>`).join('')}</div></div>
+  <div style="display:flex;gap:6px;flex-wrap:wrap">${[1, 7, 30, 90].map(d => `<button class="btn btn-sm ${d === ANA_DAYS ? 'btn-y' : 'btn-ghost'}" data-anad="${d}">${d === 1 ? SX('النهارده', 'Today') : d + SX(' يوم', 'd')}</button>`).join('')}</div></div>
   ${!j.placed && !c.sessions ? `<div class="card" style="margin-bottom:14px">⏳ ${SX('بنركّب التتبع على متجرك — الأرقام هتبدأ تظهر خلال ساعات من أول زيارة.', 'We are adding tracking to your store — numbers start showing within hours of the first visit.')}</div>` : ''}
   <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:14px">
    <div class="card"><small class="muted">${SX('زوار', 'Visitors')}</small><div class="val en">${N(c.visitors)}</div>${ch(c.visitors, p.visitors)}</div>
