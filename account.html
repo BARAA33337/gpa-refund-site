@@ -458,7 +458,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#whatsapp" data-tab="whatsapp" id="tWa" hidden><i>💬</i><span>واتساب</span><span class="bdg" id="bWa" hidden></span></a>
     <a class="tab" href="#members" data-tab="members" data-need="loyalty"><i>💳</i><span>أعضاء النادي</span></a>
     <a class="tab" href="#flows" data-tab="flows" data-need="flow"><i>⚡</i><span>GPA Flow</span></a>
-    <a class="tab" href="#analytics" data-tab="analytics"><i>📈</i><span>Analytics</span><span class="beta">BETA</span></a>
+    <a class="tab" href="#analytics" data-tab="analytics"><i>📈</i><span>Analytics</span></a>
     <a class="tab" href="#boost" data-tab="boost" id="tBoost" hidden><i>🚀</i><span>GPA Boost</span><span class="beta">BETA</span></a>
     <a class="tab" href="#campaigns" data-tab="campaigns"><i>📣</i><span>Campaigns</span></a>
     <a class="tab" href="#assistant" data-tab="assistant" data-need="assistant"><i>🤖</i><span>المساعد</span></a>
@@ -836,7 +836,7 @@ const alertBox = m => { $('#main').insertAdjacentHTML('afterbegin', `<p class="e
 
 // ---------------- apps & plans ----------------
 let PICK = null;
-const SYSAPPS = [['refund', 'RF', 'GPA Refund', 'صفحة الاستبدال والاسترجاع على متجرك', 'The exchange & return page on your store'], ['size', 'SZ', 'GPA Size', 'العميل يعرف مقاسه من طوله ووزنه', 'Customers find their size from height and weight'], ['loyalty', 'LY', 'GPA Loyalty', 'النقاط والكارت ونادي الأعضاء', 'Points, the club card and members'], ['assistant', 'AI', 'GPA Assistant', 'المساعد اللي بيرد على عملائك', 'The assistant that answers your customers'], ['flow', '⚡', 'GPA Flow', 'الإيميلات الأوتوماتيك (سلة متروكة، عيد ميلاد…)', 'Automatic emails (abandoned cart, birthday…)'], ['plus', '🛡️', 'GPA Shield + Reviews', 'فحص الأوردرات الكاش والتقييمات', 'COD order checks and reviews'], ['boost', 'BS', 'GPA Boost · BETA', 'عداد العرض، باقي قطع قليلة، بيتشتروا مع بعض، خصم القطع، الطلب المسبق', 'Sale countdown, low stock, bought together, multi-buy discount, pre-order'], ['analytics', 'AN', 'GPA Analytics · BETA', 'زوار متجرك ومصادرهم والمنتجات اللي بيتفرجوا عليها', 'Your store visitors, sources and most viewed products']];
+const SYSAPPS = [['refund', 'RF', 'GPA Refund', 'صفحة الاستبدال والاسترجاع على متجرك', 'The exchange & return page on your store'], ['size', 'SZ', 'GPA Size', 'العميل يعرف مقاسه من طوله ووزنه', 'Customers find their size from height and weight'], ['loyalty', 'LY', 'GPA Loyalty', 'النقاط والكارت ونادي الأعضاء', 'Points, the club card and members'], ['assistant', 'AI', 'GPA Assistant', 'المساعد اللي بيرد على عملائك', 'The assistant that answers your customers'], ['flow', '⚡', 'GPA Flow', 'الإيميلات الأوتوماتيك (سلة متروكة، عيد ميلاد…)', 'Automatic emails (abandoned cart, birthday…)'], ['plus', '🛡️', 'GPA Shield + Reviews', 'فحص الأوردرات الكاش والتقييمات', 'COD order checks and reviews'], ['boost', 'BS', 'GPA Boost · BETA', 'عداد العرض، باقي قطع قليلة، بيتشتروا مع بعض، خصم القطع، الطلب المسبق', 'Sale countdown, low stock, bought together, multi-buy discount, pre-order'], ['analytics', 'AN', 'GPA Analytics', 'زوار متجرك ومصادرهم والمنتجات اللي بيتفرجوا عليها', 'Your store visitors, sources and most viewed products']];
 const isEn = () => document.documentElement.lang === 'en', SX = (ar, en) => isEn() ? en : ar;
 function sysPlanHtml() {
   const P = ME.sysPlan; if (!P) return '';
@@ -1192,7 +1192,7 @@ async function viewRequests() {
     <div style="display:grid;gap:12px">${(j.requests || []).map(card).join('') || `<div class="card muted">${RQST === 'new' ? 'مفيش طلبات مستنية — كله تمام 👌' : 'مفيش طلبات هنا.'}</div>`}</div>`;
 }
 // ---------------- notifications ----------------
-const NK = { shield: '🛡️', reviews: '⭐', stock: '🔔', refund: '📦', flow: '⚡', flow_error: '⚠️', assistant: '🤖', billing: '🧾', invoice: '💳', report: '📊', plan: '✅', gpa: '📣' };
+const NK = { shield: '🛡️', reviews: '⭐', stock: '🔔', refund: '📦', flow: '⚡', flow_error: '⚠️', assistant: '🤖', billing: '🧾', invoice: '💳', report: '📊', plan: '✅', gpa: '📣', insight: '💡', gift: '🎁' };
 let NOTES = [], NSEEN = 0;
 function setBadge(sel, n) { const b = $(sel); if (!b) return; b.hidden = !n; b.textContent = n > 99 ? '99+' : n; }
 const ago = t => { const m = Math.round((Date.now() - new Date(t)) / 6e4); return m < 1 ? 'دلوقتي' : m < 60 ? `من ${m} دقيقة` : m < 1440 ? `من ${Math.round(m / 60)} ساعة` : `من ${Math.round(m / 1440)} يوم`; };
@@ -1348,7 +1348,7 @@ async function viewAnalytics() {
   const max = Math.max(1, ...j.daily.map(d => d.visitors)), hmax = Math.max(1, ...j.hours.map(x => x.n)), smax = Math.max(1, ...j.sources.map(x => x.n));
   const SRC = { direct: SX('مباشر', 'Direct'), instagram: 'Instagram', facebook: 'Facebook', tiktok: 'TikTok', google: 'Google', whatsapp: 'WhatsApp', gpa: 'GPA' };
   const funnel = [[SX('زوار', 'Sessions'), c.sessions], [SX('شافوا منتج', 'Viewed a product'), c.psessions != null ? c.psessions : (c.pviews ? Math.min(c.sessions, c.pviews) : 0)], [SX('ضافوا للسلة', 'Added to cart'), c.carts], [SX('راحوا للدفع', 'Reached checkout'), c.checkouts], [SX('اشتروا', 'Ordered'), j.orders ? j.orders.n : null]];
-  $('#main').innerHTML = `<div data-noi18n><div class="row"><div><h1>📈 ${SX('أرقام متجرك', 'Your store analytics')} <span class="beta">BETA</span></h1><p class="muted">${SX('مين بيزور متجرك، جاي منين، وبيعمل إيه.', 'Who visits your store, where they come from and what they do.')} ${j.live ? `<b style="color:#3ecf8e">● ${N(j.live)} ${SX('على المتجر دلوقتي', 'on the store now')}</b>` : ''}</p></div>
+  $('#main').innerHTML = `<div data-noi18n><div class="row"><div><h1>📈 ${SX('أرقام متجرك', 'Your store analytics')}</h1><p class="muted">${SX('مين بيزور متجرك، جاي منين، وبيعمل إيه.', 'Who visits your store, where they come from and what they do.')} ${j.live ? `<b style="color:#3ecf8e">● ${N(j.live)} ${SX('على المتجر دلوقتي', 'on the store now')}</b>` : ''}</p></div>
   <div style="display:flex;gap:6px;flex-wrap:wrap">${[1, 7, 30, 90].map(d => `<button class="btn btn-sm ${d === ANA_DAYS ? 'btn-y' : 'btn-ghost'}" data-anad="${d}">${d === 1 ? SX('النهارده', 'Today') : d + SX(' يوم', 'd')}</button>`).join('')}</div></div>
   ${!j.placed && !c.sessions ? `<div class="card" style="margin-bottom:14px">⏳ ${SX('بنركّب التتبع على متجرك — الأرقام هتبدأ تظهر خلال ساعات من أول زيارة.', 'We are adding tracking to your store — numbers start showing within hours of the first visit.')}</div>` : ''}
   ${(j.tips || []).length ? `<div class="card" style="margin-bottom:14px;border:1px solid rgba(255,222,89,.35)"><b>💡 ${SX('نعمل إيه دلوقتي؟', 'What to do next')}</b><div style="display:grid;gap:10px;margin-top:10px">${j.tips.map(t => `<div style="display:flex;gap:10px;align-items:flex-start"><span style="font-size:20px">${t.ic}</span><span style="flex:1;line-height:1.7">${esc(SX(t.ar, t.en))}</span>${t.go ? `<a class="btn btn-ghost btn-sm" href="${t.go}">${SX('روح', 'Go')} →</a>` : ''}</div>`).join('')}</div></div>` : ''}
