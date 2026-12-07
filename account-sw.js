@@ -1,6 +1,6 @@
 // GPA brand portal as an installed app: keeps the shell for offline starts and opens the right screen from a notification.
 // The API is never cached — numbers always come fresh from the GPA server.
-const CACHE = 'gpa-account-v51';
+const CACHE = 'gpa-account-v52';
 const SHELL = ['/account.html', '/site.css', '/gpa-logo.png', '/app-icon-512.png', '/app-icon-192.png', '/app-icon-180.png', '/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
