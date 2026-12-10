@@ -250,5 +250,5 @@ footer a:hover{text-decoration:underline}
 
 /* menu: one line on every width */
 .nav-links a{white-space:nowrap}
-@media (min-width:901px) and (max-width:1380px){.nav-links a{padding:8px 9px;font-size:14px}.nav-links li:has(a[href*="wa.me"]),.nav-links li:has(a[href="/#how"]){display:none}}
-@media (min-width:901px) and (max-width:1120px){.nav-links li:has(a[href*="login=1"]),.nav-links li:has(a[href="/#faq"]){display:none}}
+@media (min-width:981px) and (max-width:1380px){.nav-links a{padding:8px 9px;font-size:14px}.nav-links li:has(a[href*="wa.me"]),.nav-links li:has(a[href="/#how"]){display:none}}
+@media (min-width:981px) and (max-width:1120px){.nav-links li:has(a[href*="login=1"]),.nav-links li:has(a[href="/#faq"]){display:none}}
