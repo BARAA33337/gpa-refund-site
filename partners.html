@@ -9,6 +9,7 @@
 <meta property="og:description" content="جيب براندات لـ GPA System وخد 30% من اشتراكهم كل شهر طول ما هم مشتركين.">
 <meta name="theme-color" content="#FFDE59">
 <link rel="icon" href="/favicon.ico">
+<link rel="manifest" href="/partners-manifest.json"><link rel="apple-touch-icon" href="/app-icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="GPA Partners">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/site.css">
@@ -50,6 +51,10 @@ textarea{min-height:80px}
 .hide{display:none!important}
 .muted{color:var(--mut)}.en{font-family:Inter,sans-serif;direction:ltr;unicode-bidi:isolate}
 .lb .me{background:#fff9dc;border-radius:10px;padding-inline:8px}
+.bell{position:relative}.bell i{position:absolute;top:-6px;inset-inline-end:-6px;background:#e53935;color:#fff;border-radius:999px;font-style:normal;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 4px}
+.msg-it{padding:14px 0;border-bottom:1px solid #f0f0f0}.msg-it:last-child{border:0}.msg-it.new b::before{content:"●";color:#e53935;margin-inline-end:6px}.msg-it p{margin:6px 0 0;white-space:pre-line;line-height:1.8;font-size:14px}.msg-it small{color:var(--mut)}
+.ipop{position:fixed;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:end center;z-index:99;padding:16px}.ipop>div{background:#fff;border-radius:22px;max-width:420px;width:100%;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.3);text-align:center}.ipop img{width:72px;height:72px;border-radius:18px}.ipop h3{margin:12px 0 6px;font-size:20px}.ipop p{color:var(--mut);margin:0 0 14px;line-height:1.7;font-size:14px}.ipop ol{text-align:start;line-height:1.9;font-size:14px;margin:0 0 14px;padding-inline-start:20px}
+@media(min-width:700px){.ipop{place-items:center}}
 </style>
 <script>(function(){try{var q=new URLSearchParams(location.search),r=(q.get('ref')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(r)localStorage.setItem('gpaRef',JSON.stringify({c:r,t:Date.now()}))}catch(e){}})();</script>
 </head>
@@ -106,7 +111,7 @@ textarea{min-height:80px}
 
 <!-- ============ PARTNER ============ -->
 <section id="dash" class="hide">
-  <div class="top"><h1><span data-en="Hi">أهلًا</span> <span id="dName"></span><span class="lv" id="dLv"></span></h1><button class="btn ghost sm" id="bOut"><span data-en="Log out">خروج</span></button></div>
+  <div class="top"><h1><span data-en="Hi">أهلًا</span> <span id="dName"></span><span class="lv" id="dLv"></span></h1><span style="display:flex;gap:8px"><button class="btn ghost sm bell" id="bBell" type="button">🔔<i id="bBellN" class="hide">0</i></button><button class="btn ghost sm" id="bApp" type="button"><span data-en="📲 Get the app">📲 حمّل الأبلكيشن</span></button><button class="btn ghost sm" id="bOut"><span data-en="Log out">خروج</span></button></span></div>
   <div class="linkbox"><b data-en="Your link:">لينكك:</b><code id="dLink"></code><button class="btn y sm" id="bCopy"><span data-en="Copy">نسخ</span></button><a class="btn sm" id="bWa" target="_blank" rel="noopener" style="background:#25D366"><span data-en="WhatsApp">واتساب</span></a></div>
   <div class="stats">
     <div class="stat"><small data-en="Visits from your link">زيارات من لينكك</small><div id="sClicks">0</div></div>
@@ -116,6 +121,7 @@ textarea{min-height:80px}
   </div>
   <div class="card" style="margin-bottom:16px"><h2 data-en="Your level">مستواك</h2><div id="dLevel"></div></div>
   <div class="tabs" id="tabs"><button data-t="brands" class="on" data-en="My brands">براندات بتاعتي</button><button data-t="pitch" data-en="What to tell brands">تقول إيه للبراند</button><button data-t="tasks" data-en="Tasks">المهام</button><button data-t="earn" data-en="My earnings">أرباحي</button><button data-t="lb" data-en="Leaderboard">الترتيب</button><button data-t="pay" data-en="Payout">طريقة القبض</button></div>
+  <div class="card hide" data-p="msgs"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 style="margin:0" data-en="Messages from GPA">رسايل من GPA</h2><button class="btn y sm hide" id="bPush" type="button"><span data-en="🔔 Turn on notifications">🔔 فعّل الإشعارات</span></button></div><div id="pMsgs" style="margin-top:10px"></div></div>
   <div class="card" data-p="brands"><h2 data-en="Brands that came through you">البراندات اللي جت من طرفك</h2><div id="pBrands"></div></div>
   <div class="card hide" data-p="pitch"><h2 data-en="How to explain GPA System">إزاي تشرح GPA System</h2><div id="pPitch"></div></div>
   <div class="card hide" data-p="tasks"><h2 data-en="Your tasks">مهامك</h2><p class="muted" style="margin-top:-6px" data-en="Steps that get you to your first brand faster.">خطوات بتوصلك لأول براند أسرع.</p><div id="pTasks"></div></div>
@@ -132,6 +138,10 @@ textarea{min-height:80px}
   </div>
 </section>
 </main>
+<div class="ipop hide" id="iPop"><div><img src="/app-icon-192.png" alt=""><h3 data-en="Get the GPA Partners app">حمّل أبلكيشن GPA Partners</h3><p data-en="Your link, your brands and your earnings on your phone — and a notification the moment a brand pays or we send you a message.">لينكك وبرانداتك وأرباحك على موبايلك — وإشعار أول ما براند يدفع أو نبعتلك رسالة.</p>
+<div id="iAnd"><button class="btn y" id="iGo" type="button" style="width:100%"><span data-en="Install the app">نزّل الأبلكيشن</span></button></div>
+<ol id="iIos" class="hide"><li data-en="Tap the Share button ⬆️ at the bottom of Safari">اضغط زرار المشاركة ⬆️ تحت في Safari</li><li data-en="Choose “Add to Home Screen”">اختار «Add to Home Screen»</li><li data-en="Tap “Add” — the app appears on your phone">اضغط «Add» — الأبلكيشن هيظهر على موبايلك</li></ol>
+<button class="btn ghost" id="iNo" type="button" style="width:100%;margin-top:8px"><span data-en="Later">بعدين</span></button></div></div>
 <script>
 (function(){
 var LANG=(function(){try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){localStorage.setItem('gpaPLang',q);return q}return localStorage.getItem('gpaPLang')||(/^en/i.test(navigator.language||'')&&!/^ar/i.test(navigator.language||'')?'ar':'ar')}catch(e){return 'ar'}})(),EN=LANG==='en';
@@ -155,7 +165,7 @@ $('#bOut').onclick=function(){call('/logout',{method:'POST'}).catch(function(){}
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('[data-p]').forEach(function(p){p.classList.toggle('hide',p.dataset.p!==b.dataset.t)})}});
 var ST={signed:[L('سجّل','Signed up'),'chip'],installed:[L('اتركّب','Installed'),'chip installed'],trial:[L('فترة تجربة','On trial'),'chip trial'],paid:[L('بيدفع ✓','Paying ✓'),'chip paid']};
 function load(){if(!tok)return;call('/me').then(function(d){
-  $('#guest').classList.add('hide');$('#dash').classList.remove('hide');
+  $('#guest').classList.add('hide');$('#dash').classList.remove('hide');loadMsgs();setTimeout(function(){showInstall(false)},2500);if(location.hash==='#msgs')setTimeout(openMsgs,600);
   $('#dName').textContent=d.me.name||d.me.username;$('#dLv').textContent=d.level.name+' · '+d.level.pct+'%';$('#dLink').textContent=d.me.link;
   $('#bCopy').onclick=function(){navigator.clipboard.writeText(d.me.link).then(function(){$('#bCopy').textContent=L('✓ اتنسخ','✓ Copied')})};
   $('#bWa').href='https://wa.me/?text='+encodeURIComponent((d.pitch.messages||[])[0]||d.me.link);
@@ -172,6 +182,25 @@ function load(){if(!tok)return;call('/me').then(function(d){
   var sw=function(){var c=F.method.value==='credit';$('#payC').classList.toggle('hide',!c);$('#payH').classList.toggle('hide',c);$('#payNote').textContent=c?L('أرباحك هتتخصم من فاتورة اشتراك البراند بتاعك في GPA بدل ما تتصرف فلوس.','Your earnings come off your brand\'s GPA invoice instead of being paid out.'):L('بنصرف المستحق كل شهر على ','We pay what you\'re owed every month by ')+(F.method.value==='wallet'?L('المحفظة','wallet'):'InstaPay')+'.'};F.method.onchange=sw;sw();
 }).catch(function(x){if(x.status===401){tok='';localStorage.removeItem('gpaPartner')}})}
 $('#fPay').onsubmit=function(e){e.preventDefault();var f=this;call('/payout',{method:'PUT',body:{method:f.method.value,handle:f.handle.value,brandEmail:f.brandEmail.value}}).then(function(){msg('#mPay',L('✓ اتحفظ','✓ Saved'),true)}).catch(function(x){msg('#mPay',x.message)})};
+
+/* ---- app install popup ---- */
+var dip=null,stand=window.matchMedia&&matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();dip=e});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/partners-sw.js',{scope:'/partners'}).catch(function(){});
+function showInstall(force){if(stand)return;if(!force){try{var t=+localStorage.getItem('gpaPInst')||0;if(Date.now()-t<5*864e5)return}catch(e){}}
+  $('#iIos').classList.toggle('hide',!ios);$('#iAnd').classList.toggle('hide',ios&&!dip);$('#iPop').classList.remove('hide')}
+$('#iNo').onclick=function(){$('#iPop').classList.add('hide');try{localStorage.setItem('gpaPInst',Date.now())}catch(e){}};
+$('#iGo').onclick=function(){if(dip){dip.prompt();dip.userChoice.then(function(){dip=null;$('#iPop').classList.add('hide')})}else{alert(L('من قائمة المتصفح (⋮) اختار «Install app» أو «Add to Home screen».','From your browser menu (⋮) choose “Install app” or “Add to Home screen”.'))}};
+$('#bApp').onclick=function(){showInstall(true)};if(stand)$('#bApp').classList.add('hide');
+/* ---- messages + notifications ---- */
+var MS=[];function loadMsgs(){if(!tok)return;call('/messages').then(function(j){MS=j.list||[];var n=j.unread||0;['#bBellN','#tMsgN'].forEach(function(x){$(x).textContent=n;$(x).classList.toggle('hide',!n)});
+  $('#pMsgs').innerHTML=MS.length?MS.map(function(m){return '<div class="msg-it'+(m.read?'':' new')+'"><b>'+esc(m.title)+'</b> <small>· '+esc(new Date(m.at).toLocaleDateString(EN?'en-GB':'ar-EG',{day:'numeric',month:'short'}))+'</small><p>'+esc(m.body)+'</p>'+(m.link&&/^https?:/.test(m.link)?'<a class="btn sm" style="margin-top:8px" target="_blank" rel="noopener" href="'+esc(m.link)+'">'+L('افتح','Open')+'</a>':'')+'</div>'}).join(''):'<p class="muted">'+L('لسه مفيش رسايل.','No messages yet.')+'</p>'})}
+function openMsgs(){document.querySelector('#tabs [data-t="msgs"]').click();var ids=MS.filter(function(m){return !m.read}).map(function(m){return m.id});if(ids.length)call('/messages/read',{method:'POST',body:{ids:ids}}).then(function(){setTimeout(loadMsgs,800)})}
+$('#bBell').onclick=openMsgs;document.querySelector('#tabs [data-t="msgs"]').addEventListener('click',function(){var ids=MS.filter(function(m){return !m.read}).map(function(m){return m.id});if(ids.length)call('/messages/read',{method:'POST',body:{ids:ids}}).then(function(){setTimeout(loadMsgs,800)})});
+function pushOK(){return 'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window}
+if(pushOK()&&Notification.permission!=='granted')$('#bPush').classList.remove('hide');
+$('#bPush').onclick=function(){if(!pushOK())return;Notification.requestPermission().then(function(p){if(p!=='granted')return;return Promise.all([call('/push-key'),navigator.serviceWorker.register('/partners-sw.js',{scope:'/partners'}).then(function(){return navigator.serviceWorker.ready})]).then(function(r){var k=r[0].key;if(!k)return;var raw=atob(k.replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-k.length%4)%4)),arr=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)arr[i]=raw.charCodeAt(i);
+  return r[1].pushManager.subscribe({userVisibleOnly:true,applicationServerKey:arr})}).then(function(sub){if(sub)return call('/push/subscribe',{method:'POST',body:{sub:sub.toJSON()}}).then(function(){$('#bPush').classList.add('hide');alert(L('✓ الإشعارات اشتغلت','✓ Notifications are on'))})})}).catch(function(e){alert(e.message)})};
 load();
 })();
 </script>
