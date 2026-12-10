@@ -54,7 +54,7 @@ textarea{min-height:80px}
 <script>(function(){try{var q=new URLSearchParams(location.search),r=(q.get('ref')||'').replace(/[^A-Za-z0-9]/g,'').toUpperCase();if(r)localStorage.setItem('gpaRef',JSON.stringify({c:r,t:Date.now()}))}catch(e){}})();</script>
 </head>
 <body>
-<header class="nav"><div class="wrap"><a class="logo" href="/" aria-label="GPA"><img src="/gpa-logo.png" alt="" width="36" height="36">GPA</a><ul class="nav-links"><li><a href="/#system">GPA System</a></li><li><a href="/#pricing">الأسعار</a></li><li><a href="/partners.html">GPA Partners</a></li></ul><a class="btn btn-y btn-sm" href="#fApply">قدّم كـ Partner</a></div></header>
+<header class="nav"><div class="wrap"><a class="logo" href="/" aria-label="GPA"><img src="/gpa-logo.png" alt="" width="36" height="36">GPA</a><ul class="nav-links"><li><a href="/#system">GPA System</a></li><li data-en="<a href=&quot;/#pricing&quot;>Pricing</a>"><a href="/#pricing">الأسعار</a></li><li><a href="/partners.html">GPA Partners</a></li></ul><button class="btn btn-ghost btn-sm" id="bLang" type="button" style="margin-inline-end:8px">English</button><a class="btn btn-y btn-sm" href="#fApply"><span data-en="Apply as a partner">قدّم كـ Partner</span></a></div></header>
 <main class="pw" id="main">
 
 <!-- ============ GUEST ============ -->
@@ -62,71 +62,71 @@ textarea{min-height:80px}
   <div class="hero">
     <div>
       <span class="tag">GPA Partners 🤝</span>
-      <h1>جيب براند لـ GPA System<br>واكسب <em>30%</em> كل شهر</h1>
-      <p>أي براند يشترك من لينكك بيبقى بتاعك. بتاخد نسبة من اشتراكه <b>كل شهر</b> طول ما هو مشترك — مش مرة واحدة.</p>
-      <p class="muted" style="color:#9a9a9a">أول براند بيفتحلك البرنامج (من غير عمولة)، ومن تاني براند بتبدأ تكسب.</p>
+      <h1 data-en="Bring brands to GPA System<br>and earn <em>30%</em> every month">جيب براند لـ GPA System<br>واكسب <em>30%</em> كل شهر</h1>
+      <p data-en="Any brand that subscribes through your link is yours. You earn a share of its subscription <b>every month</b> for as long as it stays — not just once.">أي براند يشترك من لينكك بيبقى بتاعك. بتاخد نسبة من اشتراكه <b>كل شهر</b> طول ما هو مشترك — مش مرة واحدة.</p>
+      <p class="muted" style="color:#9a9a9a" data-en="Your first brand unlocks the program (no commission); from your second brand you start earning.">أول براند بيفتحلك البرنامج (من غير عمولة)، ومن تاني براند بتبدأ تكسب.</p>
       <div class="levels" id="lvls"></div>
     </div>
     <div class="psteps">
-      <div><b>1</b><span>قدّم بيوزرنيم وإيميل — فريق GPA بيراجع طلبك ويوافق.</span></div>
-      <div><b>2</b><span>بتاخد لينك خاص بيك + رسايل جاهزة وشرح للسيستم تبعته للبراندات.</span></div>
-      <div><b>3</b><span>البراند يشترك من لينكك ← تتابعه خطوة بخطوة في حسابك.</span></div>
-      <div><b>4</b><span>تقبض كل شهر على InstaPay / محفظة، أو كرصيد في اشتراكك في GPA.</span></div>
+      <div><b>1</b><span data-en="Apply with a username and email — the GPA team reviews and approves you.">قدّم بيوزرنيم وإيميل — فريق GPA بيراجع طلبك ويوافق.</span></div>
+      <div><b>2</b><span data-en="You get your own link, ready-made messages and an explanation of the system to send brands.">بتاخد لينك خاص بيك + رسايل جاهزة وشرح للسيستم تبعته للبراندات.</span></div>
+      <div><b>3</b><span data-en="A brand subscribes through your link → you follow it step by step in your account.">البراند يشترك من لينكك ← تتابعه خطوة بخطوة في حسابك.</span></div>
+      <div><b>4</b><span data-en="Get paid monthly by InstaPay or wallet, or as credit on your own GPA subscription.">تقبض كل شهر على InstaPay / محفظة، أو كرصيد في اشتراكك في GPA.</span></div>
     </div>
   </div>
   <div class="grid2">
     <div class="card">
-      <h2>قدّم دلوقتي</h2>
+      <h2 data-en="Apply now">قدّم دلوقتي</h2>
       <form id="fApply">
-        <label>اليوزرنيم (إنجليزي)</label><input name="username" required placeholder="ahmed_k" dir="ltr" autocomplete="username">
-        <label>الإيميل (يفضل Gmail)</label><input name="email" type="email" required placeholder="you@gmail.com" dir="ltr" autocomplete="email">
-        <label>اسمك</label><input name="name" required autocomplete="name">
-        <label>رقم الموبايل</label><input name="phone" required inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel">
-        <label>تعرف براندات؟ هتجيبهم إزاي؟ (اختياري)</label><textarea name="about" maxlength="500"></textarea>
-        <button class="btn y" style="margin-top:14px;width:100%">ابعت الطلب</button>
+        <label data-en="Username (English)">اليوزرنيم (إنجليزي)</label><input name="username" required placeholder="ahmed_k" dir="ltr" autocomplete="username">
+        <label data-en="Email (Gmail preferred)">الإيميل (يفضل Gmail)</label><input name="email" type="email" required placeholder="you@gmail.com" dir="ltr" autocomplete="email">
+        <label data-en="Your name">اسمك</label><input name="name" required autocomplete="name">
+        <label data-en="Mobile number">رقم الموبايل</label><input name="phone" required inputmode="numeric" placeholder="01xxxxxxxxx" dir="ltr" autocomplete="tel">
+        <label data-en="Do you know brands? How will you bring them? (optional)">تعرف براندات؟ هتجيبهم إزاي؟ (اختياري)</label><textarea name="about" maxlength="500"></textarea>
+        <button class="btn y" style="margin-top:14px;width:100%"><span data-en="Send application">ابعت الطلب</span></button>
         <div class="msg" id="mApply"></div>
       </form>
     </div>
     <div class="card">
-      <h2>عندك حساب؟ ادخل</h2>
+      <h2 data-en="Have an account? Log in">عندك حساب؟ ادخل</h2>
       <form id="fLogin">
-        <label>الإيميل أو اليوزرنيم</label><input name="email" required dir="ltr" autocomplete="email">
-        <button class="btn" style="margin-top:14px;width:100%">ابعتلي كود الدخول</button>
+        <label data-en="Email or username">الإيميل أو اليوزرنيم</label><input name="email" required dir="ltr" autocomplete="email">
+        <button class="btn" style="margin-top:14px;width:100%"><span data-en="Email me a login code">ابعتلي كود الدخول</span></button>
         <div class="msg" id="mLogin"></div>
       </form>
       <form id="fCode" class="hide">
-        <label>الكود اللي وصلك على الإيميل</label><input name="code" required inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code" style="font-size:22px;letter-spacing:.3em;text-align:center">
-        <button class="btn y" style="margin-top:14px;width:100%">ادخل</button>
+        <label data-en="The code we emailed you">الكود اللي وصلك على الإيميل</label><input name="code" required inputmode="numeric" maxlength="6" dir="ltr" autocomplete="one-time-code" style="font-size:22px;letter-spacing:.3em;text-align:center">
+        <button class="btn y" style="margin-top:14px;width:100%"><span data-en="Log in">ادخل</span></button>
         <div class="msg" id="mCode"></div>
       </form>
-      <p class="muted" style="font-size:13px;margin-top:18px;line-height:1.8">مفيش باسورد — كل مرة بنبعتلك كود على الإيميل. ده أأمن ومش هتنساه.</p>
+      <p class="muted" style="font-size:13px;margin-top:18px;line-height:1.8" data-en="No password — we email you a code each time. Safer, and nothing to forget.">مفيش باسورد — كل مرة بنبعتلك كود على الإيميل. ده أأمن ومش هتنساه.</p>
     </div>
   </div>
 </section>
 
 <!-- ============ PARTNER ============ -->
 <section id="dash" class="hide">
-  <div class="top"><h1>أهلًا <span id="dName"></span><span class="lv" id="dLv"></span></h1><button class="btn ghost sm" id="bOut">خروج</button></div>
-  <div class="linkbox"><b>لينكك:</b><code id="dLink"></code><button class="btn y sm" id="bCopy">نسخ</button><a class="btn sm" id="bWa" target="_blank" rel="noopener" style="background:#25D366">واتساب</a></div>
+  <div class="top"><h1 data-en="<span data-t=&quot;hi&quot;>أهلًا</span> <span id=&quot;dName&quot;>">أهلًا <span id="dName"></span><span class="lv" id="dLv"></span></h1><button class="btn ghost sm" id="bOut"><span data-en="Log out">خروج</span></button></div>
+  <div class="linkbox"><b data-en="Your link:">لينكك:</b><code id="dLink"></code><button class="btn y sm" id="bCopy"><span data-en="Copy">نسخ</span></button><a class="btn sm" id="bWa" target="_blank" rel="noopener" style="background:#25D366"><span data-en="WhatsApp">واتساب</span></a></div>
   <div class="stats">
-    <div class="stat"><small>زيارات من لينكك</small><div id="sClicks">0</div></div>
-    <div class="stat"><small>براندات جبتها</small><div id="sBrands">0</div></div>
-    <div class="stat"><small>مستحق ليك (ج.م)</small><div id="sDue">0</div></div>
-    <div class="stat"><small>اتصرفلك (ج.م)</small><div id="sPaid">0</div></div>
+    <div class="stat"><small data-en="Visits from your link">زيارات من لينكك</small><div id="sClicks">0</div></div>
+    <div class="stat"><small data-en="Brands you brought">براندات جبتها</small><div id="sBrands">0</div></div>
+    <div class="stat"><small data-en="Owed to you (EGP)">مستحق ليك (ج.م)</small><div id="sDue">0</div></div>
+    <div class="stat"><small data-en="Paid to you (EGP)">اتصرفلك (ج.م)</small><div id="sPaid">0</div></div>
   </div>
-  <div class="card" style="margin-bottom:16px"><h2>مستواك</h2><div id="dLevel"></div></div>
-  <div class="tabs" id="tabs"><button data-t="brands" class="on">براندات بتاعتي</button><button data-t="pitch">تقول إيه للبراند</button><button data-t="tasks">المهام</button><button data-t="earn">أرباحي</button><button data-t="lb">الترتيب</button><button data-t="pay">طريقة القبض</button></div>
-  <div class="card" data-p="brands"><h2>البراندات اللي جت من طرفك</h2><div id="pBrands"></div></div>
-  <div class="card hide" data-p="pitch"><h2>إزاي تشرح GPA System</h2><div id="pPitch"></div></div>
-  <div class="card hide" data-p="tasks"><h2>مهامك</h2><p class="muted" style="margin-top:-6px">خطوات بتوصلك لأول براند أسرع.</p><div id="pTasks"></div></div>
-  <div class="card hide" data-p="earn"><h2>أرباحي</h2><div id="pEarn"></div></div>
-  <div class="card hide" data-p="lb"><h2>ترتيب الـ Partners</h2><div id="pLb"></div></div>
-  <div class="card hide" data-p="pay"><h2>هتقبض إزاي؟</h2>
+  <div class="card" style="margin-bottom:16px"><h2 data-en="Your level">مستواك</h2><div id="dLevel"></div></div>
+  <div class="tabs" id="tabs"><button data-t="brands" class="on" data-en="My brands">براندات بتاعتي</button><button data-t="pitch" data-en="What to tell brands">تقول إيه للبراند</button><button data-t="tasks" data-en="Tasks">المهام</button><button data-t="earn" data-en="My earnings">أرباحي</button><button data-t="lb" data-en="Leaderboard">الترتيب</button><button data-t="pay" data-en="Payout">طريقة القبض</button></div>
+  <div class="card" data-p="brands"><h2 data-en="Brands that came through you">البراندات اللي جت من طرفك</h2><div id="pBrands"></div></div>
+  <div class="card hide" data-p="pitch"><h2 data-en="How to explain GPA System">إزاي تشرح GPA System</h2><div id="pPitch"></div></div>
+  <div class="card hide" data-p="tasks"><h2 data-en="Your tasks">مهامك</h2><p class="muted" style="margin-top:-6px" data-en="Steps that get you to your first brand faster.">خطوات بتوصلك لأول براند أسرع.</p><div id="pTasks"></div></div>
+  <div class="card hide" data-p="earn"><h2 data-en="My earnings">أرباحي</h2><div id="pEarn"></div></div>
+  <div class="card hide" data-p="lb"><h2 data-en="Partners leaderboard">ترتيب الـ Partners</h2><div id="pLb"></div></div>
+  <div class="card hide" data-p="pay"><h2 data-en="How do you want to be paid?">هتقبض إزاي؟</h2>
     <form id="fPay">
-      <label>الطريقة</label><select name="method"><option value="instapay">InstaPay</option><option value="wallet">محفظة (فودافون كاش/أورنج/اتصالات)</option><option value="credit">رصيد في اشتراكي في GPA</option></select>
-      <div id="payH"><label>عنوان InstaPay أو رقم الموبايل</label><input name="handle" dir="ltr"></div>
-      <div id="payC" class="hide"><label>إيميل حساب البراند بتاعك على GPA</label><input name="brandEmail" type="email" dir="ltr"></div>
-      <button class="btn" style="margin-top:14px">احفظ</button><div class="msg" id="mPay"></div>
+      <label data-en="Method">الطريقة</label><select name="method"><option value="instapay">InstaPay</option><option value="wallet" data-en="Wallet (Vodafone Cash / Orange / Etisalat)">محفظة (فودافون كاش/أورنج/اتصالات)</option><option value="credit" data-en="Credit on my GPA subscription">رصيد في اشتراكي في GPA</option></select>
+      <div id="payH"><label data-en="InstaPay address or mobile number">عنوان InstaPay أو رقم الموبايل</label><input name="handle" dir="ltr"></div>
+      <div id="payC" class="hide"><label data-en="Your brand's GPA account email">إيميل حساب البراند بتاعك على GPA</label><input name="brandEmail" type="email" dir="ltr"></div>
+      <button class="btn" style="margin-top:14px"><span data-en="Save">احفظ</span></button><div class="msg" id="mPay"></div>
     </form>
     <p class="muted" style="font-size:13px;margin-top:12px;line-height:1.8" id="payNote"></p>
   </div>
@@ -134,40 +134,44 @@ textarea{min-height:80px}
 </main>
 <script>
 (function(){
+var LANG=(function(){try{var q=new URLSearchParams(location.search).get('lang');if(q==='en'||q==='ar'){localStorage.setItem('gpaPLang',q);return q}return localStorage.getItem('gpaPLang')||(/^en/i.test(navigator.language||'')&&!/^ar/i.test(navigator.language||'')?'ar':'ar')}catch(e){return 'ar'}})(),EN=LANG==='en';
+function L(ar,en){return EN?en:ar}
+function applyLang(){document.documentElement.lang=EN?'en':'ar';document.documentElement.dir=EN?'ltr':'rtl';document.querySelectorAll('[data-en]').forEach(function(el){if(el.dataset.ar==null)el.dataset.ar=el.innerHTML;el.innerHTML=EN?el.dataset.en:el.dataset.ar});var t=document.getElementById('bLang');if(t)t.textContent=EN?'عربي':'English';document.title=EN?'GPA Partners | Earn from every brand you bring':'GPA Partners | اكسب من كل براند تجيبه'}
+applyLang();var lb=document.getElementById('bLang');if(lb)lb.onclick=function(){localStorage.setItem('gpaPLang',EN?'ar':'en');location.href=location.pathname};
 var API='https://gpa-confirm-production.up.railway.app/partners/api', $=function(s){return document.querySelector(s)}, tok=localStorage.getItem('gpaPartner')||'', who='';
 var esc=function(x){return String(x==null?'':x).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
 var N=function(n){return Math.round(Number(n)||0).toLocaleString('en-US')};
-function call(p,o){o=o||{};var h={'Content-Type':'application/json'};if(tok)h.Authorization='Bearer '+tok;return fetch(API+p,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||'حصل خطأ');e.status=r.status;throw e}return j})})}
+function call(p,o){o=o||{};var h={'Content-Type':'application/json','X-Lang':LANG};if(tok)h.Authorization='Bearer '+tok;return fetch(API+p,{method:o.method||'GET',headers:h,body:o.body?JSON.stringify(o.body):undefined}).then(function(r){return r.json().then(function(j){if(!r.ok){var e=new Error(j.error||L('حصل خطأ','Something went wrong'));e.status=r.status;throw e}return j})})}
 function msg(el,t,ok){var m=$(el);m.textContent=t||'';m.className='msg '+(ok?'ok':'er')}
 // public levels
-call('/public').then(function(j){$('#lvls').innerHTML=(j.levels||[]).map(function(l){return '<span>'+esc(l.name)+' · <b>'+l.pct+'%</b>'+(l.min?' من '+l.min+' براندات':'')+'</span>'}).join('')+(j.bonus?'<span>🏆 أحسن Partner في الشهر ياخد <b>'+N(j.bonus)+' ج.م</b></span>':'')}).catch(function(){});
+call('/public').then(function(j){$('#lvls').innerHTML=(j.levels||[]).map(function(l){return '<span>'+esc(l.name)+' · <b>'+l.pct+'%</b>'+(l.min?L(' من '+l.min+' براندات',' from '+l.min+' brands'):'')+'</span>'}).join('')+(j.bonus?'<span>🏆 '+L('أحسن Partner في الشهر ياخد ','Top partner of the month gets ')+'<b>'+N(j.bonus)+L(' ج.م',' EGP')+'</b></span>':'')}).catch(function(){});
 $('#fApply').onsubmit=function(e){e.preventDefault();var f=this,b=f.querySelector('button');b.disabled=true;var d={};new FormData(f).forEach(function(v,k){d[k]=v});
-  call('/apply',{method:'POST',body:d}).then(function(){f.reset();msg('#mApply','✓ طلبك وصل! هنراجعه ونبعتلك إيميل أول ما نوافق.',true)}).catch(function(x){msg('#mApply',x.message)}).then(function(){b.disabled=false})};
+  call('/apply',{method:'POST',body:d}).then(function(){f.reset();msg('#mApply',L('✓ طلبك وصل! هنراجعه ونبعتلك إيميل أول ما نوافق.','✓ Application sent! We\'ll review it and email you once approved.'),true)}).catch(function(x){msg('#mApply',x.message)}).then(function(){b.disabled=false})};
 $('#fLogin').onsubmit=function(e){e.preventDefault();var f=this,b=f.querySelector('button');b.disabled=true;who=f.email.value.trim();
-  call('/login',{method:'POST',body:{email:who}}).then(function(j){msg('#mLogin','✓ بعتنا كود على '+j.to,true);$('#fCode').classList.remove('hide');$('#fCode').code.focus()}).catch(function(x){msg('#mLogin',x.message)}).then(function(){b.disabled=false})};
+  call('/login',{method:'POST',body:{email:who}}).then(function(j){msg('#mLogin',L('✓ بعتنا كود على ','✓ We sent a code to ')+j.to,true);$('#fCode').classList.remove('hide');$('#fCode').code.focus()}).catch(function(x){msg('#mLogin',x.message)}).then(function(){b.disabled=false})};
 $('#fCode').onsubmit=function(e){e.preventDefault();var f=this,b=f.querySelector('button');b.disabled=true;
   call('/verify',{method:'POST',body:{email:who,code:f.code.value}}).then(function(j){tok=j.token;localStorage.setItem('gpaPartner',tok);load()}).catch(function(x){msg('#mCode',x.message)}).then(function(){b.disabled=false})};
 $('#bOut').onclick=function(){call('/logout',{method:'POST'}).catch(function(){});tok='';localStorage.removeItem('gpaPartner');location.reload()};
 document.querySelectorAll('#tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('#tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('[data-p]').forEach(function(p){p.classList.toggle('hide',p.dataset.p!==b.dataset.t)})}});
-var ST={signed:['سجّل','chip'],installed:['اتركّب','chip installed'],trial:['فترة تجربة','chip trial'],paid:['بيدفع ✓','chip paid']};
+var ST={signed:[L('سجّل','Signed up'),'chip'],installed:[L('اتركّب','Installed'),'chip installed'],trial:[L('فترة تجربة','On trial'),'chip trial'],paid:[L('بيدفع ✓','Paying ✓'),'chip paid']};
 function load(){if(!tok)return;call('/me').then(function(d){
   $('#guest').classList.add('hide');$('#dash').classList.remove('hide');
   $('#dName').textContent=d.me.name||d.me.username;$('#dLv').textContent=d.level.name+' · '+d.level.pct+'%';$('#dLink').textContent=d.me.link;
-  $('#bCopy').onclick=function(){navigator.clipboard.writeText(d.me.link).then(function(){$('#bCopy').textContent='✓ اتنسخ'})};
+  $('#bCopy').onclick=function(){navigator.clipboard.writeText(d.me.link).then(function(){$('#bCopy').textContent=L('✓ اتنسخ','✓ Copied')})};
   $('#bWa').href='https://wa.me/?text='+encodeURIComponent((d.pitch.messages||[])[0]||d.me.link);
   $('#sClicks').textContent=N(d.me.clicks);$('#sBrands').textContent=N(d.brands.length);$('#sDue').textContent=N(d.earnings.due);$('#sPaid').textContent=N(d.earnings.paid+d.earnings.credit);
-  var L=d.level;$('#dLevel').innerHTML='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>'+esc(L.name)+' — '+L.pct+'% من كل اشتراك</b><span class="muted">'+L.active+' براند شغال</span></div>'+(L.next?'<div class="bar"><i style="width:'+Math.max(4,Math.min(100,L.active/(L.active+L.next.need)*100))+'%"></i></div><small class="muted">فاضلك '+L.next.need+' براند وتبقى <b>'+esc(L.next.name)+'</b> وتاخد <b>'+L.next.pct+'%</b> على كل البراندات</small>':'<small class="muted">إنت في أعلى مستوى 🔥</small>')+'<div class="levels" style="margin-top:12px">'+d.levels.map(function(l){return '<span style="background:'+(l.name===L.name?'#111':'#f1f1f1')+';color:'+(l.name===L.name?'#FFDE59':'#444')+'">'+esc(l.name)+' · '+l.pct+'%'+(l.min?' ('+l.min+'+)':'')+'</span>'}).join('')+'</div>';
-  $('#pBrands').innerHTML=d.brands.length?d.brands.map(function(b){var s=ST[b.stage]||ST.signed;return '<div class="row"><div><b>'+esc(b.brand)+'</b><br><small class="muted">من '+esc(String(b.since||'').slice(0,10))+(b.free?' · أول براند (بيفتحلك البرنامج)':'')+'</small></div><div style="text-align:end"><span class="'+s[1]+'">'+s[0]+'</span><br><small class="muted">'+(b.free?'—':N(b.earned)+' ج.م')+'</small></div></div>'}).join('')+'<p class="muted" style="font-size:13px;margin:12px 0 0">المراحل: سجّل ← اتركّب ← فترة تجربة ← بيدفع. العمولة بتتحسب مع كل شهر البراند يدفعه.</p>':'<p class="muted">لسه مفيش براندات — ابعت لينكك من «تقول إيه للبراند». أي براند يشترك من لينكك هيظهر هنا ونتابعه معاك خطوة بخطوة.</p>';
-  var P=d.pitch;$('#pPitch').innerHTML='<p style="line-height:1.9">'+esc(P.summary)+'</p>'+(P.points&&P.points.length?'<ul style="line-height:2">'+P.points.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+(P.video?'<p><a class="btn sm" href="'+esc(P.video)+'" target="_blank" rel="noopener">▶ فيديو الشرح</a> ':'<p>')+(P.pdf?'<a class="btn ghost sm" href="'+esc(P.pdf)+'" target="_blank" rel="noopener">📄 ملف تعريفي</a>':'')+'</p><h3 style="margin:18px 0 10px">رسايل جاهزة (فيها لينكك)</h3>'+(P.messages||[]).map(function(m,i){return '<div class="pmsg">'+esc(m)+'</div><div style="display:flex;gap:8px;margin:-4px 0 14px"><button class="btn sm" data-cp="'+i+'">نسخ</button><a class="btn sm" style="background:#25D366" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(m)+'">ابعت واتساب</a></div>'}).join('')+'<h3 style="margin:18px 0 6px">أسئلة البراندات بتسألها</h3><div class="faq">'+(P.faq||[]).map(function(q){return '<details><summary>'+esc(q[0])+'</summary><p class="muted" style="line-height:1.8;margin:8px 0 0">'+esc(q[1])+'</p></details>'}).join('')+'</div><p class="muted" style="font-size:13px;margin-top:14px">البراند عايز ديمو؟ <a href="https://wa.me/201038383141" target="_blank" rel="noopener">كلّم فريق GPA على واتساب</a> وقولهم إنه جاي من طرفك (@'+esc(d.me.username)+').</p>';
-  $('#pPitch').querySelectorAll('[data-cp]').forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(P.messages[b.dataset.cp]).then(function(){b.textContent='✓ اتنسخ'})}});
-  $('#pTasks').innerHTML=d.tasks.map(function(t){return '<label class="task'+(t.done?' done':'')+'"><input type="checkbox" data-tk="'+esc(t.id)+'"'+(t.done?' checked':'')+'><div><b>'+esc(t.title)+'</b><small>'+esc(t.desc)+(t.link?' — <a href="'+esc(t.link)+'" target="_blank" rel="noopener">افتح</a>':'')+'</small></div></label>'}).join('');
+  var Lv=d.level;$('#dLevel').innerHTML='<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b>'+esc(Lv.name)+' — '+Lv.pct+L('% من كل اشتراك','% of every subscription')+'</b><span class="muted">'+Lv.active+L(' براند شغال',' active brands')+'</span></div>'+(Lv.next?'<div class="bar"><i style="width:'+Math.max(4,Math.min(100,Lv.active/(Lv.active+Lv.next.need)*100))+'%"></i></div><small class="muted">'+L('فاضلك ','')+Lv.next.need+L(' براند وتبقى ',' more brands to reach ')+'<b>'+esc(Lv.next.name)+'</b>'+L(' وتاخد ',' and earn ')+'<b>'+Lv.next.pct+'%</b>'+L(' على كل البراندات',' on all your brands')+'</small>':'<small class="muted">'+L('إنت في أعلى مستوى 🔥','You\'re at the top level 🔥')+'</small>')+'<div class="levels" style="margin-top:12px">'+d.levels.map(function(l){return '<span style="background:'+(l.name===Lv.name?'#111':'#f1f1f1')+';color:'+(l.name===Lv.name?'#FFDE59':'#444')+'">'+esc(l.name)+' · '+l.pct+'%'+(l.min?' ('+l.min+'+)':'')+'</span>'}).join('')+'</div>';
+  $('#pBrands').innerHTML=d.brands.length?d.brands.map(function(b){var s=ST[b.stage]||ST.signed;return '<div class="row"><div><b>'+esc(b.brand)+'</b><br><small class="muted">'+L('من ','since ')+esc(String(b.since||'').slice(0,10))+(b.free?L(' · أول براند (بيفتحلك البرنامج)',' · first brand (unlocks the program)'):'')+'</small></div><div style="text-align:end"><span class="'+s[1]+'">'+s[0]+'</span><br><small class="muted">'+(b.free?'—':N(b.earned)+L(' ج.م',' EGP'))+'</small></div></div>'}).join('')+'<p class="muted" style="font-size:13px;margin:12px 0 0">'+L('المراحل: سجّل ← اتركّب ← فترة تجربة ← بيدفع. العمولة بتتحسب مع كل شهر البراند يدفعه.','Stages: signed up → installed → trial → paying. Commission is counted for every month the brand pays.')+'</p>':'<p class="muted">'+L('لسه مفيش براندات — ابعت لينكك من «تقول إيه للبراند». أي براند يشترك من لينكك هيظهر هنا ونتابعه معاك خطوة بخطوة.','No brands yet — send your link using “What to tell brands”. Any brand that subscribes through your link shows up here, step by step.')+'</p>';
+  var P=d.pitch;$('#pPitch').innerHTML='<p style="line-height:1.9">'+esc(P.summary)+'</p>'+(P.points&&P.points.length?'<ul style="line-height:2">'+P.points.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>':'')+(P.video?'<p><a class="btn sm" href="'+esc(P.video)+'" target="_blank" rel="noopener">'+L('▶ فيديو الشرح','▶ Explainer video')+'</a> ':'<p>')+(P.pdf?'<a class="btn ghost sm" href="'+esc(P.pdf)+'" target="_blank" rel="noopener">'+L('📄 ملف تعريفي','📄 One-pager PDF')+'</a>':'')+'</p><h3 style="margin:18px 0 10px">'+L('رسايل جاهزة (فيها لينكك)','Ready messages (with your link)')+'</h3>'+(P.messages||[]).map(function(m,i){return '<div class="pmsg">'+esc(m)+'</div><div style="display:flex;gap:8px;margin:-4px 0 14px"><button class="btn sm" data-cp="'+i+'">'+L('نسخ','Copy')+'</button><a class="btn sm" style="background:#25D366" target="_blank" rel="noopener" href="https://wa.me/?text='+encodeURIComponent(m)+'">'+L('ابعت واتساب','Send on WhatsApp')+'</a></div>'}).join('')+'<h3 style="margin:18px 0 6px">'+L('أسئلة البراندات بتسألها','Questions brands ask')+'</h3><div class="faq">'+(P.faq||[]).map(function(q){return '<details><summary>'+esc(q[0])+'</summary><p class="muted" style="line-height:1.8;margin:8px 0 0">'+esc(q[1])+'</p></details>'}).join('')+'</div><p class="muted" style="font-size:13px;margin-top:14px">'+L('البراند عايز ديمو؟ ','Brand wants a demo? ')+'<a href="https://wa.me/201038383141" target="_blank" rel="noopener">'+L('كلّم فريق GPA على واتساب','message the GPA team on WhatsApp')+'</a>'+L(' وقولهم إنه جاي من طرفك (@',' and say they came from you (@')+esc(d.me.username)+').</p>';
+  $('#pPitch').querySelectorAll('[data-cp]').forEach(function(b){b.onclick=function(){navigator.clipboard.writeText(P.messages[b.dataset.cp]).then(function(){b.textContent=L('✓ اتنسخ','✓ Copied')})}});
+  $('#pTasks').innerHTML=d.tasks.map(function(t){return '<label class="task'+(t.done?' done':'')+'"><input type="checkbox" data-tk="'+esc(t.id)+'"'+(t.done?' checked':'')+'><div><b>'+esc(t.title)+'</b><small>'+esc(t.desc)+(t.link?' — <a href="'+esc(t.link)+'" target="_blank" rel="noopener">'+L('افتح','Open')+'</a>':'')+'</small></div></label>'}).join('');
   $('#pTasks').querySelectorAll('[data-tk]').forEach(function(c){c.onchange=function(){call('/task/'+encodeURIComponent(c.dataset.tk),{method:'POST',body:{done:c.checked}}).then(function(){c.closest('.task').classList.toggle('done',c.checked)})}});
-  $('#pEarn').innerHTML='<div class="row"><span>مستحق (لسه ماتصرفش)</span><b class="en">'+N(d.earnings.due)+' EGP</b></div><div class="row"><span>اتصرف</span><b class="en">'+N(d.earnings.paid)+' EGP</b></div><div class="row"><span>اتخصم من اشتراكك</span><b class="en">'+N(d.earnings.credit)+' EGP</b></div>'+(d.history.length?'<h3 style="margin:16px 0 6px">التفاصيل</h3>'+d.history.map(function(x){return '<div class="row"><div><b>'+esc(x.brand)+'</b><br><small class="muted">'+esc(x.month)+' · '+x.pct+'% من '+N(x.base)+'</small></div><div style="text-align:end"><b class="en">'+N(x.amount)+' EGP</b><br><small class="muted">'+({due:'مستحق',paid:'اتصرف',credit:'رصيد'}[x.status]||x.status)+'</small></div></div>'}).join(''):'<p class="muted" style="margin-top:12px">أول ما براند من طرفك يدفع (من تاني براند) هتلاقي عمولتك هنا.</p>')+(d.minPayout?'<p class="muted" style="font-size:13px">بنصرف لما المستحق يوصل '+N(d.minPayout)+' ج.م.</p>':'');
-  $('#pLb').innerHTML=(d.bonus?'<p>🏆 أحسن Partner الشهر ده بياخد <b>'+N(d.bonus)+' ج.م</b> بونص.</p>':'')+(d.leaderboard.length?'<div class="lb">'+d.leaderboard.map(function(x){return '<div class="row'+(x.me?' me':'')+'"><span>'+(x.rank<4?['🥇','🥈','🥉'][x.rank-1]:'#'+x.rank)+' @'+esc(x.username)+(x.me?' (إنت)':'')+'</span><b>'+x.brands+' براند</b></div>'}).join('')+'</div>':'<p class="muted">لسه محدش جاب براند — كن الأول 💪</p>')+(d.monthTop&&d.monthTop.length?'<h3 style="margin:16px 0 6px">الشهر ده</h3>'+d.monthTop.map(function(x,i){return '<div class="row"><span>'+(i+1)+'. @'+esc(x.username)+'</span><b>'+x.n+'</b></div>'}).join(''):'');
+  $('#pEarn').innerHTML='<div class="row"><span>'+L('مستحق (لسه ماتصرفش)','Owed (not paid yet)')+'</span><b class="en">'+N(d.earnings.due)+' EGP</b></div><div class="row"><span>'+L('اتصرف','Paid')+'</span><b class="en">'+N(d.earnings.paid)+' EGP</b></div><div class="row"><span>'+L('اتخصم من اشتراكك','Taken off your subscription')+'</span><b class="en">'+N(d.earnings.credit)+' EGP</b></div>'+(d.history.length?'<h3 style="margin:16px 0 6px">'+L('التفاصيل','Details')+'</h3>'+d.history.map(function(x){return '<div class="row"><div><b>'+esc(x.brand)+'</b><br><small class="muted">'+esc(x.month)+' · '+x.pct+L('% من ','% of ')+N(x.base)+'</small></div><div style="text-align:end"><b class="en">'+N(x.amount)+' EGP</b><br><small class="muted">'+({due:L('مستحق','Owed'),paid:L('اتصرف','Paid'),credit:L('رصيد','Credit')}[x.status]||x.status)+'</small></div></div>'}).join(''):'<p class="muted" style="margin-top:12px">'+L('أول ما براند من طرفك يدفع (من تاني براند) هتلاقي عمولتك هنا.','As soon as a brand from you pays (from your second brand on), your commission appears here.')+'</p>')+(d.minPayout?'<p class="muted" style="font-size:13px">'+L('بنصرف لما المستحق يوصل ','We pay out once you\'re owed ')+N(d.minPayout)+L(' ج.م.',' EGP.')+'</p>':'');
+  $('#pLb').innerHTML=(d.bonus?'<p>🏆 '+L('أحسن Partner الشهر ده بياخد ','Top partner this month gets a ')+'<b>'+N(d.bonus)+L(' ج.م',' EGP')+'</b>'+L(' بونص.',' bonus.')+'</p>':'')+(d.leaderboard.length?'<div class="lb">'+d.leaderboard.map(function(x){return '<div class="row'+(x.me?' me':'')+'"><span>'+(x.rank<4?['🥇','🥈','🥉'][x.rank-1]:'#'+x.rank)+' @'+esc(x.username)+(x.me?L(' (إنت)',' (you)'):'')+'</span><b>'+x.brands+L(' براند',' brands')+'</b></div>'}).join('')+'</div>':'<p class="muted">'+L('لسه محدش جاب براند — كن الأول 💪','No one has brought a brand yet — be the first 💪')+'</p>')+(d.monthTop&&d.monthTop.length?'<h3 style="margin:16px 0 6px">'+L('الشهر ده','This month')+'</h3>'+d.monthTop.map(function(x,i){return '<div class="row"><span>'+(i+1)+'. @'+esc(x.username)+'</span><b>'+x.n+'</b></div>'}).join(''):'');
   var py=d.me.payout||{},F=$('#fPay');F.method.value=py.method||'instapay';F.handle.value=py.handle||'';F.brandEmail.value=py.brandEmail||'';
-  var sw=function(){var c=F.method.value==='credit';$('#payC').classList.toggle('hide',!c);$('#payH').classList.toggle('hide',c);$('#payNote').textContent=c?'أرباحك هتتخصم من فاتورة اشتراك البراند بتاعك في GPA بدل ما تتصرف فلوس.':'بنصرف المستحق كل شهر على '+(F.method.value==='wallet'?'المحفظة':'InstaPay')+'.'};F.method.onchange=sw;sw();
+  var sw=function(){var c=F.method.value==='credit';$('#payC').classList.toggle('hide',!c);$('#payH').classList.toggle('hide',c);$('#payNote').textContent=c?L('أرباحك هتتخصم من فاتورة اشتراك البراند بتاعك في GPA بدل ما تتصرف فلوس.','Your earnings come off your brand\'s GPA invoice instead of being paid out.'):L('بنصرف المستحق كل شهر على ','We pay what you\'re owed every month by ')+(F.method.value==='wallet'?L('المحفظة','wallet'):'InstaPay')+'.'};F.method.onchange=sw;sw();
 }).catch(function(x){if(x.status===401){tok='';localStorage.removeItem('gpaPartner')}})}
-$('#fPay').onsubmit=function(e){e.preventDefault();var f=this;call('/payout',{method:'PUT',body:{method:f.method.value,handle:f.handle.value,brandEmail:f.brandEmail.value}}).then(function(){msg('#mPay','✓ اتحفظ',true)}).catch(function(x){msg('#mPay',x.message)})};
+$('#fPay').onsubmit=function(e){e.preventDefault();var f=this;call('/payout',{method:'PUT',body:{method:f.method.value,handle:f.handle.value,brandEmail:f.brandEmail.value}}).then(function(){msg('#mPay',L('✓ اتحفظ','✓ Saved'),true)}).catch(function(x){msg('#mPay',x.message)})};
 load();
 })();
 </script>
