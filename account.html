@@ -576,7 +576,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(() => { if (ME && ME.status !== 'pending') { notifPop(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
+  setTimeout(() => { if (ME && ME.status !== 'pending') { (ME.member && teamPop()) || notifPop(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
@@ -1133,6 +1133,29 @@ let INSTALL = null; addEventListener('beforeinstallprompt', e => { e.preventDefa
 addEventListener('appinstalled', () => { const n = document.getElementById('instNag'); if (n) n.remove(); });
 
 // installed app without notifications → ask, every time the app opens (or once a day if they chose «later»)
+// team members: install the GPA app + turn on notifications (one card, two steps), until both are done
+function teamPop(force) {
+  if ($('#tPop') || $('#nPop')) return true;
+  const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar, ios = isIOS(), app = !!standalone(), np = 'Notification' in window ? Notification.permission : (ios && !app ? 'ios' : 'none');
+  if (app && (np === 'granted' || np === 'none')) return false;
+  if (!force) { try { if (+localStorage.getItem('gpaTeamPopSnooze') > Date.now()) return false; } catch (e) {} }
+  const ok = '<span style="color:#2ecc71;font-weight:800">✓</span>';
+  const step1 = app ? `<div class="row" style="gap:10px">${ok}<b>${T('التطبيق متنزّل', 'App installed')}</b></div>`
+    : `<div style="display:grid;gap:8px"><b>1 · 📲 ${T('نزّل تطبيق GPA على موبايلك', 'Install the GPA app on your phone')}</b>${INSTALL ? `<button type="button" class="btn btn-y" data-tinst>${T('نزّل التطبيق', 'Install the app')}</button>` : `<div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600">${ios ? T('زرار المشاركة ⬆️ تحت ← Add to Home Screen', 'Share ⬆️ at the bottom → Add to Home Screen') : T('قايمة Chrome ⋮ فوق ← Install app (أو Add to Home screen)', 'Chrome menu ⋮ at the top → Install app (or Add to Home screen)')}</div>`}</div>`;
+  const step2 = np === 'granted' ? `<div class="row" style="gap:10px">${ok}<b>${T('الإشعارات شغالة', 'Notifications are on')}</b></div>`
+    : np === 'ios' ? `<div style="display:grid;gap:6px"><b>2 · 🔔 ${T('فعّل الإشعارات', 'Turn on notifications')}</b><span class="muted" style="font-size:13.5px">${T('على الآيفون: افتح GPA من الشاشة الرئيسية الأول، وهيطلب منك تفعّلها.', 'On iPhone: open GPA from your home screen first — it will ask you there.')}</span></div>`
+    : np === 'denied' ? `<div style="display:grid;gap:6px"><b>2 · 🔔 ${T('الإشعارات مقفولة', 'Notifications are blocked')}</b><span class="muted" style="font-size:13.5px">${T('افتحها من إعدادات الموبايل ← التطبيقات ← GPA (أو Chrome) ← الإشعارات.', 'Turn them on in phone Settings → Apps → GPA (or Chrome) → Notifications.')}</span></div>`
+    : np === 'none' ? '' : `<div style="display:grid;gap:8px"><b>2 · 🔔 ${T('فعّل الإشعارات', 'Turn on notifications')}</b><button type="button" class="btn btn-y" data-tnot>🔔 ${T('فعّل الإشعارات', 'Turn on notifications')}</button></div>`;
+  const o = document.createElement('div'); o.id = 'tPop'; o.setAttribute('data-noi18n', '');
+  o.style.cssText = 'position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:16px';
+  o.innerHTML = `<div role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border-radius:24px;width:min(440px,100%);padding:22px;display:grid;gap:14px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:attIn .25s ease"><div style="font-size:40px;line-height:1">👋</div><b style="font-size:20px">${T('أهلًا في فريق ' + esc(ME.brand || ''), 'Welcome to the ' + esc(ME.brand || '') + ' team')}</b><p class="muted" style="font-size:14px;margin:0">${T('خطوتين علشان يوصلك على الموبايل أول ما يحصل حاجة: أوردر، طلب استرجاع، أو رسالة — حتى والتطبيق مقفول.', 'Two steps so your phone tells you the moment something happens — an order, a return request or a message — even when the app is closed.')}</p>${step1}${step2}<button type="button" class="btn btn-ghost btn-sm" data-tlater>${T('بعدين', 'Later')}</button></div>`;
+  o.addEventListener('click', async e => {
+    if (e.target.closest('[data-tinst]')) { try { INSTALL.prompt(); const c = await INSTALL.userChoice; if (c && c.outcome === 'accepted') { INSTALL = null; toast(T('اتنزّل ✓ — افتحه من الشاشة الرئيسية', 'Installed ✓ — open it from your home screen')); o.remove(); setTimeout(() => teamPop(true), 400); } } catch (x) {} return; }
+    if (e.target.closest('[data-tnot]')) { const b = e.target.closest('[data-tnot]'); b.disabled = true; try { const r = await Notification.requestPermission(); if (r === 'granted') { const okk = await pushSubscribe(true); if (okk) api('/hub/api/push/test', { method: 'POST' }).catch(() => {}); toast(T('الإشعارات اتفعّلت ✓', 'Notifications on ✓')); } } catch (x) {} o.remove(); if (!app) setTimeout(() => teamPop(true), 400); return; }
+    if (e.target === o || e.target.closest('[data-tlater]')) { try { localStorage.setItem('gpaTeamPopSnooze', String(Date.now() + 864e5)); } catch (x) {} o.remove(); }
+  });
+  document.body.appendChild(o); return true;
+}
 function notifPop() {
   if ($('#nPop')) return false;
   const iosWeb = isIOS() && !standalone() && !('Notification' in window); // iPhone: notifications only work from the home-screen app
