@@ -576,7 +576,7 @@ $('#authForm').addEventListener('submit', async e => {
 
 // ---------------- shell ----------------
 async function boot() {
-  try { const j = await api('/hub/api/me'); ME = j.account; CAT = j.catalog; } catch (e) { return showAuth(); }
+  try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; } catch (e) { return showAuth(); }
   $('#authView').hidden = true; $('#appView').hidden = false; rememberMe(); ADDING = false; if ($('#aBack')) $('#aBack').hidden = true;
   paintShell();
   route();
@@ -603,7 +603,7 @@ function paintShell() {
   if ($('#tBoost')) $('#tBoost').hidden = pend || !ME.sysPlan || !!(((ME.access || {}).off || {}).boost);
   if ($('#tDrops')) $('#tDrops').hidden = pend || !ME.sysPlan;
   if ($('#tShip')) $('#tShip').hidden = pend || !ME.sysPlan;
-  if ($('#tIg')) $('#tIg').hidden = pend || !ME.sysPlan;
+  if () .hidden = pend || !ME.sysPlan || !ME.igReady; // shows once Instagram is set up on GPA (IG_APP_ID + IG_APP_SECRET)
   if ($('#tOffline')) $('#tOffline').hidden = true; // GPA Offline: hidden for now
   $('#tStart').hidden = pend || !!(ME.settings || {}).onboardDone;
   const ob = onboard(); if (!pend) $('#tStart').hidden = !!(ME.settings || {}).onboardDone && !(isPhone() && !standalone()); setBadge('#bStart', ob.left || (isPhone() && !standalone() ? 1 : 0));
@@ -616,7 +616,7 @@ async function paintPoints() {
     b.title = soon ? 'خصم 50% على فاتورة ' + mLabel(soon) : `باقي ${pt.left.toLocaleString('en-US')} ج.م وتاخد خصم 50% الشهر اللي بعده`;
   } catch (e) {}
 }
-async function refreshMe() { try { const j = await api('/hub/api/me'); ME = j.account; CAT = j.catalog; paintShell(); } catch (e) {} }
+async function refreshMe() { try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; paintShell(); } catch (e) {} }
 // what's left to set up, in order, for the apps this brand has
 const SETUP_APPS = ['confirm', 'refund', 'loyalty', 'size'];
 function onboard() {
