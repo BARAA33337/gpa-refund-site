@@ -603,7 +603,7 @@ function paintShell() {
   if ($('#tBoost')) $('#tBoost').hidden = pend || !ME.sysPlan || !!(((ME.access || {}).off || {}).boost);
   if ($('#tDrops')) $('#tDrops').hidden = pend || !ME.sysPlan;
   if ($('#tShip')) $('#tShip').hidden = pend || !ME.sysPlan;
-  if () .hidden = pend || !ME.sysPlan || !ME.igReady; // shows once Instagram is set up on GPA (IG_APP_ID + IG_APP_SECRET)
+  if ($('#tIg')) $('#tIg').hidden = pend || !ME.sysPlan || !ME.igReady; // shows once Instagram is set up on GPA (IG_APP_ID + IG_APP_SECRET)
   if ($('#tOffline')) $('#tOffline').hidden = true; // GPA Offline: hidden for now
   $('#tStart').hidden = pend || !!(ME.settings || {}).onboardDone;
   const ob = onboard(); if (!pend) $('#tStart').hidden = !!(ME.settings || {}).onboardDone && !(isPhone() && !standalone()); setBadge('#bStart', ob.left || (isPhone() && !standalone() ? 1 : 0));
