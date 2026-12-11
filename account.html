@@ -568,7 +568,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(async () => { if (ME && ME.status !== 'pending') { installNag(); if (!$('#instNag')) { if (await xmasPop()) return; notifPop() || followPop(); } welcomeApp(); if (location.hash === '#follow') followPop(true); } }, 1500); pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
+  setTimeout(() => { if (ME && ME.status !== 'pending') { notifPop(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
@@ -655,7 +655,6 @@ async function viewOverview() {
   <div class="grid">${cards}</div>
   ${upgradeCard()}`;
   $('#mPick').onchange = e => { MONTH = e.target.value; viewOverview(); };
-  attentionPop();
 }
 // «Needs your attention»: a popup once per visit with what is waiting for the brand
 async function attentionPop() {
@@ -1122,19 +1121,23 @@ async function viewReport() {
 const REPL = { upsell: a => `${a.items || 0} قطعة زيادة · ${a.orders || 0} أوردر`, mail: a => `${a.sent || 0} إيميل · ${a.orders || 0} أوردر`, confirm: a => `${a.upsells || 0} upsell · ${a.cancelled || 0} أوردر اتلغى قبل الشحن`, loyalty: a => `${a.memberOrders || 0} أوردر من أعضاء النادي`, refund: a => `${a.requests || 0} طلب · ${a.exchanges || 0} استبدال بدل استرجاع`, assistant: a => `${a.chats || 0} محادثة · ${a.orders || 0} أوردر`, flow: a => `${a.sent || 0} رسالة · ${a.recovered || 0} رجع اشترى` };
 function csv(name, rows) { const t = '﻿' + rows.map(r => r.map(v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 // ---------------- install as an app + phone notifications ----------------
-let INSTALL = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; document.querySelectorAll('[data-install]').forEach(b => b.hidden = false); const n = document.getElementById('instNag'); if (n) { n.remove(); installNag(true); } });
+let INSTALL = null; addEventListener('beforeinstallprompt', e => { e.preventDefault(); INSTALL = e; document.querySelectorAll('[data-install]').forEach(b => b.hidden = false); const n = document.getElementById('instNag'); if (n) n.remove(); });
 addEventListener('appinstalled', () => { const n = document.getElementById('instNag'); if (n) n.remove(); });
 
 // installed app without notifications → ask, every time the app opens (or once a day if they chose «later»)
 function notifPop() {
-  if (!standalone() || !('Notification' in window) || $('#nPop')) return false;
-  const p = Notification.permission; if (p === 'granted') return false;
+  if ($('#nPop')) return false;
+  const iosWeb = isIOS() && !standalone() && !('Notification' in window); // iPhone: notifications only work from the home-screen app
+  if (!iosWeb && !('Notification' in window)) return false;
+  const p = iosWeb ? 'ios' : Notification.permission; if (p === 'granted') return false;
   try { if (+localStorage.getItem('gpaNotifSnooze') > Date.now()) return false; } catch (e) {}
   const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar, ios = isIOS();
   const o = document.createElement('div'); o.id = 'nPop'; o.setAttribute('data-noi18n', '');
   o.style.cssText = 'position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:16px';
-  const body = p === 'denied'
-    ? `<p class="muted" style="font-size:14px">${T('الإشعارات مقفولة للتطبيق ده من إعدادات الموبايل. افتحها من هنا:', 'Notifications are blocked for this app in your phone settings. Turn them on here:')}</p><div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px">${ios ? T('الإعدادات ← الإشعارات ← GPA ← اسمح بالإشعارات', 'Settings → Notifications → GPA → Allow Notifications') : T('الإعدادات ← التطبيقات ← GPA (أو Chrome) ← الإشعارات ← شغّلها', 'Settings → Apps → GPA (or Chrome) → Notifications → On')}</div><button type="button" class="btn btn-dark" data-nlater>${T('تمام', 'OK')}</button>`
+  const body = p === 'ios'
+    ? `<p class="muted" style="font-size:14px">${T('على الآيفون الإشعارات بتشتغل من تطبيق GPA على الشاشة الرئيسية بس:', 'On iPhone, notifications only work from the GPA app on your home screen:')}</p><div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px">${T('زرار المشاركة ⬆️ تحت ← Add to Home Screen ← افتح GPA من الشاشة الرئيسية وفعّل الإشعارات', 'Share ⬆️ at the bottom → Add to Home Screen → open GPA from the home screen and turn on notifications')}</div><button type="button" class="btn btn-dark" data-nlater>${T('تمام', 'OK')}</button>`
+    : p === 'denied'
+    ? `<p class="muted" style="font-size:14px">${T('الإشعارات مقفولة. افتحها من هنا:', 'Notifications are blocked. Turn them on here:')}</p><div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px">${ios ? T('الإعدادات ← الإشعارات ← GPA ← اسمح بالإشعارات', 'Settings → Notifications → GPA → Allow Notifications') : standalone() || /android/i.test(navigator.userAgent) ? T('الإعدادات ← التطبيقات ← GPA (أو Chrome) ← الإشعارات ← شغّلها', 'Settings → Apps → GPA (or Chrome) → Notifications → On') : T('دوس على القفل 🔒 جنب اللينك فوق ← Notifications ← Allow، وبعدين اعمل ريفرش', 'Click the lock 🔒 next to the address bar → Notifications → Allow, then refresh')}</div><button type="button" class="btn btn-dark" data-nlater>${T('تمام', 'OK')}</button>`
     : `<p class="muted" style="font-size:14px">${T('علشان يوصلك على الموبايل أول ما يحصل حاجة مهمة: طلب استرجاع، أوردر كاش خطر، فاتورة، أو رسالة من GPA — حتى والتطبيق مقفول.', 'So you hear right away when something matters — a return request, a risky COD order, an invoice or a message from GPA — even when the app is closed.')}</p><button type="button" class="btn btn-y" data-nyes style="min-height:50px;font-size:16px">🔔 ${T('فعّل الإشعارات', 'Turn on notifications')}</button><button type="button" class="btn btn-ghost btn-sm" data-nlater>${T('بعدين', 'Later')}</button>`;
   o.innerHTML = `<div role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border-radius:24px;width:min(420px,100%);padding:22px;display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:attIn .25s ease"><div style="font-size:40px;line-height:1">🔔</div><b style="font-size:20px">${p === 'denied' ? T('الإشعارات مقفولة', 'Notifications are off') : T('فعّل الإشعارات', 'Turn on notifications')}</b>${body}</div>`;
   o.addEventListener('click', async e => {
