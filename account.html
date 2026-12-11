@@ -464,6 +464,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#flows" data-tab="flows" data-need="flow"><i>⚡</i><span>GPA Flow</span></a>
     <a class="tab" href="#analytics" data-tab="analytics"><i>📈</i><span>Analytics</span></a>
     <a class="tab" href="#boost" data-tab="boost" id="tBoost" hidden><i>🚀</i><span>GPA Boost</span><span class="beta">BETA</span></a>
+    <a class="tab" href="#drops" data-tab="drops" id="tDrops" hidden><i>🔥</i><span>Drops</span><span class="beta" style="background:#c9a96e;color:#111">NEW</span></a>
     <a class="tab" href="#campaigns" data-tab="campaigns"><i>📣</i><span>Campaigns</span></a>
     <a class="tab" href="#assistant" data-tab="assistant" data-need="assistant"><i>🤖</i><span>المساعد</span></a>
     <a class="tab" href="#shield" data-tab="shield" data-need="plus"><i>🛡️</i><span>GPA Shield</span></a>
@@ -598,6 +599,7 @@ function paintShell() {
   document.querySelectorAll('.side [data-tab]').forEach(a => { const t = a.dataset.tab, need = a.dataset.need; a.hidden = pend ? !['settings'].includes(t) : (need ? !can(need) : false); });
   if ($('#tWa')) $('#tWa').hidden = pend || !ME.waInbox;
   if ($('#tBoost')) $('#tBoost').hidden = pend || !ME.sysPlan || !!(((ME.access || {}).off || {}).boost);
+  if ($('#tDrops')) $('#tDrops').hidden = pend || !ME.sysPlan;
   if ($('#tOffline')) $('#tOffline').hidden = pend;
   $('#tStart').hidden = pend || !!(ME.settings || {}).onboardDone;
   const ob = onboard(); if (!pend) $('#tStart').hidden = !!(ME.settings || {}).onboardDone && !(isPhone() && !standalone()); setBadge('#bStart', ob.left || (isPhone() && !standalone() ? 1 : 0));
@@ -629,7 +631,7 @@ function onboard() {
   const done = S.filter(x => x.done).length; return { steps: S, done, total: S.length, left: S.length - done, pct: Math.round(done / S.length * 100) };
 }
 function planLabel(p) { if (!p || !p.type) return 'فترة تجربة'; return (p.type === 'apps' && (p.apps || []).length === 1 ? ({ refund: 'GPA Refund', confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', size: 'GPA Size', profit: 'GPA Profit', assistant: 'GPA Assistant' })[p.apps[0]] : PL[p.type] || '') + (p.status === 'active' ? ' · مفعّلة' : p.status === 'trial' ? ' · تجربة مجانية' : ' · مستنية التفعيل'); }
-const TABS = { analytics: viewAnalytics, boost: viewBoost, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
+const TABS = { analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
 const NEED = { assistant: 'assistant', flows: 'flow', profit: 'profit', shield: 'plus', reviews: 'plus' };
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
 function route() {
@@ -1524,6 +1526,7 @@ const DRCSS = `.drp{position:relative;overflow:hidden;border-radius:26px;padding
 .drp .note{font-size:13px;color:rgba(244,239,230,.65);border-inline-start:2px solid #c9a96e;padding-inline-start:12px}.drp .err2{color:#ff8a7a;font-size:13px}
 .drp .big{font-family:"Playfair Display",Georgia,serif;font-size:clamp(40px,7vw,72px);line-height:1;direction:ltr;font-variant-numeric:tabular-nums;color:#f7f1e6;letter-spacing:.02em}.drp .chips{display:flex;gap:10px;flex-wrap:wrap}.drp .chip{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(201,169,110,.3);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px}.drp .chip img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 .drp .past{font-size:13px;color:rgba(244,239,230,.6)}.drp .past summary{cursor:pointer}`;
+function viewDrops() { $('#main').innerHTML = '<div id="dropBox"></div>'; dropLoad(); }
 async function dropLoad() {
   const box = $('#dropBox'); if (!box) return; let j; try { j = await api('/hub/api/drops'); } catch (e) { box.innerHTML = ''; return; }
   if (!$('#drpCss')) { const st = document.createElement('style'); st.id = 'drpCss'; st.textContent = DRCSS; document.head.appendChild(st); }
@@ -1581,7 +1584,6 @@ async function viewBoost() {
   const C = j.settings, sw = (k, on) => `<button type="button" role="switch" aria-checked="${on}" data-bsw="${k}" class="bsw ${on ? 'on' : ''}"><i></i></button>`;
   const row = (k, ic, t, d, extra) => `<div class="card bst"><div style="display:flex;gap:12px;align-items:center"><span style="font-size:24px">${ic}</span><div style="flex:1;min-width:0"><b>${t}</b><div class="muted" style="font-size:13px">${d}</div></div>${sw(k, C[k].on)}</div>${extra ? `<div class="bst__x" ${C[k].on ? '' : 'hidden'}>${extra}</div>` : ''}</div>`;
   $('#main').innerHTML = `<div data-noi18n><div class="row"><div><h1>🚀 GPA Boost <span class="beta">BETA</span></h1><p class="muted">${SX('حاجات على متجرك بتخلّي العميل يشتري أسرع ويشتري أكتر — من غير أي تطبيق تاني.', 'Store features that make customers buy faster and buy more — no other app needed.')}</p></div></div>
-  <div id="dropBox" style="margin:14px 0"></div>
   ${j.placed ? '' : `<div class="card" style="margin-bottom:12px">⏳ ${SX('بنركّبها على متجرك…', 'Adding it to your store…')} <button class="btn btn-ghost btn-sm" id="bPlace">${SX('ركّب دلوقتي', 'Install now')}</button></div>`}
   <div style="display:grid;gap:12px">
   ${row('timer', '⏱', SX('عداد العرض', 'Sale countdown'), SX('عداد تنازلي في صفحة المنتج يخلّي العميل يقرر بسرعة.', 'A countdown on the product page so customers decide faster.'), `<div style="display:flex;gap:8px;flex-wrap:wrap"><select class="i" data-bf="timer.mode" style="flex:1"><option value="midnight" ${C.timer.mode === 'midnight' ? 'selected' : ''}>${SX('بيتجدد كل يوم الساعة 12', 'Resets every night at 12')}</option><option value="until" ${C.timer.mode === 'until' ? 'selected' : ''}>${SX('لحد تاريخ معيّن', 'Until a date')}</option></select><input class="i" type="datetime-local" data-bf="timer.until" value="${esc(C.timer.until)}" style="flex:1"></div><input class="i" data-bf="timer.ar" value="${esc(C.timer.ar)}" placeholder="العرض بيخلص خلال" style="margin-top:8px">`)}
@@ -1610,7 +1612,6 @@ async function viewBoost() {
   const przRow = () => `<div class="prz" style="display:flex;gap:6px;align-items:center"><select class="i" data-pz="type" style="flex:1"><option value="pct">${SX('خصم %', '% off')}</option><option value="ship">${SX('شحن مجاني', 'Free shipping')}</option></select><input class="i" type="number" min="1" max="90" data-pz="pct" value="10" style="width:80px"><input class="i" type="number" min="1" max="100" data-pz="w" value="20" style="width:80px"><button type="button" class="btn btn-ghost btn-sm" data-pzx="1">✕</button></div>`;
   M.addEventListener('click', e => { if (e.target.id === 'pAdd' && M.querySelectorAll('.prz').length < 8) $('#pPrizes').insertAdjacentHTML('beforeend', przRow()); const x = e.target.closest('[data-pzx]'); if (x && M.querySelectorAll('.prz').length > 2) x.closest('.prz').remove(); });
   M.addEventListener('change', e => { if (e.target.dataset.pz === 'type') e.target.closest('.prz').querySelector('[data-pz=pct]').hidden = e.target.value === 'ship'; });
-  dropLoad();
   if ($('#bPlace')) $('#bPlace').onclick = async e => { e.target.disabled = true; const r = await api('/hub/api/boost/place', { method: 'POST' }).catch(x => ({ error: x.message })); toast(r.ok ? SX('اتركّبت ✓', 'Installed ✓') : (r.error || 'Error')); viewBoost(); };
   $('#bSave').onclick = async e => { const body = JSON.parse(JSON.stringify(C)); M.querySelectorAll('[data-bf]').forEach(i => { const [o, k] = i.dataset.bf.split('.'); body[o][k] = i.type === 'number' ? Number(i.value) : i.value; }); body.popup.type = (M.querySelector('.ptype.on') || {}).dataset ? M.querySelector('.ptype.on').dataset.ptype : body.popup.type; body.popup.prizes = [...M.querySelectorAll('.prz')].map(r => ({ ship: r.querySelector('[data-pz=type]').value === 'ship', pct: Number(r.querySelector('[data-pz=pct]').value), w: Number(r.querySelector('[data-pz=w]').value) })); e.target.disabled = true; try { await api('/hub/api/boost', { method: 'PUT', body: JSON.stringify(body) }); toast(SX('اتحفظ ✓', 'Saved ✓')); } catch (err) { toast(err.message); } e.target.disabled = false; };
 }
