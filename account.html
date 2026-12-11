@@ -920,6 +920,18 @@ function drawTotal() {
 }
 // ---------------- assistant ----------------
 let AS = null, ASPK = '', SNIP = '';
+// 🧠 Smart Tia: AI answers on the store — 95 EGP / month
+function smartCard(sm) {
+  if (!sm) return ''; const on = sm.on;
+  return `<div class="card" id="smCard" data-noi18n style="display:grid;gap:10px;border:2px solid ${on ? '#2ecc71' : 'var(--y,#FFD21F)'}"><div class="row" style="justify-content:space-between;gap:10px"><b style="font-size:17px">🧠 ${SX('Tia الذكية', 'Smart Tia')}</b><span class="pill" style="background:${on ? 'rgba(46,204,113,.15)' : 'var(--y,#FFD21F)'};color:${on ? '#2ecc71' : '#111'};padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px">${on ? SX('شغالة ✓', 'On ✓') : sm.price + ' ' + SX('ج.م / شهر', 'EGP / month')}</span></div>
+  <p class="muted" style="font-size:14px;margin:0">${SX('تيا بترد على عملائك زي أحسن بياع: بتفهم السؤال بأي طريقة اتكتب بيها، بتقترح منتجات حقيقية من متجرك، بترد على المقاسات والخامات والشحن، وبتقنع العميل يكمّل الأوردر — بالعربي والإنجليزي.', 'Tia answers your customers like your best salesperson: understands any way a question is written, suggests real products from your store, handles sizes, materials and shipping, and nudges them to finish the order — in Arabic and English.')}</p>
+  ${on ? `<div class="muted" style="font-size:13px">${SX('النهارده', 'Today')}: ${sm.today || 0} / ${sm.daily} ${SX('رد ذكي', 'smart replies')}${sm.ready ? '' : ' · ' + SX('بنجهزها — هتشتغل خلال ساعات', 'getting ready — live within hours')}</div><button class="btn btn-ghost btn-sm" data-smart="0" style="justify-self:start">${SX('وقّفها', 'Turn it off')}</button>`
+    : `<button class="btn btn-y" data-smart="1">🧠 ${SX(`فعّل Tia الذكية — ${sm.price} ج.م/شهر`, `Turn on Smart Tia — ${sm.price} EGP/month`)}</button><small class="muted">${SX('بتتضاف على فاتورتك الشهرية، وتقدر توقفها في أي وقت.', 'Added to your monthly invoice — turn it off any time.')}</small>`}</div>`;
+}
+document.addEventListener('click', async e => { const b = e.target.closest('[data-smart]'); if (!b) return; const on = b.dataset.smart === '1';
+  if (ME && ME.member) return toast(SX('صاحب الحساب بس اللي يقدر يفعّلها', 'Only the account owner can do this'));
+  if (!on && !confirm(SX('توقف Tia الذكية؟ هترجع للردود العادية.', 'Turn off Smart Tia? Tia goes back to normal replies.'))) return;
+  b.disabled = true; try { const r = await api('/hub/api/assistant/smart', { method: 'POST', body: JSON.stringify({ on }) }); toast(on ? SX('Tia الذكية اشتغلت 🧠', 'Smart Tia is on 🧠') : SX('اتوقفت', 'Turned off')); const c = $('#smCard'); if (c) c.outerHTML = smartCard(Object.assign({ daily: 300, today: 0 }, r.smart)); } catch (err) { toast(err.message); b.disabled = false; } });
 async function viewAssistant() {
   $('#main').innerHTML = '<div class="skel" style="height:420px"></div>';
   let j; try { j = await api('/hub/api/assistant'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
@@ -932,6 +944,7 @@ async function viewAssistant() {
   <div class="asst">
     <div class="stage" aria-label="معاينة"><div class="bub" id="bub">أهلًا بيك في ${esc(ME.brand)}! أنا ${esc((!AS.nameAr || AS.nameAr === 'نور') ? 'تيا' : AS.nameAr)} 👋</div><div class="nr" id="pv"></div></div>
     <div style="display:grid;gap:16px">
+      ${smartCard(j.smart)}
       <div class="card"><h3 style="margin-top:0">شكل المساعد على المتجر</h3><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
         <button type="button" class="card stylepick ${AS.style !== 'chat' ? 'on' : ''}" data-astyle="character" style="text-align:start;cursor:pointer;display:grid;gap:4px;border:2px solid ${AS.style !== 'chat' ? 'var(--ink)' : 'var(--line)'}"><b>🧍 شخصية</b><span class="muted" style="font-size:13px">${esc(AS.nameAr || 'نور')} بتتحرك على المتجر وبتكلّم العملاء.</span></button>
         <button type="button" class="card stylepick ${AS.style === 'chat' ? 'on' : ''}" data-astyle="chat" style="text-align:start;cursor:pointer;display:grid;gap:4px;border:2px solid ${AS.style === 'chat' ? 'var(--ink)' : 'var(--line)'}"><b>💬 شات</b><span class="muted" style="font-size:13px">زرار «شات» صغير تحت، يفتح شات بسيط زي شات Shopify.</span></button>
