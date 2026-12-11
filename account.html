@@ -465,6 +465,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#analytics" data-tab="analytics"><i>📈</i><span>Analytics</span></a>
     <a class="tab" href="#boost" data-tab="boost" id="tBoost" hidden><i>🚀</i><span>GPA Boost</span></a>
     <a class="tab" href="#ship" data-tab="ship" id="tShip" hidden><i>🚚</i><span>Shipping</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
+    <a class="tab" href="#instagram" data-tab="instagram" id="tIg" hidden><i>📸</i><span>Instagram</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
     <a class="tab" href="#drops" data-tab="drops" id="tDrops" hidden><i>🔥</i><span>Drops</span><span class="beta" style="background:#c9a96e;color:#111">BETA</span></a>
     <a class="tab" href="#campaigns" data-tab="campaigns"><i>📣</i><span>Campaigns</span></a>
     <a class="tab" href="#assistant" data-tab="assistant" data-need="assistant"><i>🤖</i><span>المساعد</span></a>
@@ -602,6 +603,7 @@ function paintShell() {
   if ($('#tBoost')) $('#tBoost').hidden = pend || !ME.sysPlan || !!(((ME.access || {}).off || {}).boost);
   if ($('#tDrops')) $('#tDrops').hidden = pend || !ME.sysPlan;
   if ($('#tShip')) $('#tShip').hidden = pend || !ME.sysPlan;
+  if ($('#tIg')) $('#tIg').hidden = pend || !ME.sysPlan;
   if ($('#tOffline')) $('#tOffline').hidden = true; // GPA Offline: hidden for now
   $('#tStart').hidden = pend || !!(ME.settings || {}).onboardDone;
   const ob = onboard(); if (!pend) $('#tStart').hidden = !!(ME.settings || {}).onboardDone && !(isPhone() && !standalone()); setBadge('#bStart', ob.left || (isPhone() && !standalone() ? 1 : 0));
@@ -633,7 +635,7 @@ function onboard() {
   const done = S.filter(x => x.done).length; return { steps: S, done, total: S.length, left: S.length - done, pct: Math.round(done / S.length * 100) };
 }
 function planLabel(p) { if (!p || !p.type) return 'فترة تجربة'; return (p.type === 'apps' && (p.apps || []).length === 1 ? ({ refund: 'GPA Refund', confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', size: 'GPA Size', profit: 'GPA Profit', assistant: 'GPA Assistant' })[p.apps[0]] : PL[p.type] || '') + (p.status === 'active' ? ' · مفعّلة' : p.status === 'trial' ? ' · تجربة مجانية' : ' · مستنية التفعيل'); }
-const TABS = { ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
+const TABS = { instagram: viewInstagram, ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
 const NEED = { assistant: 'assistant', flows: 'flow', profit: 'profit', shield: 'plus', reviews: 'plus' };
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
 function route() {
@@ -1595,6 +1597,34 @@ async function shipFix(orderId) {
   box.querySelector('#fxC').onchange = async ev => { const d = box.querySelector('#fxD'); d.disabled = true; d.innerHTML = '<option>…</option>'; try { const L = (await api('/hub/api/ship/districts?city=' + encodeURIComponent(ev.target.value))).districts; d.innerHTML = '<option value="">—</option>' + L.map(x => `<option value="${esc(x.id)}">${esc(SX(x.ar || x.name, x.name))}</option>`).join(''); d.disabled = false; } catch (e) { box.querySelector('#fxM').textContent = e.message; } };
   box.querySelector('#fxGo').onclick = async () => { const c = box.querySelector('#fxC').value, d = box.querySelector('#fxD').value; if (!c) return; await api('/hub/api/ship/clear/' + orderId, { method: 'POST' }).catch(() => {});
     try { const r = await api('/hub/api/ship/create', { method: 'POST', body: JSON.stringify({ orders: [orderId], cityId: c, districtId: d || undefined }) }); const x = r.results[0]; if (!x.ok) { box.querySelector('#fxM').textContent = x.error; return; } toast(SX('اتشحن ✓', 'Shipped ✓')); close(); SHIP.tab = 'moving'; viewShip(); } catch (e) { box.querySelector('#fxM').textContent = e.message; } };
+}
+// ---------- 📸 Instagram: comments «بكام» → a DM with the piece, price and link ----------
+async function viewInstagram() {
+  { const o = $('#main'); if (o) { const n = o.cloneNode(false); o.replaceWith(n); } }
+  $('#main').innerHTML = '<div class="skel"></div>'; let j;
+  const q = (location.hash.split('/')[1] || ''); if (/ig=ok/.test(q)) toast(SX('إنستجرام اتوصل ✓', 'Instagram connected ✓')); else if (/ig=(err|bad)/.test(q)) toast(SX('مقدرناش نوصل إنستجرام — جرّب تاني', 'Could not connect Instagram — try again'));
+  try { j = await api('/hub/api/ig'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const head = `<div class="row"><div><h1>📸 ${SX('كومنتات إنستجرام ← مبيعات', 'Instagram comments → sales')}</h1><p class="muted">${SX('أي حد يكتب «بكام» أو «price» أو «لينك» على بوست، بيوصله رسالة فيها القطعة وسعرها ولينك يطلبها منه — وبنرد على الكومنت «بعتنالك في الرسايل 💌». لوحده، 24 ساعة.', 'Anyone who comments “price”, “بكام” or “link” on a post gets a DM with the piece, its price and a link to order — and we reply on the comment “Sent you a DM 💌”. By itself, 24/7.')}</p></div></div>`;
+  if (!j.ready) { $('#main').innerHTML = head + `<div class="card">⏳ ${SX('بنجهّز الربط مع إنستجرام — هتقدر توصّل حسابك من هنا قريب جدًا.', 'We are finishing the link with Instagram — you will be able to connect your account here very soon.')}</div>`; return; }
+  if (!j.connected) { $('#main').innerHTML = head + `<div class="card" style="display:grid;gap:12px;max-width:520px"><b>${SX('وصّل حساب إنستجرام البراند', 'Connect your brand’s Instagram')}</b><div class="muted" style="font-size:13px;line-height:1.8">${SX('لازم يكون حساب <b>Business</b> أو <b>Creator</b>. هتدخل على إنستجرام وتوافق إن GPA يقرا الكومنتات ويبعت رسايل.', 'It must be a <b>Business</b> or <b>Creator</b> account. You will log in to Instagram and allow GPA to read comments and send messages.')}</div><button class="btn btn-y" id="igCon">📸 ${SX('وصّل إنستجرام', 'Connect Instagram')}</button></div>`;
+    $('#igCon').onclick = async e => { e.target.disabled = true; try { const r = await api('/hub/api/ig/connect-url'); location.href = r.url; } catch (err) { toast(err.message); e.target.disabled = false; } }; return; }
+  const P = j.products || [], opts = (cur, g) => `<option value="">${g ? SX('تلقائي: ', 'Auto: ') + esc(g.title) : SX('تلقائي (من الكابشن)', 'Auto (from the caption)')}</option><option value="none" ${cur === 'none' ? 'selected' : ''}>${SX('لينك المتجر كله', 'Whole store link')}</option>${P.map(p => `<option value="${esc(p.id)}" ${String(cur) === String(p.id) ? 'selected' : ''}>${esc(p.title)}</option>`).join('')}`;
+  $('#main').innerHTML = head + `<div class="card" style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><b class="en">@${esc(j.username)}</b><span class="pill ${j.on ? 'ok' : ''}">${j.on ? SX('شغّال', 'On') : SX('متوقف', 'Paused')}</span><span class="muted">${SX(`آخر 30 يوم: ${j.stats.dms} رسالة اتبعتت من ${j.stats.comments} كومنت`, `Last 30 days: ${j.stats.dms} DMs sent from ${j.stats.comments} comments`)}</span><span style="flex:1"></span><button class="btn btn-ghost btn-sm" id="igOn">${j.on ? SX('وقّف', 'Pause') : SX('شغّل', 'Turn on')}</button><button class="btn btn-ghost btn-sm" id="igOff">${SX('افصل', 'Disconnect')}</button></div>
+    <h2 style="margin-top:18px">${SX('البوستات — كل بوست بيبعت أنهي قطعة؟', 'Posts — which piece does each post send?')}</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px">${(j.posts || []).map(x => `<div class="card" style="padding:10px;display:grid;gap:8px"><a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.img)}" alt="" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px"></a><small class="muted" style="height:34px;overflow:hidden">${esc(x.caption || '—')}</small><select class="i" data-igp="${esc(x.id)}">${opts(x.product, x.guess)}</select></div>`).join('') || `<p class="muted">${SX('مفيش بوستات.', 'No posts.')}</p>`}</div>
+    <h2 style="margin-top:22px">${SX('الرسايل', 'Messages')}</h2>
+    <div class="card" style="display:grid;gap:10px"><label class="cfield"><span>${SX('الرسالة لما نعرف القطعة', 'The DM when we know the piece')} <small class="muted en">{name} {product} {price} {link}</small></span><textarea class="i" id="igDm" rows="3" placeholder="${esc(SX('أهلًا {name} 👋 {product} بـ {price}.\nاطلبها من هنا 👇\n{link}', 'Hi {name} 👋 {product} is {price}. Order it here 👇\n{link}'))}">${esc(j.dm)}</textarea></label>
+      <label class="cfield"><span>${SX('الرسالة لما نبعت لينك المتجر', 'The DM with the store link')} <small class="muted en">{name} {link}</small></span><textarea class="i" id="igDmA" rows="2">${esc(j.dmAll)}</textarea></label>
+      <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="igPubOn" ${j.pubReply ? 'checked' : ''}> ${SX('ونرد على الكومنت نفسه:', 'And reply on the comment:')}</label><input class="i" id="igPub" value="${esc(j.pub)}" placeholder="${esc(SX('بعتنالك التفاصيل في الرسايل 💌', 'Sent you the details in DMs 💌'))}">
+      <label class="cfield"><span>${SX('كلمات زيادة (غير بكام / price / لينك / السعر…)', 'Extra words (besides price / بكام / link…)')}</span><input class="i" id="igW" value="${esc(j.words)}" placeholder="${esc(SX('مثلًا: متاح, الألوان', 'e.g. colours, restock'))}"></label>
+      <div><button class="btn btn-y btn-sm" id="igSave">${SX('احفظ', 'Save')}</button></div></div>
+    <h2 style="margin-top:22px">${SX('آخر الكومنتات اللي رديّنا عليها', 'Latest comments we answered')}</h2>
+    <div style="display:grid;gap:6px">${(j.last || []).map(x => `<div class="card" style="padding:10px 12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><b class="en">@${esc(x.username)}</b><span style="flex:1;min-width:160px">${esc(x.text)}</span>${x.product ? `<span class="pill">${esc(x.product)}</span>` : ''}<span class="pill ${x.dm ? 'ok' : ''}">${x.dm ? SX('اتبعت ✓', 'Sent ✓') : esc(x.error || '…')}</span></div>`).join('') || `<p class="muted">${SX('لسه مفيش — أول ما حد يكتب «بكام» هيظهر هنا.', 'Nothing yet — the first “price?” comment shows up here.')}</p>`}</div>`;
+  const put = b => api('/hub/api/ig', { method: 'PUT', body: JSON.stringify(b) });
+  $('#main').querySelectorAll('[data-igp]').forEach(s => s.onchange = async () => { try { await put({ post: { id: s.dataset.igp, product: s.value } }); toast(SX('اتحفظ ✓', 'Saved ✓')); } catch (e) { toast(e.message); } });
+  $('#igSave').onclick = async () => { try { await put({ dm: $('#igDm').value, dmAll: $('#igDmA').value, pub: $('#igPub').value, pubReply: $('#igPubOn').checked, words: $('#igW').value }); toast(SX('اتحفظ ✓', 'Saved ✓')); } catch (e) { toast(e.message); } };
+  $('#igOn').onclick = async () => { await put({ on: !j.on }); viewInstagram(); };
+  $('#igOff').onclick = async () => { if (!confirm(SX('تفصل إنستجرام؟', 'Disconnect Instagram?'))) return; await api('/hub/api/ig/disconnect', { method: 'POST' }); viewInstagram(); };
 }
 function viewDrops() { $('#main').innerHTML = '<div id="dropBox"></div>'; dropLoad(); }
 async function dropLoad() {
