@@ -163,6 +163,8 @@ table.mem{width:100%;border-collapse:collapse;font-size:13px}table.mem th,table.
 .promo{position:absolute;inset:0;background:rgba(0,0,0,.55);display:grid;place-items:center;align-content:center;gap:10px;color:#fff;z-index:2}.promo .btn{background:#fff;color:#121212;min-width:56px}
 .side button.brand{background:none;border:0;border-top:1px solid var(--line);text-align:start;font:inherit;cursor:pointer;border-radius:0;display:block;width:100%}
 .side button.brand{display:flex!important;align-items:center;gap:10px;margin:auto 4px 0;padding:10px;border:1px solid var(--line)!important;border-radius:16px!important;background:var(--card)!important;transition:border-color .15s}
+@media(min-width:861px){.side{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}.side button.brand{position:sticky;bottom:0;z-index:3;flex:none;box-shadow:0 -10px 16px var(--bg,#0f0f0f)}} /* the account switcher stays on screen however long the menu gets */
+@media(min-width:861px) and (max-height:900px){.side a.tab{padding-top:7px;padding-bottom:7px}}
 .side button.brand:hover{border-color:var(--y)!important}
 .side .brand .bav{width:42px;height:42px;flex:none;border-radius:12px;background:var(--y);color:#111;display:grid;place-items:center;font:800 17px var(--latin);overflow:hidden}
 .side .brand .bav img{width:100%;height:100%;object-fit:contain;padding:4px;background:#fff}
