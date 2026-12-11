@@ -334,7 +334,7 @@ input.i:focus,select.i:focus,textarea.i:focus{outline:0;border-color:var(--ink)}
 .note-i .em{width:40px;height:40px;border-radius:12px;background:#f1efe8;display:grid;place-items:center;font-size:20px;flex:none}
 .note-i.unread{border-color:var(--ink);box-shadow:0 0 0 3px var(--y)}
 .mascot{position:fixed;bottom:16px;left:16px;z-index:90;display:flex;align-items:flex-end;gap:6px;pointer-events:none;direction:ltr}
-html[lang=en] .mascot{left:auto;right:16px;flex-direction:row-reverse}
+html[lang=en] .mascot{left:auto;right:16px;flex-direction:row-reverse}html[lang=en] .mascot .mb{direction:ltr;text-align:left}
 .mascot .nr{position:static!important;width:86px;height:126px;pointer-events:auto;cursor:pointer;flex:none}
 .mascot .mb{pointer-events:auto;direction:rtl;background:#fff;border-radius:16px 16px 16px 4px;box-shadow:0 10px 30px rgba(0,0,0,.14);padding:12px 14px;max-width:250px;font-size:14px;line-height:1.55;margin-bottom:72px;position:relative;border:1px solid var(--line)}
 .mascot .mb b{display:block;font-size:12px;color:var(--muted);margin-bottom:2px}
@@ -1412,7 +1412,7 @@ function mascotTips(t) {
     settings: ['ظبّط تكلفة الشحن والهامش عشان أحسبلك الأرقام والربح صح.'],
     requests: ['كل طلب استبدال بدل استرجاع = فلوس فضلت جوه البراند 💛', 'رد على الطلبات بسرعة — العميل بيحب كده وبيرجع يشتري.'],
     notes: ['هنا كل الحاجات المهمة. المهم منها بيوصلك إيميل كمان.'],
-    boost: ['مش فاهم ميزة؟ دوس على <b style="display:inline;font-size:14px;color:var(--ink)">(?)</b> اللي جنب اسمها وهتشوف شكلها على متجرك بالظبط 👀', 'دوس على «Boost جاب لك» فوق وتشوف كل ميزة جابتلك كام بالظبط 💰', 'أول 3 مميزات مع باقتك، وكروت الثقة (النقط والاسترجاع) مجانًا دايمًا.']
+    boost: [SX('مش فاهم ميزة؟ دوس على <b style="display:inline;font-size:14px;color:var(--ink)">(?)</b> اللي جنب اسمها وهتشوف شكلها على متجرك بالظبط 👀', 'Not sure what a feature does? Tap the <b style="display:inline;font-size:14px;color:var(--ink)">(?)</b> next to its name to see exactly how it looks on your store 👀'), SX('دوس على «Boost جاب لك» فوق وتشوف كل ميزة جابتلك كام بالظبط 💰', 'Tap “Boost brought you” at the top to see exactly what each feature brought 💰'), SX('أول 3 مميزات مع باقتك، وكروت الثقة (النقط والاسترجاع) مجانًا دايمًا.', 'The first 3 features come with your plan, and the trust cards (points and returns) are always free.')]
   };
   return T[t] || T.overview;
 }
