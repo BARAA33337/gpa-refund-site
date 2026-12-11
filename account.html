@@ -922,7 +922,7 @@ function drawTotal() {
 let AS = null, ASPK = '', SNIP = '';
 // 🧠 Smart Tia: AI answers on the store — 95 EGP / month
 function smartCard(sm) {
-  if (!sm) return ''; const on = sm.on;
+  if (!sm || (!sm.offered && !sm.on)) return ''; const on = sm.on; // hidden until GPA offers it
   return `<div class="card" id="smCard" data-noi18n style="display:grid;gap:10px;border:2px solid ${on ? '#2ecc71' : 'var(--y,#FFD21F)'}"><div class="row" style="justify-content:space-between;gap:10px"><b style="font-size:17px">🧠 ${SX('Tia الذكية', 'Smart Tia')}</b><span class="pill" style="background:${on ? 'rgba(46,204,113,.15)' : 'var(--y,#FFD21F)'};color:${on ? '#2ecc71' : '#111'};padding:3px 10px;border-radius:999px;font-weight:700;font-size:13px">${on ? SX('شغالة ✓', 'On ✓') : sm.price + ' ' + SX('ج.م / شهر', 'EGP / month')}</span></div>
   <p class="muted" style="font-size:14px;margin:0">${SX('تيا بترد على عملائك زي أحسن بياع: بتفهم السؤال بأي طريقة اتكتب بيها، بتقترح منتجات حقيقية من متجرك، بترد على المقاسات والخامات والشحن، وبتقنع العميل يكمّل الأوردر — بالعربي والإنجليزي.', 'Tia answers your customers like your best salesperson: understands any way a question is written, suggests real products from your store, handles sizes, materials and shipping, and nudges them to finish the order — in Arabic and English.')}</p>
   ${on ? `<div class="muted" style="font-size:13px">${SX('النهارده', 'Today')}: ${sm.today || 0} / ${sm.daily} ${SX('رد ذكي', 'smart replies')}${sm.ready ? '' : ' · ' + SX('بنجهزها — هتشتغل خلال ساعات', 'getting ready — live within hours')}</div><button class="btn btn-ghost btn-sm" data-smart="0" style="justify-self:start">${SX('وقّفها', 'Turn it off')}</button>`
