@@ -464,7 +464,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#flows" data-tab="flows" data-need="flow"><i>⚡</i><span>GPA Flow</span></a>
     <a class="tab" href="#analytics" data-tab="analytics"><i>📈</i><span>Analytics</span></a>
     <a class="tab" href="#boost" data-tab="boost" id="tBoost" hidden><i>🚀</i><span>GPA Boost</span><span class="beta">BETA</span></a>
-    <a class="tab" href="#drops" data-tab="drops" id="tDrops" hidden><i>🔥</i><span>Drops</span><span class="beta" style="background:#c9a96e;color:#111">NEW</span></a>
+    <a class="tab" href="#drops" data-tab="drops" id="tDrops" hidden><i>🔥</i><span>Drops</span><span class="beta" style="background:#c9a96e;color:#111">BETA</span></a>
     <a class="tab" href="#campaigns" data-tab="campaigns"><i>📣</i><span>Campaigns</span></a>
     <a class="tab" href="#assistant" data-tab="assistant" data-need="assistant"><i>🤖</i><span>المساعد</span></a>
     <a class="tab" href="#shield" data-tab="shield" data-need="plus"><i>🛡️</i><span>GPA Shield</span></a>
@@ -1533,7 +1533,7 @@ async function dropLoad() {
   const cur = j.drops.find(d => d.status === 'scheduled'), past = j.drops.filter(d => d.status !== 'scheduled').slice(0, 5);
   const fmt = iso => new Date(iso).toLocaleString(((window.GPA_LANG || document.documentElement.lang) === 'en') ? 'en-GB' : 'ar-EG', { timeZone: 'Africa/Cairo', weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
   const pad = n => String(n).padStart(2, '0'), parts = ms => { const s2 = Math.max(0, Math.floor(ms / 1e3)); return [Math.floor(s2 / 86400), Math.floor(s2 % 86400 / 3600), Math.floor(s2 % 3600 / 60), s2 % 60]; };
-  const head = (t, s2) => `<div><div class="k">GPA · Drops</div><h2>${t}</h2><p class="s">${s2}</p></div>`;
+  const head = (t, s2) => `<div><div class="k">GPA · Drops <span class="beta" style="background:#c9a96e;color:#111">BETA</span></div><h2>${t}</h2><p class="s">${s2}</p></div>`;
   const pastHtml = past.length ? `<details class="past"><summary>${SX('دروبات قبل كده', 'Past drops')}</summary>${past.map(d => `<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06)"><span>${esc(d.name)} · ${esc(fmt(d.at))}</span><span>${d.status === 'live' ? '✦ ' + SX('نزل', 'Live') : '✕ ' + SX('اتلغى', 'Cancelled')} · 🔔 ${d.signups}</span></div>`).join('')}</details>` : '';
   if (cur) {
     box.innerHTML = `<div class="drp" data-noi18n>${head(esc(cur.name), '📅 ' + esc(fmt(cur.at)))}
