@@ -595,7 +595,25 @@ function paintLogo() {
   else el.textContent = String(ME.brand || '?').trim().charAt(0).toUpperCase();
   if (LOGO === null && !(ME.settings || {}).logo) { LOGO = ''; api('/hub/api/logo').then(j => { LOGO = j.url || ''; if (LOGO) paintLogo(); }).catch(() => {}); }
 }
+// ⏳ trial bar: on top of every page while the free trial runs — warns when it's close to the end or over
+function trialBar() {
+  const p = (ME && ME.plan) || {}, mainEl = $('#main'); if (!mainEl) return;
+  let bar = mainEl.querySelector(':scope > #trialBar');
+  if (p.status !== 'trial' || !p.trialEnds) { if (bar) bar.remove(); return; }
+  const end = new Date(p.trialEnds), left = Math.ceil((end - Date.now()) / 864e5), price = Number(p.price) || 0, day = end.toLocaleDateString(window.GPA_LANG === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long' });
+  const lvl = left <= 0 ? 'over' : left <= 3 ? 'soon' : 'ok';
+  const t = lvl === 'over' ? SX('⛔ التجربة المجانية خلصت', '⛔ Your free trial has ended') : lvl === 'soon' ? SX(`⏳ التجربة المجانية بتخلص ${left === 1 ? 'بكرة' : 'بعد ' + left + ' أيام'} (${day})`, `⏳ Your free trial ends ${left === 1 ? 'tomorrow' : 'in ' + left + ' days'} (${day})`) : SX(`🎁 تجربة مجانية — فاضل ${left} يوم (لحد ${day})`, `🎁 Free trial — ${left} days left (until ${day})`);
+  const d = lvl === 'ok' ? '' : (price ? SX(`ادفع ${price.toLocaleString('en-US')} ج.م للشهر علشان كل حاجة تفضل شغالة على متجرك.`, `Pay ${price.toLocaleString('en-US')} EGP for the month so everything keeps working on your store.`) : SX('ادفع علشان كل حاجة تفضل شغالة على متجرك.', 'Pay so everything keeps working on your store.'));
+  const html = `<div style="flex:1;min-width:200px"><b>${t}</b>${d ? `<div style="font-size:13px;opacity:.85;margin-top:2px">${d}</div>` : ''}</div>${lvl === 'ok' ? '' : `<a class="btn ${lvl === 'over' ? 'btn-y' : ''}" href="#billing" style="white-space:nowrap">${SX('ادفع دلوقتي', 'Pay now')}</a>`}`;
+  if (!bar) { bar = document.createElement('div'); bar.id = 'trialBar'; bar.setAttribute('role', lvl === 'ok' ? 'status' : 'alert'); }
+  bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:12px 16px;' + (lvl === 'over' ? 'background:#fde8e8;color:#8a1c1c;border:1px solid #f3c2c2' : lvl === 'soon' ? 'background:#fff6d1;color:#6b4f00;border:1px solid #f1dd8a' : 'background:var(--surface);border:1px solid var(--line);font-size:14px');
+  if (bar.__h !== html) { bar.innerHTML = html; bar.__h = html; }
+  if (mainEl.firstChild !== bar) mainEl.insertBefore(bar, mainEl.firstChild);
+}
+(function () { let mo; const watch = () => { const m = $('#main'); if (!m || m.__tw) return; m.__tw = true; if (mo) mo.disconnect(); mo = new MutationObserver(() => { if (!m.querySelector(':scope > #trialBar') && m.children.length) trialBar(); }); mo.observe(m, { childList: true }); trialBar(); };
+  const sh = document.getElementById('appView'); if (sh) new MutationObserver(watch).observe(sh, { childList: true }); setInterval(() => { watch(); trialBar(); }, 60e3); window.__trialWatch = watch; })();
 function paintShell() {
+  if (window.__trialWatch) setTimeout(() => { window.__trialWatch(); trialBar(); }, 0);
   $('#sBrand').textContent = ME.brand; $('#sPlan').textContent = planLabel(ME.plan); paintLogo(); $('#mBrand').textContent = ME.brand; $('#mPlan').textContent = planLabel(ME.plan);
   const pend = ME.status === 'pending';
   document.querySelectorAll('.side [data-tab]').forEach(a => { const t = a.dataset.tab, need = a.dataset.need; a.hidden = pend ? !['settings'].includes(t) : (need ? !can(need) : false); });
