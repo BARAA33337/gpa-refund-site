@@ -512,7 +512,7 @@ function rememberMe() {
   AS_ADMIN = false; const cur = accs()[0];
   let b = $('#asBar'); if (cur && cur.admin) { if (!b) { b = document.createElement('div'); b.id = 'asBar'; b.className = 'asbar'; document.body.prepend(b); } b.innerHTML = `👁 إنت داخل كـ GPA على حساب <b>${esc(ME.brand)}</b> <button type="button" class="btn btn-ghost btn-sm" data-acc-out>اقفل الحساب ده</button>`; } else if (b) b.remove();
 }
-function useAcc(t) { TOKEN = t; try { localStorage.setItem('gpaHubToken', t); } catch (e) {} ME = null; closeAccs(); location.hash = '#overview'; boot(); }
+function useAcc(t) { if ($('#ptsBar')) $('#ptsBar').hidden = true; TOKEN = t; try { localStorage.setItem('gpaHubToken', t); } catch (e) {} ME = null; closeAccs(); location.hash = '#overview'; boot(); }
 function logout() {
   const rest = accs().filter(x => x.t !== TOKEN && (!ME || x.id !== ME.id)); saveAccs(rest);
   TOKEN = ''; try { localStorage.removeItem('gpaHubToken'); } catch (e) {} ME = null; closeAccs(); const b = $('#asBar'); if (b) b.remove();
@@ -609,7 +609,8 @@ function paintShell() {
   const ob = onboard(); if (!pend) $('#tStart').hidden = !!(ME.settings || {}).onboardDone && !(isPhone() && !standalone()); setBadge('#bStart', ob.left || (isPhone() && !standalone() ? 1 : 0));
 }
 async function paintPoints() {
-  try { const j = await api('/hub/api/invoices'), pt = j.points, b = $('#ptsBar'); if (!pt || !b) { if (b) b.hidden = true; return; }
+  const b0 = $('#ptsBar'); if (b0) b0.hidden = true; // never show the last account's points while loading
+  try { const j = await api('/hub/api/invoices'), pt = j.points, b = $('#ptsBar'); if (!pt || !b || !(pt.total > 0)) { if (b) b.hidden = true; return; } // nothing paid yet (trial) → no bar
     const pct = Math.round(pt.progress / pt.per * 100), soon = (pt.rewards || []).find(m => m >= MONTH);
     b.hidden = false; b.classList.toggle('win', !!soon); $('#ptsFill').style.width = (soon ? 100 : pct) + '%';
     $('#ptsTxt').textContent = soon ? `🎉 الشهر ده بنص التمن` : `${pt.progress.toLocaleString('en-US')} / ${pt.per.toLocaleString('en-US')} ${document.documentElement.lang === 'en' ? 'EGP' : 'ج.م'}`;
