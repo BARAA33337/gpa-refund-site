@@ -581,7 +581,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(() => { if (ME && ME.status !== 'pending') { (ME.member && teamPop()) || notifPop(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
+  setTimeout(() => { if (ME && ME.status !== 'pending') { (ME.member && teamPop()) || notifPop() || gamesSoon(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
@@ -745,7 +745,15 @@ function appCard(k, a) {
 let GM = { tab: 'chess', xo: null, ch: null, sel: null, busy: false, first: 'you', level: 'veryhard' };
 const PIECE = { k: '♚', q: '♛', r: '♜', b: '♝', n: '♞', p: '♟' };
 const prizeLine = mp => mp ? `<div class="banner">🏆 كسبت خصم ${Math.round(mp.pct * 100)}% الشهر ده على فاتورة GPA${mp.month ? ' (<span class="en">' + esc(mp.month) + '</span>)' : ''} — تقدر تلعب براحتك، الجايزة مرة واحدة في الشهر.</div>` : '';
+// ⏱ time inside the games: counted only while the games page is open, the tab is visible and someone touched it in the last 2 minutes
+const GT = { secs: 0, last: Date.now(), act: Date.now(), on: false };
+['pointerdown', 'keydown', 'touchstart'].forEach(ev => addEventListener(ev, () => { GT.act = Date.now(); }, { passive: true }));
+setInterval(() => { const t = Date.now(), on = !AS_ADMIN && location.hash.startsWith('#games') && document.visibilityState === 'visible' && t - GT.act < 120e3;
+  if (on && GT.on) GT.secs += Math.min(15, (t - GT.last) / 1000); GT.on = on; GT.last = t;
+  if (GT.secs >= 30) { const s = Math.round(GT.secs); GT.secs = 0; api('/hub/api/games/ping', { method: 'POST', body: JSON.stringify({ s }) }).catch(() => {}); } }, 5000);
+addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && GT.secs >= 5) { const s = Math.round(GT.secs); GT.secs = 0; try { fetch(API + '/hub/api/games/ping', { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + TOKEN }, body: JSON.stringify({ s }) }); } catch (e) {} } });
 async function viewGames() {
+  GT.act = Date.now(); if (!AS_ADMIN) api('/hub/api/games/ping', { method: 'POST', body: JSON.stringify({ open: true }) }).catch(() => {});
   $('#main').innerHTML = `<div class="row"><div><h1>🎮 العب واكسب</h1><p class="muted">اكسب GPA وخد خصم على فاتورة الشهر. جايزة واحدة في الشهر.</p></div></div><div id="gPrize"></div>
   <div class="gtabs"><button type="button" class="${GM.tab === 'chess' ? 'on' : ''}" data-gtab="chess">♞ شطرنج <small>لحد 50%</small></button><button type="button" class="${GM.tab === 'xo' ? 'on' : ''}" data-gtab="xo">✕◯ XO <small>25%</small></button><button type="button" class="${GM.tab === 'hist' ? 'on' : ''}" data-gtab="hist">📜 السجل <small>جولاتك</small></button></div><div id="gBox"></div>`;
   $('#main').onclick = gamesClick;
@@ -1226,8 +1234,11 @@ function notifPop() {
     }
     if (e.target === o || e.target.closest('[data-nlater]')) { try { localStorage.setItem('gpaNotifSnooze', String(Date.now() + (p === 'denied' ? 3 : 1) * 864e5)); } catch (x) {} o.remove(); }
   });
+  new MutationObserver((_, mo) => { if (!o.isConnected) { mo.disconnect(); gamesSoon(); } }).observe(document.body, { childList: true });
   document.body.appendChild(o); return true;
 }
+// «play & win» popup: once, right after the notifications popup (or on its own if notifications are already on)
+function gamesSoon() { if (!ME || ME.member || ME.status === 'pending' || location.hash.startsWith('#games')) return; try { if (localStorage.getItem('gpaGamesPop2')) return; } catch (e) { return; } setTimeout(() => { if ($('#nPop') || $('#gPop')) return; try { localStorage.setItem('gpaGamesPop2', '1'); } catch (e) {} gamesPop(true); }, 700); }
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 function creditCard() {
