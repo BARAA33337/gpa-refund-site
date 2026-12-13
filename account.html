@@ -672,6 +672,7 @@ const isPhone = () => matchMedia('(max-width: 860px)').matches;
 function route() {
   if (!ME) return; const t = (location.hash.slice(1).split('/')[0]) || (isPhone() && !standalone() && ME.status !== 'pending' ? 'start' : 'overview');
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); closePanel();
+  if (t === 'credit') { location.hash = '#settings'; setTimeout(() => { if (!(ME.settings || {}).creditOff) crPop(); }, 400); return; }
   if (ME.status === 'pending' && t !== 'settings') { viewPending(); return; }
   if (NEED[t] && !can(NEED[t])) { viewLocked(NEED[t]); mascotTab('apps'); return; }
   (TABS[t] || viewOverview)(); mascotTab(TABS[t] ? t : 'overview');
