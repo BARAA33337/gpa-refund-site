@@ -612,7 +612,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
-  setTimeout(() => { if (ME && ME.status !== 'pending') { (ME.member && teamPop()) || notifPop() || gamesSoon(); crSoon(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
+  setTimeout(() => { if (ME && ME.status === 'pending' && standalone()) notifPop(); if (ME && ME.status !== 'pending') { (standalone() && notifPop()) || (ME.member && teamPop()) || notifPop() || gamesSoon(); crSoon(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 const can = k => !ME || !ME.access || ME.access[k] !== false;
