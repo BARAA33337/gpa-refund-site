@@ -1254,7 +1254,9 @@ const REPUSE = { boost: ['orders', 'أوردر', 'orders'], upsell: ['orders', '
 let XLJS = null;
 const loadXl = () => XLJS || (XLJS = new Promise((ok, no) => { if (window.ExcelJS) return ok(window.ExcelJS); const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js'; sc.onload = () => ok(window.ExcelJS); sc.onerror = () => { XLJS = null; no(new Error(SX('مقدرناش نجهّز الملف — جرّب تاني', "Couldn't build the file — try again"))); }; document.head.appendChild(sc); }));
 async function repExcel(mode) {
-  const X = await loadXl(), { m, S, hist } = REPDATA, en = document.documentElement.lang === 'en', T = (a, b) => en ? b : a;
+  const X = await loadXl(), { m, S, hist } = REPDATA, en = true, T = (a, b) => b; // the report file is always in English
+  const mLabel = x => new Date(x + '-01T12:00:00Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
+  const REPL = REPL_EN;
   const wb = new X.Workbook(); wb.creator = 'GPA'; const ws = wb.addWorksheet(T('التقرير', 'Report'), { views: [{ rightToLeft: !en, showGridLines: false }], pageSetup: { paperSize: 9, orientation: 'portrait', fitToPage: true, fitToWidth: 1, fitToHeight: 0 } });
   const Y = 'FFFFDE59', K = 'FF121212', K2 = 'FF1C1C1C', W = 'FFFFFFFF', G = 'FF8A857B', F = 'Calibri';
   const fill = c => ({ type: 'pattern', pattern: 'solid', fgColor: { argb: c } }), money = '#,##0" ' + T('ج.م', 'EGP') + '"';
@@ -1301,6 +1303,7 @@ async function repExcel(mode) {
   const buf = await wb.xlsx.writeBuffer(), a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
   a.download = `GPA-${String(ME.brand).replace(/[^\w؀-ۿ -]/g, '')}-${m}-${mode}.xlsx`; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 800);
 }
+const REPL_EN = { boost: a => `${a.orders || 0} orders · ${a.features || 0} features`, upsell: a => `${a.items || 0} extra items · ${a.orders || 0} orders`, mail: a => `${a.sent || 0} emails · ${a.orders || 0} orders`, confirm: a => `${a.upsells || 0} upsells · ${a.cancelled || 0} orders cancelled before shipping`, loyalty: a => `${a.memberOrders || 0} orders from club members`, refund: a => `${a.requests || 0} requests · ${a.exchanges || 0} exchanges instead of refunds`, size: a => `${a.used || 0} used it · ${a.orders || 0} orders`, assistant: a => `${a.chats || 0} chats · ${a.orders || 0} orders`, flow: a => `${a.sent || 0} messages · ${a.recovered || 0} came back and bought` };
 const REPL = { boost: a => `${a.orders || 0} أوردر · ${a.features || 0} ميزة`, upsell: a => `${a.items || 0} قطعة زيادة · ${a.orders || 0} أوردر`, mail: a => `${a.sent || 0} إيميل · ${a.orders || 0} أوردر`, confirm: a => `${a.upsells || 0} upsell · ${a.cancelled || 0} أوردر اتلغى قبل الشحن`, loyalty: a => `${a.memberOrders || 0} أوردر من أعضاء النادي`, refund: a => `${a.requests || 0} طلب · ${a.exchanges || 0} استبدال بدل استرجاع`, assistant: a => `${a.chats || 0} محادثة · ${a.orders || 0} أوردر`, flow: a => `${a.sent || 0} رسالة · ${a.recovered || 0} رجع اشترى` };
 function csv(name, rows) { const t = '﻿' + rows.map(r => r.map(v => { let x = String(v ?? ''); if (/^[=+\-@]/.test(x)) x = "'" + x; return /[",\n]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; }).join(',')).join('\n'); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([t], { type: 'text/csv;charset=utf-8' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 // ---------------- install as an app + phone notifications ----------------
