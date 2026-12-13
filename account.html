@@ -1248,6 +1248,16 @@ function notifPop() {
   const iosWeb = isIOS() && !standalone() && !('Notification' in window); // iPhone: notifications only work from the home-screen app
   if (!iosWeb && !('Notification' in window)) return false;
   const p = iosWeb ? 'ios' : Notification.permission; if (p === 'granted') return false;
+  // straight to the browser's «Allow»: ask right away; the popup only shows if the browser didn't ask (Safari/Firefox need a tap) or it wasn't allowed
+  if (p === 'default' && !notifPop.asked) {
+    notifPop.asked = true; let done = false;
+    const ok = async () => { if (done) return; done = true; const s2 = await pushSubscribe(true); if (s2) api('/hub/api/push/test', { method: 'POST' }).catch(() => {}); toast(document.documentElement.lang === 'en' ? 'Notifications on ✓' : 'الإشعارات اتفعّلت ✓'); };
+    const first = () => { document.removeEventListener('pointerdown', first, true); if (Notification.permission === 'default') Notification.requestPermission().then(r => { if (r === 'granted') { ok(); const n = $('#nPop'); if (n) n.remove(); } }).catch(() => {}); };
+    document.addEventListener('pointerdown', first, true); // first tap anywhere opens «Allow» (browsers that need a tap)
+    let r0; try { r0 = Notification.requestPermission(); if (r0 && r0.then) r0.then(r => { if (r === 'granted') { ok(); const n = $('#nPop'); if (n) n.remove(); } }).catch(() => {}); } catch (e) {}
+    Promise.race([Promise.resolve(r0), new Promise(res => setTimeout(() => res('wait'), 2500))]).then(r => { if (r === 'granted') { document.removeEventListener('pointerdown', first, true); ok(); gamesSoon(); } else if (!$('#nPop')) notifPop(); }).catch(() => notifPop());
+    return true;
+  }
   try { if (+localStorage.getItem('gpaNotifSnooze') > Date.now()) return false; } catch (e) {}
   const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar, ios = isIOS();
   const o = document.createElement('div'); o.id = 'nPop'; o.setAttribute('data-noi18n', '');
@@ -1267,8 +1277,8 @@ function notifPop() {
     <ul class="np-li"><li>↩️ ${T('طلبات الاستبدال والاسترجاع أول ما توصل', 'Exchange & return requests the moment they arrive')}</li><li>⚠️ ${T('الأوردرات الكاش الخطر قبل ما تشحنها', 'Risky COD orders before you ship them')}</li><li>🎁 ${T('العروض والخصومات من GPA قبل ما تخلص', 'GPA offers and discounts before they end')}</li></ul>
     ${steps}<button type="button" class="np-later" data-nlater>${T('مش دلوقتي', 'Not now')}</button></div>`;
   o.addEventListener('click', async e => {
-    if (e.target.closest('[data-nyes]')) {
-      const b = e.target.closest('[data-nyes]'); b.disabled = true;
+    if (p === 'default' && !e.target.closest('[data-nlater]') && e.target !== o || e.target.closest('[data-nyes]')) {
+      const b = o.querySelector('[data-nyes]'); if (b) b.disabled = true;
       try { const r = await Notification.requestPermission(); if (r === 'granted') { const ok = await pushSubscribe(true); if (ok) api('/hub/api/push/test', { method: 'POST' }).catch(() => {}); toast(T('الإشعارات اتفعّلت ✓', 'Notifications on ✓')); } } catch (x) {}
       o.remove(); return;
     }
