@@ -697,7 +697,12 @@ function planLabel(p) { if (!p || !p.type) return 'فترة تجربة'; return 
 const TABS = { instagram: viewInstagram, ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
 const NEED = { assistant: 'assistant', flows: 'flow', profit: 'profit', shield: 'plus', reviews: 'plus' };
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
+// an open tab picks up a new portal version by itself: checked every 5 min, applied on the next page change
+let VER = null, NEWVER = false;
+function verCheck() { fetch('/account-sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => { const v = (t.match(/gpa-account-v\d+/) || [])[0]; if (!v) return; if (!VER) VER = v; else if (v !== VER) NEWVER = true; }).catch(() => {}); }
+verCheck(); setInterval(verCheck, 5 * 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
 function route() {
+  if (NEWVER && !document.querySelector('input:focus,textarea:focus')) { location.reload(); return; }
   if (!ME) return; const t = (location.hash.slice(1).split('/')[0]) || (isPhone() && !standalone() && ME.status !== 'pending' ? 'start' : 'overview');
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); closePanel();
   if (t === 'credit') { location.hash = '#settings'; setTimeout(() => { if (!(ME.settings || {}).creditOff) crPop(); }, 400); return; }
