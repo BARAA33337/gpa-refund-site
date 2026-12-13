@@ -513,6 +513,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#apps" data-tab="apps"><i>🧩</i><span>الباقات</span></a>
     <a class="tab" href="#games" data-tab="games"><i>🎮</i><span>العب واكسب</span></a>
     <a class="tab" href="#offline" data-tab="offline" id="tOffline" hidden><i>🏬</i><span>GPA Offline</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
+    <a class="tab" href="#" id="tHelp" target="_blank" rel="noopener" hidden><i>💬</i><span>كلّم GPA</span><small id="tHelpT" style="display:block;font-size:11px;opacity:.6;font-weight:500"></small></a>
     <a class="tab" href="#settings" data-tab="settings"><i>⚙️</i><span>الإعدادات</span></a>
     <button type="button" class="brand" data-acc-open title="تبديل الحساب"><span class="bav" id="sAv">—</span><span class="bmeta"><b id="sBrand">—</b><span id="sPlan"></span></span><span class="sw" aria-hidden="true">⇄</span></button>
   </nav>
@@ -526,7 +527,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const qp = new URLSearchParams(location.search);
-let API = 'https://gpa-confirm-production.up.railway.app';
+let API = 'https://gpa-confirm-production.up.railway.app', SUP = null;
 try { if (qp.get('api')) localStorage.setItem('gpaApi', qp.get('api')); API = localStorage.getItem('gpaApi') || API; } catch (e) {}
 let TOKEN = ''; try { TOKEN = localStorage.getItem('gpaHubToken') || ''; } catch (e) {}
 let ME = null, CAT = null, MONTH = new Date().toISOString().slice(0, 7);
@@ -615,7 +616,8 @@ $('#authForm').addEventListener('submit', async e => {
 
 // ---------------- shell ----------------
 async function boot() {
-  try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; } catch (e) { return showAuth(); }
+  try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; SUP = j.support || null; } catch (e) { return showAuth(); }
+  helpLink();
   $('#authView').hidden = true; $('#appView').hidden = false; rememberMe(); ADDING = false; if ($('#aBack')) $('#aBack').hidden = true;
   paintShell();
   route();
@@ -675,7 +677,9 @@ async function paintPoints() {
     b.title = soon ? 'خصم 50% على فاتورة ' + mLabel(soon) : `باقي ${pt.left.toLocaleString('en-US')} ج.م وتاخد خصم 50% الشهر اللي بعده`;
   } catch (e) {}
 }
-async function refreshMe() { try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; paintShell(); } catch (e) {} }
+// «كلّم GPA»: WhatsApp to GPA support with the brand's name ready, and when we answer
+function helpLink() { const t = $('#tHelp'); if (!t || !SUP || !SUP.whatsapp) return; let n = SUP.whatsapp; if (n.length === 11 && n[0] === '0') n = '2' + n; t.href = 'https://wa.me/' + n + '?text=' + encodeURIComponent(SX('أهلًا GPA 👋 أنا من ', 'Hi GPA 👋 This is ') + (ME && ME.brand || '') + ': '); t.hidden = false; const tt = $('#tHelpT'); if (tt) tt.textContent = SX(`بنرد خلال ${SUP.reply} ساعة · ${SUP.hours}`, `We reply within ${SUP.reply}h · ${SUP.hours}`); }
+async function refreshMe() { try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; SUP = j.support || SUP; paintShell(); helpLink(); } catch (e) {} }
 // what's left to set up, in order, for the apps this brand has
 const SETUP_APPS = ['confirm', 'refund', 'loyalty', 'size'];
 function onboard() {
