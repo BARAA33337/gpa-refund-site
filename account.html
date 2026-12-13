@@ -155,6 +155,25 @@ table.mem{width:100%;border-collapse:collapse;font-size:13px}table.mem th,table.
 .crp-price{display:flex;align-items:baseline;justify-content:center;gap:10px;margin:2px 0}.crp-price s{color:#8a857b;font-size:18px}.crp-price b{font-size:40px;color:#ffde59;line-height:1}.crp-price small{color:#c9c4b8;font-size:14px}
 .crp-cd{display:flex;gap:6px;justify-content:center;direction:rtl}.crp-cd span{background:#1f1f1f;border:1px solid #333;border-radius:10px;min-width:52px;padding:6px 4px;display:grid}.crp-cd b{font-size:18px;font-variant-numeric:tabular-nums}.crp-cd small{font-size:10px;color:#a39e93}
 .crp-ok{font-size:14px;color:#c9c4b8;margin:0}
+#nPop{position:fixed;inset:0;z-index:150;display:grid;place-items:center;padding:16px;background:rgba(10,10,10,.6);backdrop-filter:blur(6px);animation:npFade .3s ease}
+@keyframes npFade{from{opacity:0}}
+.np-c{position:relative;width:min(390px,100%);background:#121212;color:#fff;border-radius:28px;padding:20px 20px 14px;display:grid;gap:12px;text-align:center;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);animation:npUp .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes npUp{from{transform:translateY(30px) scale(.94);opacity:0}}
+.np-ph{position:relative;height:230px;border-radius:22px;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#3a2f12,#121212 70%);border:1px solid #2a2a2a;padding:14px 12px;display:grid;align-content:start;gap:8px}
+.np-time{font:700 38px/1 system-ui,-apple-system,sans-serif;color:#fff;letter-spacing:-.02em;direction:ltr}.np-date{font-size:11px;color:#bdb6a8;margin-top:-4px}
+.np-n{display:flex;gap:9px;align-items:center;text-align:start;background:rgba(255,255,255,.12);backdrop-filter:blur(10px);border-radius:16px;padding:9px 11px;opacity:0;transform:translateY(-14px) scale(.96);animation:npIn .5s cubic-bezier(.2,.9,.3,1.25) forwards}
+.np-n:nth-child(3){animation-delay:.5s}.np-n:nth-child(4){animation-delay:1.3s}.np-n:nth-child(5){animation-delay:2.1s}
+@keyframes npIn{to{opacity:1;transform:none}}
+.np-n i{flex:none;width:30px;height:30px;border-radius:8px;background:#ffde59;display:grid;place-items:center;font-style:normal;font-size:16px}
+.np-n div{min-width:0;display:grid}.np-n b{font-size:12.5px}.np-n span{font-size:11.5px;color:#d6d0c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.np-n small{margin-inline-start:auto;align-self:start;font-size:10px;color:#9a948a;flex:none}
+.np-ring{position:absolute;inset-inline-end:14px;top:12px;font-size:22px;animation:npBell 1.2s ease-in-out infinite;transform-origin:50% 0}
+@keyframes npBell{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(18deg)}20%{transform:rotate(-16deg)}30%{transform:rotate(12deg)}40%{transform:rotate(-8deg)}}
+.np-c h2{margin:2px 0 0;font-size:26px;line-height:1.15}.np-sub{margin:0;color:#c9c4b8;font-size:14.5px}
+.np-li{display:grid;gap:6px;text-align:start;font-size:14px;margin:0;padding:0;list-style:none}.np-li li{display:flex;gap:8px;align-items:center;background:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;padding:8px 10px}
+.np-go{min-height:54px;border:0;border-radius:16px;background:#ffde59;color:#121212;font:inherit;font-weight:900;font-size:17px;cursor:pointer;box-shadow:0 0 0 0 rgba(255,222,89,.6);animation:npPulse 1.8s infinite}.np-go:active{transform:scale(.97)}
+@keyframes npPulse{70%{box-shadow:0 0 0 14px rgba(255,222,89,0)}100%{box-shadow:0 0 0 0 rgba(255,222,89,0)}}
+.np-later{border:0;background:none;color:#8f897e;font:inherit;font-size:13px;cursor:pointer;padding:4px}
+.np-step{background:#1c1c1c;border:1px solid #2a2a2a;border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px;text-align:start}
 @media(prefers-reduced-motion:reduce){.gpop-board,.gpop-xo,.gpop-badge{animation:none}}
 .updbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(90px + env(safe-area-inset-bottom));z-index:250;background:#121212;color:#fff;border-radius:999px;padding:8px 8px 8px 16px;display:flex;gap:10px;align-items:center;box-shadow:0 14px 34px -10px rgba(0,0,0,.5);font-weight:700;font-size:14px;white-space:nowrap}@media(min-width:861px){.updbar{bottom:24px}}
 .gtabs{display:flex;gap:8px;margin:6px 0 14px}.gtabs button{flex:1;min-height:52px;border-radius:14px;border:1.5px solid var(--line);background:var(--card,#fff);font:inherit;font-weight:800;cursor:pointer;color:var(--ink)}.gtabs button.on{background:var(--ink);color:var(--bg,#fff);border-color:var(--ink)}.gtabs small{font-weight:600;opacity:.7;margin-inline-start:6px}
@@ -1232,13 +1251,21 @@ function notifPop() {
   try { if (+localStorage.getItem('gpaNotifSnooze') > Date.now()) return false; } catch (e) {}
   const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar, ios = isIOS();
   const o = document.createElement('div'); o.id = 'nPop'; o.setAttribute('data-noi18n', '');
-  o.style.cssText = 'position:fixed;inset:0;z-index:150;background:rgba(0,0,0,.55);display:grid;place-items:end center;padding:16px';
-  const body = p === 'ios'
-    ? `<p class="muted" style="font-size:14px">${T('على الآيفون الإشعارات بتشتغل من تطبيق GPA على الشاشة الرئيسية بس:', 'On iPhone, notifications only work from the GPA app on your home screen:')}</p><div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px">${T('زرار المشاركة ⬆️ تحت ← Add to Home Screen ← افتح GPA من الشاشة الرئيسية وفعّل الإشعارات', 'Share ⬆️ at the bottom → Add to Home Screen → open GPA from the home screen and turn on notifications')}</div><button type="button" class="btn btn-dark" data-nlater>${T('تمام', 'OK')}</button>`
+  const now = new Date(), hh = String(now.getHours() % 12 || 12), mm = String(now.getMinutes()).padStart(2, '0');
+  const N = (ic, t, d, w) => `<div class="np-n"><i>${ic}</i><div><b>${t}</b><span>${d}</span></div><small>${w}</small></div>`;
+  const phone = `<div class="np-ph" aria-hidden="true"><span class="np-ring">🔔</span><div class="np-time">${hh}:${mm}</div><div class="np-date">${now.toLocaleDateString(T('ar-EG', 'en-GB'), { weekday: 'long', day: 'numeric', month: 'long' })}</div>
+    ${N('↩️', T('طلب استبدال جديد', 'New exchange request'), T('عميل عايز يبدّل M بـ L', 'A customer wants M → L'), T('دلوقتي', 'now'))}
+    ${N('⚠️', T('أوردر كاش خطر', 'Risky COD order'), T('العميل ده رفض استلام قبل كده', 'This customer refused a delivery before'), T('2 د', '2m'))}
+    ${N('💸', T('فلوس رجعت لك', 'Money back to you'), T('Flow رجّع عميل واشترى تاني', 'A Flow brought a customer back'), T('5 د', '5m'))}</div>`;
+  const steps = p === 'ios'
+    ? `<p class="np-sub">${T('على الآيفون الإشعارات بتشتغل من تطبيق GPA على الشاشة الرئيسية بس:', 'On iPhone, notifications only work from the GPA app on your home screen:')}</p><div class="np-step">${T('زرار المشاركة ⬆️ تحت ← Add to Home Screen ← افتح GPA من الشاشة الرئيسية وفعّل الإشعارات', 'Share ⬆️ at the bottom → Add to Home Screen → open GPA from the home screen and turn on notifications')}</div><button type="button" class="np-go" data-nlater>${T('تمام، هعملها', 'OK, I’ll do it')}</button>`
     : p === 'denied'
-    ? `<p class="muted" style="font-size:14px">${T('الإشعارات مقفولة. افتحها من هنا:', 'Notifications are blocked. Turn them on here:')}</p><div style="background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;font-size:14px">${ios ? T('الإعدادات ← الإشعارات ← GPA ← اسمح بالإشعارات', 'Settings → Notifications → GPA → Allow Notifications') : standalone() || /android/i.test(navigator.userAgent) ? T('الإعدادات ← التطبيقات ← GPA (أو Chrome) ← الإشعارات ← شغّلها', 'Settings → Apps → GPA (or Chrome) → Notifications → On') : T('دوس على القفل 🔒 جنب اللينك فوق ← Notifications ← Allow، وبعدين اعمل ريفرش', 'Click the lock 🔒 next to the address bar → Notifications → Allow, then refresh')}</div><button type="button" class="btn btn-dark" data-nlater>${T('تمام', 'OK')}</button>`
-    : `<p class="muted" style="font-size:14px">${T('علشان يوصلك على الموبايل أول ما يحصل حاجة مهمة: طلب استرجاع، أوردر كاش خطر، فاتورة، أو رسالة من GPA — حتى والتطبيق مقفول.', 'So you hear right away when something matters — a return request, a risky COD order, an invoice or a message from GPA — even when the app is closed.')}</p><button type="button" class="btn btn-y" data-nyes style="min-height:50px;font-size:16px">🔔 ${T('فعّل الإشعارات', 'Turn on notifications')}</button><button type="button" class="btn btn-ghost btn-sm" data-nlater>${T('بعدين', 'Later')}</button>`;
-  o.innerHTML = `<div role="dialog" aria-modal="true" style="background:var(--card);color:var(--ink);border-radius:24px;width:min(420px,100%);padding:22px;display:grid;gap:12px;box-shadow:0 30px 80px rgba(0,0,0,.35);animation:attIn .25s ease"><div style="font-size:40px;line-height:1">🔔</div><b style="font-size:20px">${p === 'denied' ? T('الإشعارات مقفولة', 'Notifications are off') : T('فعّل الإشعارات', 'Turn on notifications')}</b>${body}</div>`;
+    ? `<p class="np-sub">${T('الإشعارات مقفولة عندك. افتحها من هنا:', 'Notifications are blocked. Turn them on here:')}</p><div class="np-step">${ios ? T('الإعدادات ← الإشعارات ← GPA ← اسمح بالإشعارات', 'Settings → Notifications → GPA → Allow Notifications') : standalone() || /android/i.test(navigator.userAgent) ? T('الإعدادات ← التطبيقات ← GPA (أو Chrome) ← الإشعارات ← شغّلها', 'Settings → Apps → GPA (or Chrome) → Notifications → On') : T('دوس على القفل 🔒 جنب العنوان فوق ← Notifications ← Allow، وبعدين اعمل ريفريش', 'Click the lock 🔒 next to the address bar → Notifications → Allow, then refresh')}</div><button type="button" class="np-go" data-nlater>${T('تمام', 'OK')}</button>`
+    : `<button type="button" class="np-go" data-nyes>🔔 ${T('فعّل الإشعارات — ثانية واحدة', 'Turn on notifications — 1 second')}</button>`;
+  o.innerHTML = `<div class="np-c" role="dialog" aria-modal="true">${phone}
+    <h2>${T('متفوّتش ولا أوردر', 'Never miss an order')}</h2><p class="np-sub">${T('اعرف كل حاجة مهمة أول ما تحصل — حتى والتطبيق مقفول.', 'Know every important thing the moment it happens — even when the app is closed.')}</p>
+    <ul class="np-li"><li>↩️ ${T('طلبات الاستبدال والاسترجاع أول ما توصل', 'Exchange & return requests the moment they arrive')}</li><li>⚠️ ${T('الأوردرات الكاش الخطر قبل ما تشحنها', 'Risky COD orders before you ship them')}</li><li>🎁 ${T('العروض والخصومات من GPA قبل ما تخلص', 'GPA offers and discounts before they end')}</li></ul>
+    ${steps}<button type="button" class="np-later" data-nlater>${T('مش دلوقتي', 'Not now')}</button></div>`;
   o.addEventListener('click', async e => {
     if (e.target.closest('[data-nyes]')) {
       const b = e.target.closest('[data-nyes]'); b.disabled = true;
