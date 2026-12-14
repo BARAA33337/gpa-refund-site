@@ -2094,18 +2094,22 @@ const waTime = t => { if (!t) return ''; const d = new Date(t), n = new Date(); 
 const waKind = m => m.text ? esc(m.text) : ({ image: '📷 صورة', audio: '🎤 رسالة صوتية', video: '🎬 فيديو', document: '📄 ملف', sticker: '🙂 ستيكر', location: '📍 لوكيشن' }[m.kind] || '…');
 async function waMediaUrl(id) { try { const r = await fetch(API + '/hub/api/wa/media/' + encodeURIComponent(id), { headers: { Authorization: 'Bearer ' + TOKEN } }); if (!r.ok) return ''; return URL.createObjectURL(await r.blob()); } catch (e) { return ''; } }
 // ---------------- WhatsApp in one button: connect the brand's number (keeps the WhatsApp Business app) — for confirmations, campaigns and WhatsApp-first ----------------
+let WACONN = null;
 function waConnectHtml(where) {
-  const big = where === 'page';
+  const big = where === 'page', asked = WACONN && !WACONN.ready && WACONN.asked;
   return `<div class="card" style="display:grid;gap:${big ? 16 : 10}px;${big ? 'max-width:620px;padding:24px' : ''}" data-wac>
     <div class="row" style="gap:12px;align-items:center"><span style="width:${big ? 52 : 40}px;height:${big ? 52 : 40}px;border-radius:14px;background:#25d366;display:grid;place-items:center;font-size:${big ? 28 : 22}px;flex:none">💬</span><div style="flex:1"><b style="font-size:${big ? 20 : 16}px">${SX('وصّل واتساب البراند في دقيقة', "Connect your brand's WhatsApp in a minute")}</b><div class="muted" style="font-size:13px;margin-top:2px">${SX('رقمك يفضل شغال على تطبيق WhatsApp Business على موبايلك عادي — ومن نفس الرقم GPA يبعت تأكيد الأوردرات والكامبينز ورسايل السلة والمخزون.', 'Your number keeps working on the WhatsApp Business app on your phone — and GPA sends order confirmations, campaigns and cart / stock messages from the same number.')}</div></div></div>
     ${big ? `<ol style="margin:0;padding-inline-start:20px;display:grid;gap:6px;font-size:14px"><li>${SX('دوس «وصّل واتساب» — هتفتح صفحة فيسبوك.', 'Tap «Connect WhatsApp» — a Facebook page opens.')}</li><li>${SX('ادخل بفيسبوك واختار <b>Connect your existing WhatsApp Business app</b>.', 'Sign in and pick <b>Connect your existing WhatsApp Business app</b>.')}</li><li>${SX('امسح الـ QR من WhatsApp Business على موبايلك — وخلاص ✓', 'Scan the QR with WhatsApp Business on your phone — done ✓')}</li></ol>` : ''}
     <div class="row" style="gap:10px;flex-wrap:wrap"><button class="btn btn-sm" type="button" data-waconn style="background:#25d366;color:#06210f;font-weight:800;${big ? 'min-height:48px;padding:0 22px;font-size:16px' : ''}">💬 ${SX('وصّل واتساب', 'Connect WhatsApp')}</button><button class="btn btn-ghost btn-sm" type="button" data-waconn="new">${SX('رقم جديد مش على واتساب', 'A new number (not on WhatsApp)')}</button></div>
-    <small class="muted" data-wamsg></small></div>`;
+    <small class="muted" data-wamsg>${asked ? '✓ ' + SX('طلبك وصل — فريق GPA هيكلّمك ويوصّل الرقم معاك.', 'Request sent — the GPA team will contact you to connect the number.') : ''}</small></div>`;
 }
 function waConnectBind() {
   document.querySelectorAll('[data-waconn]').forEach(b => b.onclick = async () => {
-    const msg = b.closest('[data-wac]').querySelector('[data-wamsg]'), w = window.open('about:blank', 'gpa-wa', 'width=520,height=780');
-    try { const j = await api('/hub/api/wa/connect', { method: 'POST', body: JSON.stringify({ mode: b.dataset.waconn === 'new' ? 'new' : '' }) }); if (w) w.location = j.url; else location.href = j.url; }
+    const msg = b.closest('[data-wac]').querySelector('[data-wamsg]');
+    if (!WACONN) WACONN = await api('/hub/api/wa/connection').catch(() => null);
+    if (WACONN && !WACONN.ready) { b.disabled = true; try { await api('/hub/api/wa/connect', { method: 'POST', body: '{}' }); WACONN.asked = new Date().toISOString(); msg.innerHTML = '✓ ' + SX('طلبك وصل — فريق GPA هيكلّمك ويوصّل الرقم معاك خلال 24 ساعة. رقمك هيفضل شغال على الموبايل عادي.', "Request sent — the GPA team will contact you and connect the number with you within 24 hours. Your number keeps working on your phone."); } catch (e) { toast(e.message); b.disabled = false; } return; }
+    const w = window.open('about:blank', 'gpa-wa', 'width=520,height=780');
+    try { const j = await api('/hub/api/wa/connect', { method: 'POST', body: JSON.stringify({ mode: b.dataset.waconn === 'new' ? 'new' : '' }) }); if (j.request) { if (w) w.close(); msg.textContent = '✓ ' + SX('طلبك وصل — فريق GPA هيكلّمك خلال 24 ساعة.', 'Request sent — GPA will contact you within 24 hours.'); return; } if (w) w.location = j.url; else location.href = j.url; }
     catch (e) { if (w) w.close(); toast(e.message); return; }
     msg.textContent = SX('⏳ كمّل في الصفحة اللي فتحت… هنعرف لوحدنا أول ما يتربط.', "⏳ Finish in the page that opened… we'll know as soon as it's connected.");
     let n = 0; clearInterval(window.__waConnT); window.__waConnT = setInterval(async () => { if (++n > 200) return clearInterval(window.__waConnT);
@@ -2129,7 +2133,7 @@ async function cfPaint() {
 }
 async function viewWhatsApp() {
   clearInterval(WA.poll);
-  if (!ME.waInbox) { $('#main').innerHTML = `<div data-noi18n><h1>💬 ${SX('واتساب', 'WhatsApp')}</h1>${waConnectHtml('page')}</div>`; waConnectBind(); return; } const ph = (location.hash.split('/')[1] || '').replace(/\D/g, '');
+  if (!ME.waInbox) { WACONN = await api('/hub/api/wa/connection').catch(() => WACONN); $('#main').innerHTML = `<div data-noi18n><h1>💬 ${SX('واتساب', 'WhatsApp')}</h1>${waConnectHtml('page')}</div>`; waConnectBind(); return; } const ph = (location.hash.split('/')[1] || '').replace(/\D/g, '');
   if (!$('#waWrap')) $('#main').innerHTML = `<div data-noi18n><div class="row"><div><h1>💬 ${SX('واتساب', 'WhatsApp')}</h1><p class="muted">${SX('كل رسايل العملاء على رقم واتساب البراند — ترد عليهم من هنا.', "Every customer message to your brand's WhatsApp number — reply from here.")}</p></div></div><div class="wa" id="waWrap"><div class="wa-list" id="waList"><div class="skel"></div></div><div class="wa-chat" id="waChat"><div class="wa-empty">${SX('اختار محادثة', 'Pick a chat')}</div></div></div></div>`;
   if (!ph) cfPaint();
   $('#waWrap').classList.toggle('open', !!ph);
