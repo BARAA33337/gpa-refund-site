@@ -703,8 +703,12 @@ const NEED = { assistant: 'assistant', flows: 'flow', profit: 'profit', shield: 
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
 // an open tab picks up a new portal version by itself: checked every 5 min, applied on the next page change
 let VER = null, NEWVER = false;
-function verCheck() { fetch('/account-sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => { const v = (t.match(/gpa-account-v\d+/) || [])[0]; if (!v) return; if (!VER) VER = v; else if (v !== VER) NEWVER = true; }).catch(() => {}); }
-verCheck(); setInterval(verCheck, 5 * 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(); });
+// a new version is picked up within a minute: right away when the app comes back to the screen or nobody is typing; otherwise on the next page change
+let LASTIN = Date.now(); ['keydown', 'input', 'pointerdown'].forEach(ev => document.addEventListener(ev, () => { LASTIN = Date.now(); }, true));
+const busy = () => { const el = document.activeElement; return (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) && String(el.value || '').length > 0) || Date.now() - LASTIN < 20e3 || document.querySelector('.modal.on, dialog[open], .sheet.on'); };
+function verApply(now) { if (!NEWVER) return; if (now || !busy()) { try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); } catch (e) {} setTimeout(() => location.reload(), 300); } }
+function verCheck(fromBack) { fetch('/account-sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => { const v = (t.match(/gpa-account-v\d+/) || [])[0]; if (!v) return; if (!VER) VER = v; else if (v !== VER) { NEWVER = true; verApply(fromBack); } }).catch(() => {}); }
+verCheck(); setInterval(() => verCheck(false), 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(true); });
 function route() {
   if (NEWVER && !document.querySelector('input:focus,textarea:focus')) { location.reload(); return; }
   if (!ME) return; const t = (location.hash.slice(1).split('/')[0]) || (isPhone() && !standalone() && ME.status !== 'pending' ? 'start' : 'overview');
@@ -1460,7 +1464,7 @@ function sysNotify(n) {
     else new Notification(n.title, o);
   } catch (e) {}
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__gpaPreview) navigator.serviceWorker.register('/account-sw.js', { updateViaCache: 'none' }).then(r => { setInterval(() => r.update().catch(() => {}), 30 * 60e3); }).catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__gpaPreview) navigator.serviceWorker.register('/account-sw.js', { updateViaCache: 'none' }).then(r => { setInterval(() => r.update().catch(() => {}), 60e3); }).catch(() => {});
 // ---- updates reach every brand: when GPA ships a new version, the open app picks it up ----
 (function () {
   if (location.protocol !== 'https:' || window.__gpaPreview) return;
