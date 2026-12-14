@@ -2130,7 +2130,7 @@ async function cfPaint() {
 async function viewWhatsApp() {
   clearInterval(WA.poll);
   if (!ME.waInbox) { $('#main').innerHTML = `<div data-noi18n><h1>💬 ${SX('واتساب', 'WhatsApp')}</h1>${waConnectHtml('page')}</div>`; waConnectBind(); return; } const ph = (location.hash.split('/')[1] || '').replace(/\D/g, '');
-  if (!$('#waWrap')) $('#main').innerHTML = `<div data-noi18n><div class="row"><div><h1>💬 ${SX('واتساب', 'WhatsApp')}</h1><p class="muted">${SX('كل رسايل العملاء على رقم GPA Confirm — ترد عليهم من هنا.', 'Every customer message to your GPA Confirm number — reply from here.')}</p></div></div><div class="wa" id="waWrap"><div class="wa-list" id="waList"><div class="skel"></div></div><div class="wa-chat" id="waChat"><div class="wa-empty">${SX('اختار محادثة', 'Pick a chat')}</div></div></div></div>`;
+  if (!$('#waWrap')) $('#main').innerHTML = `<div data-noi18n><div class="row"><div><h1>💬 ${SX('واتساب', 'WhatsApp')}</h1><p class="muted">${SX('كل رسايل العملاء على رقم واتساب البراند — ترد عليهم من هنا.', "Every customer message to your brand's WhatsApp number — reply from here.")}</p></div></div><div class="wa" id="waWrap"><div class="wa-list" id="waList"><div class="skel"></div></div><div class="wa-chat" id="waChat"><div class="wa-empty">${SX('اختار محادثة', 'Pick a chat')}</div></div></div></div>`;
   if (!ph) cfPaint();
   $('#waWrap').classList.toggle('open', !!ph);
   await waLoadList(); if (ph) await waOpen(ph);
