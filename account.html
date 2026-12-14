@@ -1771,6 +1771,23 @@ const DRCSS = `.drp{position:relative;overflow:hidden;border-radius:26px;padding
 .drp .big{font-family:"Playfair Display",Georgia,serif;font-size:clamp(40px,7vw,72px);line-height:1;direction:ltr;font-variant-numeric:tabular-nums;color:#f7f1e6;letter-spacing:.02em}.drp .chips{display:flex;gap:10px;flex-wrap:wrap}.drp .chip{display:inline-flex;gap:8px;align-items:center;border:1px solid rgba(201,169,110,.3);border-radius:999px;padding:4px 12px 4px 4px;font-size:13px}.drp .chip img{width:30px;height:30px;border-radius:50%;object-fit:cover}
 .drp .past{font-size:13px;color:rgba(244,239,230,.6)}.drp .past summary{cursor:pointer}.drp .st{display:flex;gap:12px;align-items:center;margin-top:6px}.drp .st span{width:28px;height:28px;border-radius:50%;border:1px solid #c9a96e;color:#c9a96e;display:grid;place-items:center;font:600 13px Inter,sans-serif;flex:none}.drp .st b{font-family:"Playfair Display",Georgia,serif;font-weight:500;font-size:20px;color:#f7f1e6}.drp .tb{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid rgba(201,169,110,.3);justify-self:start}.drp .tb button{background:none;border:0;color:rgba(244,239,230,.7);padding:8px 18px;border-radius:999px;font:inherit;font-size:14px;cursor:pointer}.drp .tb button.on{background:#c9a96e;color:#0c0b0a;font-weight:700}@media(max-width:640px){.drp{padding:20px 16px;border-radius:20px;gap:18px}.drp h2{font-size:26px}.drp .pg{grid-auto-columns:112px}.drp .ar{display:none}.drp .gold{width:100%}.drp .big{font-size:46px}.drp .pv{min-height:230px}.drp .pv .t{font-size:22px}.drp .pv .cd i{min-width:38px;font-size:15px}.drp .g2{grid-template-columns:1fr}.drp input.u{font-size:16px}.drp .chips{gap:6px}}`;
 // ---------- 🚚 GPA Ship: the brand's courier inside GPA ----------
+// any other courier: the brand writes its name + API key, GPA builds the link and tells them when it's live
+function shipOther(j) {
+  const L = j.others || [], st = x => x === 'live' ? SX('اتربطت ✓', 'Connected ✓') : x === 'working' ? SX('بنربطها دلوقتي', 'Being connected') : x === 'rejected' ? SX('مش متاحة حاليًا', 'Not available yet') : SX('وصلتنا — بنراجعها', 'Received — reviewing');
+  return `<div class="card" id="shOther"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:28px">➕</span><b style="font-size:18px">${SX('شركة تانية', 'Another company')}</b></div>
+    <div class="muted" style="font-size:13px;line-height:1.8">${SX('شغّال مع شركة مش في الليستة؟ اكتب اسمها وحط الـ API key من حسابك عندهم، وإحنا نربطها ونبلّغك أول ما تجهز.', 'Using a courier that isn’t listed? Write its name and paste the API key from your account with them — we connect it and tell you when it’s ready.')}</div>
+    <input class="i" id="shOn" list="shOl" placeholder="${SX('اسم الشركة — مثلًا ShipBlu أو Turbo', 'Company name — e.g. ShipBlu or Turbo')}"><datalist id="shOl">${['ShipBlu', 'Turbo', 'Aramex', 'Mylerz', 'J&T Express', 'R2S', 'Sprint', 'Flash Express', 'Fetchr', 'SMSA', 'DHL', 'Egypt Post'].map(x => `<option value="${x}">`).join('')}</datalist>
+    <input class="i en" id="shOk" placeholder="API key" autocomplete="off">
+    <input class="i" id="shOt" placeholder="${SX('ملاحظة (اختياري) — إيميل الحساب أو أي حاجة نحتاجها', 'Note (optional) — the account email or anything we need')}">
+    <button class="btn btn-y" id="shOs">${SX('ابعت لـ GPA', 'Send to GPA')}</button><div class="muted" id="shOm" style="font-size:13px"></div>
+    ${L.length ? `<div style="display:grid;gap:6px">${L.map(x => `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(x.name)}</b><span class="pill ${x.status === 'live' ? 'ok' : ''}">${st(x.status)}</span><span style="flex:1"></span><button class="btn btn-ghost btn-sm" data-shrm="${esc(x.id)}">${SX('شيل', 'Remove')}</button></div>`).join('')}</div>` : ''}</div>`;
+}
+function shipOtherBind() {
+  const b = $('#shOs'); if (!b) return;
+  b.onclick = async () => { const n = $('#shOn').value.trim(), k = $('#shOk').value.trim(); if (!n) return $('#shOn').focus(); if (!k) return $('#shOk').focus(); b.disabled = true;
+    try { await api('/hub/api/ship/request', { method: 'POST', body: JSON.stringify({ name: n, key: k, note: $('#shOt').value }) }); toast(SX('وصلتنا ✓ هنبلّغك أول ما تتربط', 'Sent ✓ we’ll tell you when it’s connected')); viewShip(); } catch (e) { $('#shOm').textContent = e.message; b.disabled = false; } };
+  $('#main').querySelectorAll('[data-shrm]').forEach(x => x.onclick = async () => { if (!confirm(SX('تشيل الطلب ده؟', 'Remove this request?'))) return; await api('/hub/api/ship/request/remove', { method: 'POST', body: JSON.stringify({ id: x.dataset.shrm }) }); viewShip(); });
+}
 let SHIP = { tab: 'ready', sel: new Set(), lab: new Set() };
 async function viewShip() {
   { const o = $('#main'); if (o) { const n = o.cloneNode(false); o.replaceWith(n); } } // fresh #main: no click handlers left from the last visit
@@ -1782,7 +1799,8 @@ async function viewShip() {
     $('#main').innerHTML = head + `<div class="shc">
       <div class="card"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:28px">🟥</span><b style="font-size:18px">Bosta</b></div><div class="muted" style="font-size:13px;line-height:1.8">${SX('1. ادخل حسابك على بوسطة ← <b>Settings ← API Integration</b><br>2. اعمل <b>API key</b> بصلاحية <b>Read / Write</b> وانسخه<br>3. حطه هنا', '1. In your Bosta account go to <b>Settings → API Integration</b><br>2. Create an <b>API key</b> with <b>Read / Write</b> access and copy it<br>3. Paste it here')}</div><input class="i en" id="shKey" placeholder="API key" autocomplete="off"><button class="btn btn-y" id="shCon">${SX('وصّل بوسطة', 'Connect Bosta')}</button><small class="muted" id="shConM"></small></div>
       <div class="card" style="opacity:.6"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:28px">🟦</span><b style="font-size:18px">Mylerz</b><span class="pill">${SX('قريبًا', 'Soon')}</span></div><div class="muted" style="font-size:13px">${SX('بنتكلم معاهم عشان الربط.', 'We are setting up access with them.')}</div></div>
-      <div class="card" style="opacity:.6"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:28px">🟥</span><b style="font-size:18px">J&amp;T Express</b><span class="pill">${SX('قريبًا', 'Soon')}</span></div><div class="muted" style="font-size:13px">${SX('بنتكلم معاهم عشان الربط.', 'We are setting up access with them.')}</div></div></div>`;
+      <div class="card" style="opacity:.6"><div style="display:flex;gap:10px;align-items:center"><span style="font-size:28px">🟥</span><b style="font-size:18px">J&amp;T Express</b><span class="pill">${SX('قريبًا', 'Soon')}</span></div><div class="muted" style="font-size:13px">${SX('بنتكلم معاهم عشان الربط.', 'We are setting up access with them.')}</div></div>${shipOther(j)}</div>`;
+    shipOtherBind();
     $('#shCon').onclick = async e => { const k = $('#shKey').value.trim(); if (!k) return $('#shKey').focus(); e.target.disabled = true; $('#shConM').textContent = SX('بنتأكد من المفتاح…', 'Checking the key…'); try { await api('/hub/api/ship/connect', { method: 'POST', body: JSON.stringify({ courier: 'bosta', key: k }) }); toast(SX('بوسطة اتوصلت ✓', 'Bosta connected ✓')); viewShip(); } catch (err) { $('#shConM').textContent = err.message; e.target.disabled = false; } };
     return;
   }
@@ -1818,6 +1836,7 @@ async function viewShip() {
     if (e.target.id === 'shOff') { if (!confirm(SX('تفصل بوسطة؟ الشحنات اللي اتعملت هتفضل زي ما هي.', 'Disconnect Bosta? Shipments already made stay as they are.'))) return; await api('/hub/api/ship/disconnect', { method: 'POST' }); viewShip(); }
     const fx = e.target.closest('[data-shfix]'); if (fx) shipFix(fx.dataset.shfix);
   });
+  $('#main').insertAdjacentHTML('beforeend', `<details style="margin-top:22px" ${(j.others || []).length ? 'open' : ''}><summary style="cursor:pointer;font-weight:700">➕ ${SX('عندك شركة شحن تانية؟', 'Using another courier too?')}</summary><div style="max-width:460px;margin-top:10px">${shipOther(j)}</div></details>`); shipOtherBind();
 }
 // a shipment Bosta refused (city / area / phone): pick the city and area, then ship again
 async function shipFix(orderId) {
