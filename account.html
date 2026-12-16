@@ -2185,7 +2185,7 @@ function waEasyHas(box, why) {
       ${es ? '' : `<span style="font-size:13px">${SX('⏳ الطريقة دي Meta بتفتحها لـ GPA قريب — اطلبها دلوقتي وفريقنا يوصّلها معاك أول ما تتفتح.', '⏳ Meta is opening this way for GPA soon — ask now and our team connects it with you as soon as it opens.')}</span>`}
       <div><button type="button" class="btn btn-sm" data-waconn style="background:#25d366;color:#06210f;font-weight:800">${es ? SX('وصّل بفيسبوك (QR)', 'Connect with Facebook (QR)') : SX('اطلبها', 'Ask for it')}</button></div></div>
     <div style="border:1px solid var(--line,#ddd);border-radius:14px;padding:12px;display:grid;gap:6px"><b>📱 ${SX('أستخدم رقم جديد', 'Use a new number')}</b><span class="muted" style="font-size:13px">${SX('يشتغل في دقيقتين، والشاتات بتاعته بتظهر في البورتال. واتسابك القديم يفضل زي ما هو.', 'Live in 2 minutes, and its chats show in the portal. Your old WhatsApp stays as it is.')}</span><div><a href="#" data-wae-back>${SX('اكتب رقم تاني', 'Type another number')}</a></div></div></div>`;
-  waConnectBind();
+  waConnectBind(true);
 }
 async function waEasyLoad(box) { let j = null; try { j = await api('/hub/api/wa-easy'); } catch (e) {} waEasyRender(box, j); }
 document.addEventListener('change', e => { const k = e.target.closest('[data-sckind]'); if (!k) return; const box = k.parentNode, pts = k.value === 'points'; box.querySelector('[data-scpts]').hidden = !pts; box.querySelector('[data-scdisc]').hidden = pts; });
@@ -2199,8 +2199,8 @@ document.addEventListener('click', async e => { const h0 = e.target.closest('[da
     if (t.matches('[data-wae-again]')) { await api('/hub/api/wa-easy/resend', { method: 'POST', body: JSON.stringify({ method: t.dataset.waeAgain }) }); if (msg) { msg.style.color = ''; msg.textContent = t.dataset.waeAgain === 'VOICE' ? SX('📞 هيكلّمك دلوقتي بالكود.', '📞 You will get a call with the code now.') : SX('✓ الكود اتبعت تاني.', '✓ Code sent again.'); } return; }
     if (t.matches('[data-wae-reset]')) { await api('/hub/api/wa-easy/reset', { method: 'POST', body: '{}' }); await waEasyLoad(box); return; }
   } catch (x) { if (x.data && x.data.taken && t.matches('[data-wae-start]')) { if (!WACONN) WACONN = await api('/hub/api/wa/connection').catch(() => null); waEasyHas(box, x.message); return; } err(x.message || SX('حصلت مشكلة', 'Something went wrong')); } finally { t.disabled = false; } });
-function waConnectBind() {
-  document.querySelectorAll('[data-wae]').forEach(b => waEasyLoad(b));
+function waConnectBind(noLoad) {
+  if (!noLoad) document.querySelectorAll('[data-wae]').forEach(b => waEasyLoad(b));
   document.querySelectorAll('[data-waconn]').forEach(b => b.onclick = async () => {
     const msg = b.closest('[data-wac]').querySelector('[data-wamsg]');
     if (!WACONN) WACONN = await api('/hub/api/wa/connection').catch(() => null);
