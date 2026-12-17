@@ -1282,7 +1282,32 @@ async function viewProfit() {
   $('#main').innerHTML = '<div class="skel"></div>';
   let j; try { j = await api('/hub/api/profit'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   if (!j.linked) { const req = ((ME.settings || {}).setup || {}).profit; $('#main').innerHTML = `<h1>GPA Profit</h1><div class="card" style="display:grid;gap:12px"><p>${req ? '⏳ طلب تركيب <b>GPA Profit</b> وصلنا — فريق GPA هيربطه بمتجرك وحساب الإعلانات خلال 24 ساعة.' : '<b>GPA Profit</b> في باقتك. لما نربطه بمتجرك وحساب إعلانات Meta، ربحك الصافي الحقيقي هيظهر هنا كل شهر.'}</p>${req ? '' : '<button class="btn btn-y" data-setup="profit" style="justify-self:start">ركّبوهولي</button>'}</div>`; return; }
-  PF.url = j.url; PF.tab = PF.tab || 'overview'; pfPaint();
+  PF.url = j.url; PF.tab = PF.tab || 'overview'; pfPaint(); pfLock();
+}
+// GPA Profit opens blurred the first time: what it does, why it matters, and two ways in — set it up yourself, or with GPA (setup meeting, 500 once)
+function pfLock() {
+  const st = ME.settings || {}; if (st.profitOpen || st.setupMeeting) return; const m = $('#main'); if (!m || m.querySelector('.pflock')) return;
+  m.style.position = 'relative'; [...m.children].forEach(c => { c.style.filter = 'blur(7px)'; c.style.pointerEvents = 'none'; c.setAttribute('aria-hidden', 'true'); });
+  const B = [[SX('ربح كل منتج بجد', 'Real profit per product'), SX('تعرف أنهي قطعة بتكسّبك وأنهي بتخسّرك — وتوقف الخسارة.', 'See which pieces make you money and which lose it — and stop the losses.')],
+    [SX('ROAS حقيقي', 'Real ROAS'), SX('كل جنيه في إعلانات Meta رجّع كام ربح، مش كام مبيعات.', 'What each pound on Meta ads brought back in profit, not just sales.')],
+    [SX('كشف شركة الشحن', 'Courier statement'), SX('التحصيل والمرتجع والفلوس اللي لسه عندهم.', 'Collections, returns and the money they still hold.')],
+    [SX('المستشار 🧠', 'The advisor 🧠'), SX('يقولك تعمل إيه الأسبوع ده عشان تكسب أكتر.', 'Tells you what to do this week to earn more.')]];
+  const d = document.createElement('div'); d.className = 'pflock';
+  d.setAttribute('style', 'position:absolute;inset:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;background:rgba(0,0,0,.25)');
+  d.innerHTML = `<div class="card" role="dialog" aria-label="GPA Profit" style="max-width:560px;width:100%;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.45)">
+    <div style="display:flex;align-items:center;gap:10px"><span style="font-size:30px">🔒</span><div><h2 style="margin:0">GPA Profit</h2><div class="muted" style="font-size:14px">${SX('ربحك الحقيقي — مش المبيعات', 'Your real profit — not your sales')}</div></div></div>
+    <p style="margin:0;line-height:1.7">${SX('بيحسب صافي ربحك على الأوردرات اللي اتسلّمت فعلًا: بعد المرتجع، الشحن، رسوم الدفع، الإعلانات ومصاريفك — كل يوم، لوحده.', 'It works out your net profit on orders that were really delivered: after returns, shipping, payment fees, ads and your expenses — every day, by itself.')}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${B.map(x => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>${x[0]}</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">${x[1]}</div></div>`).join('')}</div>
+    <div style="display:grid;gap:10px;margin-top:4px">
+      <button type="button" class="btn btn-y" data-pfo="self" style="min-height:48px;color:#111">${SX('افتحه وأظبطه بنفسي', 'Open it — I’ll set it up myself')}</button>
+      <button type="button" class="btn" data-pfo="meet" style="min-height:48px">${SX('افتحه مع ميتنج تظبيط من GPA — 500 ج.م مرة واحدة', 'Open it with a GPA setup meeting — 500 EGP once')}</button>
+      <small class="muted" style="text-align:center">${SX('في الميتنج بنربط إعلانات Meta ونحط تكلفة المنتجات وأسعار الشحن معاك.', 'In the meeting we connect Meta ads and enter your product costs and shipping prices with you.')}</small>
+    </div></div>`;
+  m.appendChild(d);
+  d.querySelectorAll('[data-pfo]').forEach(b => b.onclick = async () => { b.disabled = true;
+    try { if (b.dataset.pfo === 'meet') { if (!confirm(SX('نحجزلك ميتنج تظبيط مع فريق GPA؟ 500 ج.م مرة واحدة على فاتورة الشهر.', 'Book a setup meeting with the GPA team? 500 EGP once on this month’s invoice.'))) { b.disabled = false; return; } await api('/hub/api/setup-meeting', { method: 'POST', body: '{}' }); ME.settings = Object.assign({}, ME.settings || {}, { setupMeeting: new Date().toISOString(), profitOpen: true }); toast(SX('✓ اتحجز — هنكلمك على الواتساب', '✓ Booked — we’ll message you on WhatsApp')); }
+      else { await api('/hub/api/settings', { method: 'PUT', body: JSON.stringify({ profitOpen: true }) }); ME.settings = Object.assign({}, ME.settings || {}, { profitOpen: true }); }
+      d.remove(); [...m.children].forEach(c => { c.style.filter = ''; c.style.pointerEvents = ''; c.removeAttribute('aria-hidden'); }); pfPaint(); } catch (x) { toast(x.message); b.disabled = false; } });
 }
 // ---------------- 💰 GPA Profit: the real net — delivered orders, after returns, courier, fees, ads and your expenses ----------------
 const PF = { tab: '', range: 'month', kind: 'monthly', pay: '', status: '' };
