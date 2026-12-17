@@ -920,14 +920,13 @@ async function viewApps27() {
   const rq = A.refund ? A.refund.requests : 0;
   $('#main').innerHTML = `<div class="h27" data-noi18n><div class="hd"><div style="flex:1"><h1>${SX('التطبيقات', 'Your apps')}</h1><span class="muted2">${SX('كل تطبيق شغّال عندك، وأرقامه والتحكم فيه', 'Every app you have — its numbers and its controls')}</span></div></div>
     <div style="display:grid;gap:10px">
-    ${row('#report/' + MONTH, 'doc', SX('تقرير الشهر', 'Monthly report'), SX('GPA جابلك كام وصافي ربحك — PDF تبعته لأي حد', 'What GPA brought you & your net profit — a PDF to share'))}
     ${row('#analytics', 'up', 'Analytics', SX('الزيارات والمنتجات والعملاء', 'Visits, products and customers'))}
+    ${row('#profit', 'money', 'GPA Profit', SX('صافي الربح بعد الشحن والمرتجع والإعلانات', 'Net profit after shipping, returns and ads'))}
     ${row('#flows', 'bolt', SX('Flows والتأكيد', 'Flows & confirmation'), SX('إيميل وواتساب: اتبعت، رجع اشترى، أكّد، لغى', 'Email & WhatsApp: sent, bought, confirmed, cancelled'))}
     ${row('#requests', 'bag', SX('المرتجع والاستبدال', 'Returns & exchange'), SX('طلبات العملاء — وافق أو ارفض، وظبط السياسة', 'Customer requests — approve or reject, set your policy'), rq ? PFN(rq) + ' ' + SX('الشهر ده', 'this month') : '')}
     ${row('#reviews', 'star', SX('التقييمات', 'Reviews'), SX('اعرض أو اخفي، ورد على العميل', 'Show or hide, and reply'))}
     ${row('#members', 'card', SX('النادي والنقاط', 'Club & points'), SX('أعضاء جداد، نقاط، مكافآت', 'New members, points, rewards'), A.loyalty && A.loyalty.newMembers ? '+' + PFN(A.loyalty.newMembers) : '')}
     ${row('#assistant', 'tia', SX('تيا', 'Tia'), SX('شكلها وردودها على موقعك', 'Her look and answers on your site'))}
-    ${row('#profit', 'money', 'GPA Profit', SX('صافي الربح بعد الشحن والمرتجع والإعلانات', 'Net profit after shipping, returns and ads'))}
     </div></div>`;
 }
 async function viewExtras27() {
