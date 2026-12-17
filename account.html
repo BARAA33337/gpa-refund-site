@@ -215,7 +215,7 @@ table.mem{width:100%;border-collapse:collapse;font-size:13px}table.mem th,table.
 .asbar .btn{color:#fff;border-color:#555}
 main{padding:clamp(18px,3vw,36px);display:grid;gap:22px;align-content:start;max-width:1180px;width:100%}
 @media(max-width:860px){body.m2 .side{display:none!important}body.m2 main{padding-bottom:110px}
-body.m2{overflow-x:clip!important}html:has(body.m2){overflow-x:clip}/* iPhone: overflow-x:hidden on body turns it into the scroller — the header stops sticking and the bottom bar scrolls with the page; clip hides sideways overflow without that */
+body.m2{overflow-x:clip!important}body.m2 main,body.m2 #main{max-width:100vw;overflow-x:clip;min-width:0}body.m2 .mtop{max-width:100vw;box-sizing:border-box}html:has(body.m2){overflow-x:clip}/* iPhone: overflow-x:hidden on body turns it into the scroller — the header stops sticking and the bottom bar scrolls with the page; clip hides sideways overflow without that */
 #m2nav{position:fixed;bottom:0;left:0;right:0;z-index:60;-webkit-transform:translateZ(0);transform:translateZ(0);will-change:transform;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card,#1B1B22);border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
 #m2nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--mute,#A9A698);font-size:11px;min-height:48px;justify-content:center}#m2nav a.on{color:var(--y,#FFD21F);font-weight:700}
 .m2b{position:absolute;top:2px;left:calc(50% - 20px);min-width:16px;height:16px;border-radius:8px;background:var(--y,#FFD21F);color:#111;font-size:10px;display:grid;place-items:center;padding:0 4px}
@@ -1467,16 +1467,16 @@ function pfLock() {
   const B = [[SX('ربح كل منتج بجد', 'Real profit per product'), SX('تعرف أنهي قطعة بتكسّبك وأنهي بتخسّرك — وتوقف الخسارة.', 'See which pieces make you money and which lose it — and stop the losses.')],
     [SX('ROAS حقيقي', 'Real ROAS'), SX('كل جنيه في إعلانات Meta رجّع كام ربح، مش كام مبيعات.', 'What each pound on Meta ads brought back in profit, not just sales.')],
     [SX('كشف شركة الشحن', 'Courier statement'), SX('التحصيل والمرتجع والفلوس اللي لسه عندهم.', 'Collections, returns and the money they still hold.')],
-    [SX('المستشار 🧠', 'The advisor 🧠'), SX('يقولك تعمل إيه الأسبوع ده عشان تكسب أكتر.', 'Tells you what to do this week to earn more.')]];
+    [SX('المستشار', 'The advisor'), SX('يقولك تعمل إيه الأسبوع ده عشان تكسب أكتر.', 'Tells you what to do this week to earn more.')]];
   const d = document.createElement('div'); d.className = 'pflock';
   d.setAttribute('style', 'position:absolute;inset:0;z-index:5;display:flex;align-items:flex-start;justify-content:center;padding:40px 12px;background:rgba(0,0,0,.25)');
-  d.innerHTML = `<div class="card" role="dialog" aria-label="GPA Profit" style="max-width:560px;width:100%;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.45)">
-    <div style="display:flex;align-items:center;gap:10px"><span style="font-size:30px">🔒</span><div><h2 style="margin:0">GPA Profit</h2><div class="muted" style="font-size:14px">${SX('ربحك الحقيقي — مش المبيعات', 'Your real profit — not your sales')}</div></div></div>
+  d.innerHTML = `<div class="card" role="dialog" aria-label="GPA Profit" style="max-width:560px;width:100%;box-sizing:border-box;min-width:0;display:grid;gap:14px;box-shadow:0 20px 60px rgba(0,0,0,.45)">
+    <div style="display:flex;align-items:center;gap:12px"><span style="width:44px;height:44px;border-radius:12px;background:#FFDE59;color:#111;display:grid;place-items:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><div><h2 style="margin:0">GPA Profit</h2><div class="muted" style="font-size:14px">${SX('ربحك الحقيقي — مش المبيعات', 'Your real profit — not your sales')}</div></div></div>
     <p style="margin:0;line-height:1.7">${SX('بيحسب صافي ربحك على الأوردرات اللي اتسلّمت فعلًا: بعد المرتجع، الشحن، رسوم الدفع، الإعلانات ومصاريفك — كل يوم، لوحده.', 'It works out your net profit on orders that were really delivered: after returns, shipping, payment fees, ads and your expenses — every day, by itself.')}</p>
-    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px">${B.map(x => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>${x[0]}</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">${x[1]}</div></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;min-width:0">${B.map(x => `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px"><b>${x[0]}</b><div class="muted" style="font-size:13px;line-height:1.6;margin-top:2px">${x[1]}</div></div>`).join('')}</div>
     <div style="display:grid;gap:10px;margin-top:4px">
-      <button type="button" class="btn btn-y" data-pfo="self" style="min-height:48px;color:#111">${SX('افتحه وأظبطه بنفسي — 500 ج.م مرة واحدة', 'Open it, I’ll set it up myself — 500 EGP once')}</button>
-      <button type="button" class="btn" data-pfo="meet" style="min-height:48px">${SX('افتحه مع ميتنج تظبيط من GPA — 940 ج.م مرة واحدة', 'Open it with a GPA setup meeting — 940 EGP once')}</button>
+      <button type="button" class="btn btn-y" data-pfo="self" style="min-height:48px;height:auto;padding:10px 14px;white-space:normal;line-height:1.4;color:#111">${SX('افتحه وأظبطه بنفسي — 500 ج.م مرة واحدة', 'Open it, I’ll set it up myself — 500 EGP once')}</button>
+      <button type="button" class="btn" data-pfo="meet" style="min-height:48px;height:auto;padding:10px 14px;white-space:normal;line-height:1.4;background:transparent;border:1px solid var(--line);color:inherit">${SX('افتحه مع ميتنج تظبيط من GPA — 940 ج.م مرة واحدة', 'Open it with a GPA setup meeting — 940 EGP once')}</button>
       <small class="muted" style="text-align:center">${SX('في الميتنج بنربط إعلانات Meta ونحط تكلفة المنتجات وأسعار الشحن معاك.', 'In the meeting we connect Meta ads and enter your product costs and shipping prices with you.')}</small>
     </div></div>`;
   m.appendChild(d);
