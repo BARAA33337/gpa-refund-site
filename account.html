@@ -2960,7 +2960,7 @@ async function openJourney(J0, TEST) {
   const o = document.createElement('div'); o.id = 'jrPop'; o.setAttribute('data-noi18n', '');
   o.style.cssText = 'position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#f2f2f2;display:grid;place-items:center;padding:16px';
   document.body.appendChild(o); document.body.style.overflow = 'hidden';
-  const css = `<style>#jrPop .jc{width:min(500px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:auto;overscroll-behavior:contain;display:grid;gap:16px;align-content:start;background:linear-gradient(160deg,#151515,#0b0b0b);border:1px solid #2a2a2a;border-radius:26px;padding:22px 20px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:attIn .25s ease;box-sizing:border-box}#jrPop h2{font:800 26px var(--latin,system-ui);margin:0;letter-spacing:-.3px}#jrPop .sub{color:#9a9a9a;font-size:15px;line-height:1.6}
+  const css = `<style>#jrPop .jc{width:min(500px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);overflow:hidden;display:flex;flex-direction:column;gap:14px;background:linear-gradient(160deg,#151515,#0b0b0b);border:1px solid #2a2a2a;border-radius:26px;padding:22px 20px;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:attIn .25s ease;box-sizing:border-box}#jrPop h2{font:800 26px var(--latin,system-ui);margin:0;letter-spacing:-.3px}#jrPop .sub{color:#9a9a9a;font-size:15px;line-height:1.6}
   #jrPop .opt{display:flex;gap:12px;align-items:center;background:#141414;border:1.5px solid #262626;border-radius:16px;padding:14px 16px;cursor:pointer;color:inherit;text-align:start;width:100%;font:inherit}
   #jrPop .opt.on{border-color:#FFDE59;background:#1b1a10}#jrPop .opt b{display:block;font-size:16px}#jrPop .opt small{color:#9a9a9a;font-size:13px}#jrPop .opt .ic{font-size:24px;width:34px;text-align:center}
   #jrPop .ck{margin-inline-start:auto;width:22px;height:22px;border-radius:7px;border:1.5px solid #444;display:grid;place-items:center;font-size:13px;color:#111;flex:none}#jrPop .opt.on .ck{background:#FFDE59;border-color:#FFDE59}
@@ -2971,11 +2971,12 @@ async function openJourney(J0, TEST) {
   #jrPop .price{background:linear-gradient(160deg,#1a1a1a,#0d0d0d);border:1px solid #2a2a2a;border-radius:22px;padding:20px;display:grid;gap:12px}#jrPop .big{font:800 44px var(--latin,system-ui);color:#FFDE59;letter-spacing:-1px}
   #jrPop .li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d6d6d6}#jrPop .li i{font-style:normal;color:#FFDE59}#jrPop .row2{display:flex;gap:10px;align-items:center}
   #jrPop .ad{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #222;padding-top:10px;font-size:14px}#jrPop .ad b{color:#FFDE59;font-family:var(--latin,system-ui);white-space:nowrap}
-  #jrPop .opt .ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;font-size:22px;line-height:1;aspect-ratio:1}
+  #jrPop .jsc{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;margin:0 -6px;padding:2px 6px 6px}#jrPop .jft{flex:none;display:grid;gap:10px;padding-top:12px;border-top:1px solid #222}#jrPop .jft .go{padding:13px 18px}
+  #jrPop .opt .ic{width:44px;height:44px;min-width:44px;flex:none;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:22px;line-height:1;text-align:center;padding:0;overflow:hidden}
   @media (max-width:600px){#jrPop{padding:12px}#jrPop .jc{padding:18px 14px;border-radius:24px}#jrPop h2{font-size:23px}#jrPop .jb{grid-template-columns:1fr 1fr;gap:10px}#jrPop .jb>*{grid-column:1/-1}
-  #jrPop .jb>.opt{grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;aspect-ratio:1;position:relative;padding:14px;border-radius:20px;overflow:hidden}
-  #jrPop .jb>.opt b{font-size:15px;line-height:1.25}#jrPop .jb>.opt small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;margin-top:4px}
-  #jrPop .jb>.opt .ck{position:absolute;top:12px;inset-inline-end:12px;margin:0}#jrPop .jb>.opt .ic{width:40px;height:40px;font-size:20px}}
+  #jrPop .jb>.opt{grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;min-height:132px;position:relative;padding:14px 12px;border-radius:20px}
+  #jrPop .jb>.opt b{font-size:15px;line-height:1.25}#jrPop .jb>.opt small{display:block;font-size:12px;line-height:1.4;margin-top:4px;overflow-wrap:anywhere}
+  #jrPop .jb>.opt .ck{position:absolute;top:12px;inset-inline-end:12px;margin:0}#jrPop .jb>.opt .ic{width:38px;height:38px;min-width:38px;font-size:19px;border-radius:11px}#jrPop .jb>.opt>span:nth-child(2){padding-inline-end:22px}#jrPop .jft .sk{padding:12px 6px;font-size:14px}#jrPop h2{font-size:22px}}
   #jrPop .help{color:#9a9a9a;font-size:13px;text-align:center}#jrPop .help a{color:#FFDE59;text-decoration:none;font-weight:700}#jrPop .err{color:#ff8a7a;font-size:13px;background:none!important;border:0!important;padding:0!important}#jrPop .err:empty{display:none}</style>`;
   const save = b => wr('/hub/api/journey', { method: 'PUT', body: JSON.stringify(b) }).catch(() => {});
   const opt = (k, ic, t, d, on, attr) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${k}"><span class="ic">${ic}</span><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><span class="ck">${on ? '✓' : ''}</span></button>`;
@@ -3028,10 +3029,10 @@ async function openJourney(J0, TEST) {
   };
   const paint = () => { const k = steps[i], last = k === 'done';
     o.innerHTML = css + `<div class="jc"><div class="row2"><img src="/gpa-logo.png" alt="GPA" width="34" height="34" style="border-radius:9px"><div class="bar" style="flex:1"><i style="width:${Math.round((i + 1) / steps.length * 100)}%"></i></div>${TEST ? '<span style="background:#FFDE59;color:#111;border-radius:999px;padding:2px 10px;font:800 11px system-ui">TEST</span>' : ''}<span style="color:#777;font-size:12px" class="en">${i + 1}/${steps.length}</span></div>
-      <div class="jb" style="display:grid;gap:12px">${body(k)}</div><div class="err" id="jrE"></div>
-      <div class="row2">${i > 0 && !last ? `<button type="button" class="sk" data-back>${T('رجوع', 'Back')}</button>` : ''}${!last && !['lang', 'niche', 'notify'].includes(k) ? `<button type="button" class="sk" data-skip>${T('تخطّي', 'Skip')}</button>` : ''}<button type="button" class="go" data-next ${(k === 'niche' && !S.niche) || (k === 'notify' && !S.notif && !TEST && 'Notification' in window) ? 'disabled' : ''}>${last ? T('يلا نبدأ', 'Let\'s go') : k === 'profit' && !J.profitPaid ? T('بعدين', 'Later') : T('التالي', 'Next')}</button></div>
-      ${last ? '' : `<div class="help">${T('سؤال؟', 'Question?')} <a href="https://wa.me/${GPA_WA}" target="_blank" rel="noopener">WhatsApp</a></div>`}</div>`;
-    o.dir = L === 'en' ? 'ltr' : 'rtl'; const jc = o.querySelector('.jc'); if (jc) jc.scrollTop = 0; };
+      <div class="jsc"><div class="jb" style="display:grid;gap:12px">${body(k)}</div><div class="err" id="jrE"></div></div>
+      <div class="jft"><div class="row2">${i > 0 && !last ? `<button type="button" class="sk" data-back>${T('رجوع', 'Back')}</button>` : ''}${!last && !['lang', 'niche', 'notify'].includes(k) ? `<button type="button" class="sk" data-skip>${T('تخطّي', 'Skip')}</button>` : ''}<button type="button" class="go" data-next ${(k === 'niche' && !S.niche) || (k === 'notify' && !S.notif && !TEST && 'Notification' in window) ? 'disabled' : ''}>${last ? T('يلا نبدأ', 'Let\'s go') : k === 'profit' && !J.profitPaid ? T('بعدين', 'Later') : T('التالي', 'Next')}</button></div>
+      ${last ? '' : `<div class="help">${T('سؤال؟', 'Question?')} <a href="https://wa.me/${GPA_WA}" target="_blank" rel="noopener">WhatsApp</a></div>`}</div></div>`;
+    o.dir = L === 'en' ? 'ltr' : 'rtl'; const jc = o.querySelector('.jsc'); if (jc) jc.scrollTop = 0; };
   const err = m => { const e = $('#jrE'); if (e) e.textContent = m || ''; };
   let busy = false;
   const next = async skip => { if (busy) return; const k = steps[i]; busy = true; err('');
