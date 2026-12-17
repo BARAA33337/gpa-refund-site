@@ -214,6 +214,19 @@ table.mem{width:100%;border-collapse:collapse;font-size:13px}table.mem th,table.
 .asbar{position:relative;z-index:150;background:#121212;color:#ffde59;text-align:center;padding:8px 12px;font-size:14px;display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
 .asbar .btn{color:#fff;border-color:#555}
 main{padding:clamp(18px,3vw,36px);display:grid;gap:22px;align-content:start;max-width:1180px;width:100%}
+@media(max-width:860px){body.m2 .side{display:none!important}body.m2 main{padding-bottom:110px}
+#m2nav{position:fixed;bottom:0;left:0;right:0;z-index:60;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card,#1B1B22);border-top:1px solid var(--line);padding:8px 6px calc(10px + env(safe-area-inset-bottom))}
+#m2nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;text-decoration:none;color:var(--mute,#A9A698);font-size:11px;min-height:48px;justify-content:center}#m2nav a.on{color:var(--y,#FFD21F);font-weight:700}
+.m2b{position:absolute;top:2px;left:calc(50% - 20px);min-width:16px;height:16px;border-radius:8px;background:var(--y,#FFD21F);color:#111;font-size:10px;display:grid;place-items:center;padding:0 4px}
+.m2tools{display:grid;gap:14px}.m2chips{display:flex;gap:8px;overflow-x:auto;margin:0 -4px;padding:0 4px 2px;scrollbar-width:none}.m2chips::-webkit-scrollbar{display:none}
+.m2chips button{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:inherit;font:inherit;font-size:14px;font-weight:700;white-space:nowrap}.m2chips button.on{background:var(--y,#FFD21F);border-color:var(--y,#FFD21F);color:#111}
+.m2list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}.m2row{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);min-height:64px;text-decoration:none;color:inherit}.m2row:last-child{border-bottom:0}
+.m2ic{width:38px;height:38px;flex:none;border-radius:10px;background:rgba(255,210,31,.14);color:var(--y,#FFD21F);display:grid;place-items:center;font-weight:800;font-size:12px;letter-spacing:.5px}
+.m2t{flex:1;min-width:0;display:grid;gap:2px}.m2t b{font-size:15px;font-weight:600}.m2t small{font-size:12px;opacity:.65;line-height:1.5}
+.m2st{flex:none;font-size:12px;font-weight:700;border-radius:8px;padding:4px 8px;border:1px solid}.m2st.on{color:#3DDC84;border-color:#2E5E43}.m2st.set{color:var(--y,#FFD21F);border-color:var(--y,#FFD21F)}.m2st.add{background:var(--y,#FFD21F);color:#111;border-color:var(--y,#FFD21F)}
+.m2tip,.m2add{display:flex;align-items:center;gap:12px;border-radius:16px;padding:12px 14px;background:var(--card);border:1px solid var(--line)}.m2tip{border:1px dashed var(--y,#FFD21F)}.m2up{font-size:11px;font-weight:800;color:var(--y,#FFD21F);letter-spacing:1px}.m2tip .btn,.m2add .btn{flex:none;min-height:44px}
+.m2top{display:grid;gap:8px}.m2top a{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit}.m2top .m2bar{display:block;height:6px;border-radius:3px;background:rgba(127,127,127,.2);margin-top:6px}.m2top .m2bar i{display:block;height:6px;border-radius:3px;background:var(--y,#FFD21F)}
+body.m2 .m2hide{display:none!important}}
 @media(max-width:860px){.shell{grid-template-columns:1fr}.side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;overflow-x:auto;padding:10px;gap:4px;border:0;border-bottom:1px solid var(--line)}.side .logo{display:none}.side a.tab{flex:none;padding:9px 12px}.side .brand{display:none}}
 h1{font-size:clamp(26px,3.4vw,36px);line-height:1.2}
 h2{font-size:22px;line-height:1.3}
@@ -626,6 +639,49 @@ async function boot() {
   setTimeout(() => { if (ME && ME.status === 'pending' && standalone()) notifPop(); if (ME && ME.status !== 'pending') { (standalone() && notifPop()) || (ME.member && teamPop()) || notifPop() || gamesSoon(); crSoon(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
 }
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
+// ---------- the new phone layout (A + D2): bottom bar, short home, «All tools» — YURCLOSET only while we test ----------
+const M2_IDS = ['h_d423d67b4ba8', 'h_a60e5a5f16f9', 'h_1a87292f535e'];
+const M2 = () => !!(ME && isPhone() && (M2_IDS.includes(ME.id) || /yurcloset/i.test(ME.brand || '')));
+const M2SVG = { overview: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', tools: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', whatsapp: '<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/>', notes: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>', settings: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' };
+function m2Shell() {
+  document.body.classList.toggle('m2', M2()); let n = $('#m2nav'); if (!M2()) { if (n) n.remove(); return; }
+  if (!n) { n = document.createElement('nav'); n.id = 'm2nav'; n.setAttribute('aria-label', SX('القائمة', 'Menu')); document.body.appendChild(n); }
+  const T = [['overview', SX('الأرقام', 'Numbers')], ['tools', SX('الأدوات', 'Tools')], ['whatsapp', SX('الرسايل', 'Messages')], ['notes', SX('التنبيهات', 'Alerts')], ['settings', SX('حسابي', 'Account')]];
+  const cur = (location.hash.slice(1).split('/')[0]) || 'overview', bn = ($('#bNote') && !$('#bNote').hidden) ? $('#bNote').textContent : '';
+  n.innerHTML = T.map(t => `<a href="#${t[0]}" class="${cur === t[0] ? 'on' : ''}" ${cur === t[0] ? 'aria-current="page"' : ''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${M2SVG[t[0]]}</svg><span>${t[1]}</span>${t[0] === 'notes' && bn ? `<b class="m2b">${esc(bn)}</b>` : ''}</a>`).join('');
+}
+let M2TAB = 0;
+async function viewTools() {
+  const side = k => { const a = document.querySelector(`.side a[data-tab="${k}"]`); return a && !a.hidden; };
+  const S = LASTSUM || {}, A = S.apps || {}, on = k => !!A[k];
+  const [wa, sh, ig] = await Promise.all([api('/hub/api/wa/connection').catch(() => null), side('ship') ? api('/hub/api/ship?orders=0').catch(() => null) : null, side('instagram') ? api('/hub/api/ig?posts=0').catch(() => null) : null]);
+  const ST = { on: [SX('شغّالة', 'Running'), 'on'], set: [SX('وصّل', 'Connect'), 'set'], add: [SX('+ شغّلها', '+ Turn on'), 'add'] };
+  const st = (ok, need) => ok ? ST.on : need ? ST.set : ST.add;
+  const G = [
+    [SX('بيع أكتر', 'Sell more'), [['BO', 'GPA Boost', SX('عروض الخروج، الشحن المجاني، أكواد للزوار', 'Exit offers, free shipping, codes for visitors'), '#boost', st(side('boost'))], ['UP', 'GPA Upsell', SX('«كمّل لبسك» جنب زرار الشراء', '“Complete your fit” next to Add to cart'), '#boost', st(side('boost'))], ['AI', SX('Tia المساعدة', 'Tia assistant'), SX('بترد على العملاء في الموقع وتبيع', 'Answers customers on your site and sells'), '#assistant', st(can('assistant'))], ['SZ', 'GPA Size', SX('العميل يعرف مقاسه قبل ما يشتري', 'Customers find their size before buying'), '#analytics', st(on('size') || can('size'))]]],
+    [SX('رجّع العملاء', 'Bring them back'), [['LY', SX('نادي العملاء', 'Loyalty club'), SX('نقاط ومستويات ومكافآت', 'Points, levels and rewards'), '#members', st(can('loyalty'))], ['FL', SX('الفلوز', 'Flows'), SX('رسايل لوحدها: سلة متروكة، شكرًا، وحشتنا', 'Automatic messages: abandoned cart, thank-you, win-back'), '#flows', st(can('flow'))], ['ML', SX('الحملات', 'Campaigns'), SX('إيميل وواتساب لكل عملائك', 'Email and WhatsApp to all your customers'), '#campaigns', ST.on], ['ST', SX('رجع تاني', 'Back in stock'), SX('نبلّغ العميل أول ما المنتج يرجع', 'We tell customers when a piece is back'), '#reviews', st(can('plus'))], ['RV', SX('التقييمات', 'Reviews'), SX('تقييمات بالصور على صفحة المنتج', 'Photo reviews on the product page'), '#reviews', st(can('plus'))]]],
+    [SX('الطلبات والشحن', 'Orders & shipping'), [['CF', SX('تأكيد الأوردرات', 'Order confirmation'), SX('العميل يأكد على واتساب قبل الشحن', 'Customers confirm on WhatsApp before you ship'), '#whatsapp', st(wa && wa.connected, true)], ['SH', 'GPA Shield', SX('يكشف الأوردرات الكاش اللي فيها خطر', 'Spots risky cash-on-delivery orders'), '#shield', st(can('plus'))], ['SP', SX('الشحن', 'Shipping'), SX('بوسطة والبوليصة والتتبع من هنا', 'Bosta, labels and tracking from here'), '#ship', st(sh && sh.courier, true)], ['RF', SX('الاسترجاع والاستبدال', 'Returns & exchanges'), SX('صفحة للعميل، والقرار عندك', 'A page for customers, you decide'), '#requests', st(can('refund'))]]],
+    [SX('قنواتك', 'Your channels'), [['WA', SX('واتساب', 'WhatsApp'), SX('رقمك للتأكيد والحملات', 'Your number for confirmations and campaigns'), '#whatsapp', st(wa && wa.connected, true)], ['IG', SX('إنستجرام', 'Instagram'), SX('رد تلقائي على الكومنتات في الرسايل', 'Auto-reply to comments in DMs'), '#instagram', st(ig && ig.connected, true)]]]
+  ];
+  const ADD = [[SX('Tia الذكية', 'Smart Tia'), SX('بتفهم أي سؤال وترد زي البياع', 'Understands any question and answers like a salesperson'), '95', SX('في الشهر', 'a month'), '#assistant'],
+    [SX('رصيد AI', 'AI credit'), SX('للحملات اللي بتتكتب بالذكاء الاصطناعي', 'For campaigns written by AI'), SX('من 150', 'from 150'), SX('مرة واحدة', 'once'), '#billing'],
+    [SX('شيل «Powered by GPA»', 'Remove “Powered by GPA”'), SX('من الموقع ومن الرسايل', 'From your site and messages'), '999', SX('مرة واحدة', 'once'), '#credit'],
+    [SX('ألوان التقييمات', 'Review colours'), SX('قسم التقييمات بألوان البراند', 'The reviews section in your brand colours'), '299', SX('مرة واحدة', 'once'), '#reviews'],
+    [SX('عضو فريق زيادة', 'Extra team member'), SX('حد تالت يدخل البورتال', 'A third person in the portal'), '98', SX('مرة واحدة', 'once'), '#settings']];
+  const TIP = [0, 3, 4, 2];
+  const paint = () => {
+    const t = M2TAB, chips = G.map((g, k) => [g[0] + ' ' + g[1].length, k]).concat([[SX('+ زوّد', '+ Add'), G.length]]);
+    const row = x => `<a class="m2row" href="${x[3]}"><span class="m2ic">${x[0]}</span><span class="m2t"><b>${esc(x[1])}</b><small>${esc(x[2])}</small></span><span class="m2st ${x[4][1]}">${x[4][0]}</span></a>`;
+    const add = x => `<div class="m2add"><span class="m2t"><b>${esc(x[0])}</b><small>${esc(x[1])} · <span class="en">${x[2]}</span> ${SX('ج.م', 'EGP')} ${x[3]}</small></span><a class="btn btn-y" href="${x[4]}">${SX('ضيف', 'Add')}</a></div>`;
+    const tip = t < G.length ? ADD[TIP[Math.min(t, 3)]] : null;
+    $('#main').innerHTML = `<div class="m2tools"><div><h1 style="margin:0">${SX('كل أدواتك', 'All your tools')}</h1><p class="muted" style="margin:4px 0 0">${SX('اختار مجموعة — كل أداة في سطر واحد.', 'Pick a group — one line per tool.')}</p></div>
+      <div class="m2chips" role="tablist">${chips.map(c => `<button type="button" role="tab" aria-selected="${c[1] === t}" class="${c[1] === t ? 'on' : ''}" data-m2t="${c[1]}">${esc(c[0])}</button>`).join('')}</div>
+      ${t < G.length ? `<div class="m2list">${G[t][1].map(row).join('')}</div>${tip ? `<div class="m2tip"><span class="m2t"><span class="m2up">UPGRADE</span><b>${esc(tip[0])}</b><small>${esc(tip[1])} · <span class="en">${tip[2]}</span> ${SX('ج.م', 'EGP')} ${tip[3]}</small></span><a class="btn btn-y" href="${tip[4]}">${SX('ضيف', 'Add')}</a></div>` : ''}` : `<div style="display:grid;gap:8px">${ADD.map(add).join('')}</div>`}</div>`;
+    $('#main').querySelectorAll('[data-m2t]').forEach(b => b.onclick = () => { M2TAB = +b.dataset.m2t; paint(); });
+  };
+  paint();
+}
+
 const can = k => !ME || !ME.access || ME.access[k] !== false;
 
 // the brand's own logo in the menu (uploaded in Settings, or taken from Shopify) — first letter until it loads
@@ -698,7 +754,7 @@ function onboard() {
   const done = S.filter(x => x.done).length; return { steps: S, done, total: S.length, left: S.length - done, pct: Math.round(done / S.length * 100) };
 }
 function planLabel(p) { if (!p || !p.type) return 'فترة تجربة'; return (p.type === 'apps' && (p.apps || []).length === 1 ? ({ refund: 'GPA Refund', confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', size: 'GPA Size', profit: 'GPA Profit', assistant: 'GPA Assistant' })[p.apps[0]] : PL[p.type] || '') + (p.status === 'active' ? ' · مفعّلة' : p.status === 'trial' ? ' · تجربة مجانية' : ' · مستنية التفعيل'); }
-const TABS = { instagram: viewInstagram, ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
+const TABS = { tools: viewTools, instagram: viewInstagram, ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
 const NEED = { assistant: 'assistant', flows: 'flow', profit: 'profit', shield: 'plus', reviews: 'plus' };
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
 // an open tab picks up a new portal version by itself: checked every 5 min, applied on the next page change
@@ -719,6 +775,7 @@ function route() {
   (TABS[t] || viewOverview)(); mascotTab(TABS[t] ? t : 'overview');
   if (isPhone()) { const on = document.querySelector('.side a.tab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   if (t === 'billing') paintPoints();
+  m2Shell();
 }
 addEventListener('hashchange', route);
 
@@ -741,7 +798,7 @@ async function viewOverview() {
   ${(() => { const ob = onboard(); return !(ME.settings || {}).onboardDone && ob.left ? `<a class="card row" href="#start" style="text-decoration:none;color:inherit;border-color:var(--ink);box-shadow:0 0 0 3px var(--y)"><span style="font-size:26px">🚀</span><div style="display:grid;gap:6px;flex:1"><b>كمّل تجهيز حسابك — ${ob.done} من ${ob.total}</b><div class="prog"><i style="width:${ob.pct}%"></i></div></div><span class="btn btn-y btn-sm">كمّل</span></a>` : ''; })()}
   <section class="hero" data-go-ana title="Analytics" style="cursor:pointer"><div style="display:grid;gap:12px"><span style="opacity:.8">GPA جابلك / وفّرلك في ${mLabel(MONTH)}</span><div class="big en">${Number(S.total).toLocaleString('en-US')} <small>ج.م</small></div><p>${S.total ? 'فلوس دخلت أو فضلت جوه البراند بسبب التطبيقات. التفاصيل تحت لكل تطبيق.' : 'لسه مفيش أرقام الشهر ده. أول ما الأوردرات تبدأ تعدي على التطبيقات هتظهر هنا.'}</p>
     <div class="bars" aria-label="آخر 6 شهور">${H.map(x => `<div><i class="${x.month === MONTH ? 'cur' : ''}" style="height:${Math.round(x.total / mx * 80) + 3}px" title="${mLabel(x.month)}: ${LE(x.total)}"></i><span>${MN[+x.month.slice(5) - 1].slice(0, 3)}</span></div>`).join('')}</div></div>${roi}</section>
-  <div class="grid">${cards}</div>
+  ${M2() ? `<h2 style="margin:6px 0 0">${SX('أكتر حاجة جابت فلوس', 'What made the most money')}</h2><div class="m2top">${(() => { const ks = Object.keys(S.apps).filter(k => APPN[k]).sort((x, y) => (Number(S.apps[y].value) || 0) - (Number(S.apps[x].value) || 0)), top = Math.max(1, ...ks.map(k => Number(S.apps[k].value) || 0)); return ks.map(k => `<details><summary style="list-style:none"><a><span class="m2ic">${APPI[k]}</span><span class="m2t"><span style="display:flex;justify-content:space-between;gap:8px"><b>${APPN[k]}</b><b class="en">${k === 'reviews' ? (S.apps[k].avg || 0) + ' ★' : Number(S.apps[k].value || 0).toLocaleString('en-US')}</b></span><span class="m2bar"><i style="width:${Math.max(4, Math.round((Number(S.apps[k].value) || 0) / top * 100))}%"></i></span></span></a></summary><div style="margin-top:8px">${appCard(k, S.apps[k])}</div></details>`).join(''); })()}</div>` : `<div class="grid">${cards}</div>`}
   ${upgradeCard()}`;
   $('#mPick').onchange = e => { MONTH = e.target.value; viewOverview(); };
 }
