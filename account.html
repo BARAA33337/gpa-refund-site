@@ -2950,7 +2950,7 @@ async function journeyMaybe() { if (window.__gpaPreview || !ME || ME.status === 
 async function openJourney(J0, TEST) {
   const wr = (u, o) => TEST ? Promise.resolve({ ok: true, per100: 5 }) : api(u, o); // test mode: walk through it, nothing is saved
   if ($('#jrPop')) return; let J = J0; if (!J) { try { J = await api('/hub/api/journey'); } catch (e) { toast(e.message); return; } }
-  if (TEST) J = Object.assign({}, J, { flowsLimit: 2, flowPrice: J.flowPrice || 99, paidFlows: ['browse', 'welcome', 'post', 'cart', 'winback', 'thanks'].map(key => ({ key, bought: false })), flows: (J.flows || []).map(f => Object.assign({}, f, { on: ['cart', 'winback'].includes(f.tpl) })), profitPaid: null, waFlow: false }); // test = what a brand-new store sees
+  if (TEST) J = Object.assign({}, J, { flowsLimit: 2, flowPrice: J.flowPrice || 99, paidFlows: ['browse', 'welcome', 'post', 'cart', 'winback', 'thanks'].map(key => ({ key, bought: false })), flows: (J.flows || []).map(f => Object.assign({}, f, { on: ['cart', 'winback'].includes(f.tpl) })), profitPaid: null, waFlow: false, credit: { off: false, price: (J.credit || {}).price || 500 } }); // test = what a brand-new store sees
   let L = J.lang || (localStorage.getItem('gpaLang') || 'en'); const T = (ar, en) => L === 'en' ? en : ar;
   const N = n => Number(n || 0).toLocaleString('en-US');
   const steps = ['lang', 'niche'].concat(J.hasFlow ? ['flows'] : [], ['prices'], J.loyalty ? ['loyalty'] : [], ['ship', 'profit', 'notify', 'done']);
