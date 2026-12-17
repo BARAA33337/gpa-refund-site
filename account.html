@@ -788,6 +788,7 @@ function route() {
   if (NEWVER && !document.querySelector('input:focus,textarea:focus')) { location.reload(); return; }
   if (!ME) return; const t = (location.hash.slice(1).split('/')[0]) || (isPhone() && !standalone() && ME.status !== 'pending' ? 'start' : 'overview');
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); closePanel();
+  if (t === 'journey') { history.replaceState(null, '', '#overview'); openJourney(); viewOverview(); return; }
   if (t === 'credit') { location.hash = '#settings'; setTimeout(() => { if (!(ME.settings || {}).creditOff) crPop(); }, 400); return; }
   if (ME.status === 'pending' && t !== 'settings') { viewPending(); return; }
   if (NEED[t] && !can(NEED[t])) { viewLocked(NEED[t]); mascotTab('apps'); return; }
@@ -795,6 +796,7 @@ function route() {
   if (isPhone()) { const on = document.querySelector('.side a.tab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   if (t === 'billing') paintPoints();
   m2Shell();
+  if (!route.jr) { route.jr = 1; setTimeout(journeyMaybe, 300); }
 }
 addEventListener('hashchange', route);
 
@@ -2942,6 +2944,110 @@ const TRG = { native: ['🛍️', 'من Shopify', 'Shopify بيبعته لوحد
 let FLWA = false; // WhatsApp steps in GPA Flow (off for now)
 const STP = { wait: ['⏱️', 'استنى'], whatsapp: ['💬', 'رسالة واتساب'], email: ['✉️', 'إيميل'], condition: ['🔀', 'شرط'], discount: ['🏷️', 'كود خصم'], shopify_email: ['🛍️', 'إيميل من Shopify'] };
 let FLOWS = [], TPL = [], FLOW_ON = false, ED = null, SEL = null;
+// ---------------- first-run journey: a new brand sets everything up in a few taps (each step can be skipped; no way out except finishing) ----------------
+const GPA_WA = '201038383141';
+async function journeyMaybe() { if (window.__gpaPreview || !ME || ME.status === 'pending') return; try { const j = await api('/hub/api/journey'); if (j.show) openJourney(j); } catch (e) {} }
+async function openJourney(J0) {
+  if ($('#jrPop')) return; let J = J0; if (!J) { try { J = await api('/hub/api/journey'); } catch (e) { toast(e.message); return; } }
+  let L = J.lang || (localStorage.getItem('gpaLang') || 'en'); const T = (ar, en) => L === 'en' ? en : ar;
+  const N = n => Number(n || 0).toLocaleString('en-US');
+  const steps = ['lang', 'niche'].concat(J.hasFlow ? ['flows'] : [], ['prices'], J.loyalty ? ['loyalty'] : [], ['ship', 'profit', 'notify', 'done']);
+  let i = Math.min(Math.max(0, J.step || 0), steps.length - 1);
+  const S = { niche: J.niche || '', flows: (J.flows || []).filter(f => f.on && ['cart', 'winback', 'thanks'].includes(f.tpl)).map(f => f.tpl).slice(0, 2), ly: { bday: true, welcome: true, firstOrder: true }, per100: (J.loyalty || {}).per100 || 5 };
+  if (!S.flows.length) S.flows = ['cart', 'winback'];
+  const o = document.createElement('div'); o.id = 'jrPop'; o.setAttribute('data-noi18n', '');
+  o.style.cssText = 'position:fixed;inset:0;z-index:300;background:#0a0a0a;color:#f2f2f2;display:grid;place-items:center;padding:16px;overflow:auto';
+  document.body.appendChild(o); document.body.style.overflow = 'hidden';
+  const css = `<style>#jrPop .jc{width:min(520px,100%);display:grid;gap:16px}#jrPop h2{font:800 26px var(--latin,system-ui);margin:0;letter-spacing:-.3px}#jrPop .sub{color:#9a9a9a;font-size:15px;line-height:1.6}
+  #jrPop .opt{display:flex;gap:12px;align-items:center;background:#141414;border:1.5px solid #262626;border-radius:16px;padding:14px 16px;cursor:pointer;color:inherit;text-align:start;width:100%;font:inherit}
+  #jrPop .opt.on{border-color:#FFDE59;background:#1b1a10}#jrPop .opt b{display:block;font-size:16px}#jrPop .opt small{color:#9a9a9a;font-size:13px}#jrPop .opt .ic{font-size:24px;width:34px;text-align:center}
+  #jrPop .ck{margin-inline-start:auto;width:22px;height:22px;border-radius:7px;border:1.5px solid #444;display:grid;place-items:center;font-size:13px;color:#111;flex:none}#jrPop .opt.on .ck{background:#FFDE59;border-color:#FFDE59}
+  #jrPop .in{width:100%;background:#0f0f0f;border:1.5px solid #2c2c2c;border-radius:12px;padding:12px 14px;color:#f2f2f2;font:inherit;box-sizing:border-box}#jrPop label{display:grid;gap:6px;font-size:13px;color:#bdbdbd}
+  #jrPop .go{background:#FFDE59;color:#111;border:0;border-radius:999px;padding:14px 22px;font:800 16px inherit;cursor:pointer;flex:1}#jrPop .go:disabled{opacity:.5}
+  #jrPop .sk{background:transparent;color:#9a9a9a;border:0;padding:14px 10px;font:600 15px inherit;cursor:pointer}#jrPop .bar{height:4px;background:#222;border-radius:9px;overflow:hidden}#jrPop .bar i{display:block;height:100%;background:#FFDE59;transition:width .3s}
+  #jrPop .chips{display:flex;gap:8px;flex-wrap:wrap}#jrPop .chip{background:#141414;border:1.5px solid #2a2a2a;color:#f2f2f2;border-radius:999px;padding:10px 16px;font:700 15px inherit;cursor:pointer}#jrPop .chip.on{background:#FFDE59;color:#111;border-color:#FFDE59}
+  #jrPop .price{background:linear-gradient(160deg,#1a1a1a,#0d0d0d);border:1px solid #2a2a2a;border-radius:22px;padding:20px;display:grid;gap:12px}#jrPop .big{font:800 44px var(--latin,system-ui);color:#FFDE59;letter-spacing:-1px}
+  #jrPop .li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d6d6d6}#jrPop .li i{font-style:normal;color:#FFDE59}#jrPop .row2{display:flex;gap:10px;align-items:center}
+  #jrPop .ad{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #222;padding-top:10px;font-size:14px}#jrPop .ad b{color:#FFDE59;font-family:var(--latin,system-ui);white-space:nowrap}
+  #jrPop .help{color:#9a9a9a;font-size:13px;text-align:center}#jrPop .help a{color:#FFDE59;text-decoration:none;font-weight:700}#jrPop .err{color:#ff8a7a;font-size:13px;min-height:16px}</style>`;
+  const save = b => api('/hub/api/journey', { method: 'PUT', body: JSON.stringify(b) }).catch(() => {});
+  const opt = (k, ic, t, d, on, attr) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${k}"><span class="ic">${ic}</span><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><span class="ck">${on ? '✓' : ''}</span></button>`;
+  const FL = () => ({ cart: ['🛒', T('السلة المتروكة', 'Abandoned cart'), T('العميل ساب السلة؟ يوصله تذكير بكود خصم — بيرجّع أوردرات لوحده.', 'Left the cart? A reminder with a code brings orders back on its own.')], winback: ['💛', T('رجّع الغايبين', 'Win back'), T('اللي غاب عنك 60 يوم يوصله «وحشتنا» بعرض.', 'Customers gone for 60 days get a «we miss you» offer.')], thanks: ['🙏', T('شكرًا بعد الأوردر', 'Thank you'), T('رسالة شكر بعد التوصيل تخليه يرجع.', 'A thank-you after delivery that brings them back.')] });
+  const LYM = () => ({ bday: ['🎂', T('عيد الميلاد', 'Birthday'), T('هدية في شهر عيد ميلاده.', 'A gift in their birthday month.')], welcome: ['🎉', T('أهلًا في النادي', 'Welcome to the club'), T('أول ما ينضم يعرف نقاطه وإزاي يستخدمها.', 'When they join: their points and how to use them.')], firstOrder: ['⭐', T('نقاط أول أوردر', 'First-order points'), T('بعد أول أوردر يوصله كام نقطة كسب.', 'After the first order: the points they earned.')] });
+  const body = k => {
+    if (k === 'lang') return `<h2>Welcome to GPA 👋<br><span style="font-size:22px">أهلًا بيك في GPA</span></h2><div class="sub">Choose your language · اختار اللغة</div>${opt('en', '🇬🇧', 'English', '', L === 'en', 'data-l')}${opt('ar', '🇪🇬', 'العربية', '', L === 'ar', 'data-l')}`;
+    if (k === 'niche') return `<h2>${T('البراند بتاعك بيبيع إيه؟', 'What does your brand sell?')}</h2><div class="sub">${T('علشان نشغّلك الأدوات اللي تفيدك بس.', 'So we switch on only the tools that help you.')}</div>
+      ${opt('fashion', '👕', T('ملابس وأحذية', 'Fashion & shoes'), T('GPA Size شغّال — العميل يعرف مقاسه قبل ما يطلب.', 'GPA Size on — shoppers find their size before ordering.'), S.niche === 'fashion', 'data-n')}
+      ${opt('beauty', '🧴', T('سكين كير وتجميل', 'Skincare & beauty'), T('من غير مقاسات — GPA Size بيتقفل.', 'No sizes — GPA Size is switched off.'), S.niche === 'beauty', 'data-n')}
+      ${opt('general', '🛍️', T('حاجة تانية', 'Something else'), T('إكسسوارات، ديكور، أكل… GPA Size بيتقفل.', 'Accessories, home, food… GPA Size is switched off.'), S.niche === 'general', 'data-n')}`;
+    if (k === 'flows') { const F = FL(), Y = LYM(); return `<h2>${T('شغّل رسايلك الأوتوماتيك', 'Switch on your automatic messages')}</h2><div class="sub">${T('اختار <b style="color:#FFDE59">2</b> ببلاش — بيشتغلوا لوحدهم من أول النهارده.', 'Pick <b style="color:#FFDE59">2</b> free — they run on their own from today.')}</div>
+      ${Object.keys(F).map(x => opt(x, F[x][0], F[x][1], F[x][2], S.flows.includes(x), 'data-f')).join('')}
+      <div class="sub" style="margin-top:6px"><b style="color:#f2f2f2">${T('ومعاهم 3 بتوع نادي العملاء', 'Plus 3 for your loyalty club')}</b></div>
+      ${Object.keys(Y).map(x => opt(x, Y[x][0], Y[x][1], Y[x][2], S.ly[x], 'data-y')).join('')}`; }
+    if (k === 'prices') { const P = J.prices, trial = P.trialEnds ? new Date(P.trialEnds).toLocaleDateString(L === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long' }) : '';
+      return `<h2>${T('كل ده بسعر واحد', 'All of it, one price')}</h2><div class="price"><div class="row2" style="justify-content:space-between;flex-wrap:wrap"><b style="font-size:18px">GPA System</b>${trial ? `<span style="background:#FFDE59;color:#111;border-radius:999px;padding:4px 12px;font-weight:800;font-size:13px">${T('ببلاش لحد ' + trial, 'Free until ' + trial)}</span>` : ''}</div>
+      <div><span class="big">${N(P.system)}</span> <span style="color:#9a9a9a">${T('ج.م / شهر', 'EGP / month')}</span></div>
+      ${[T('استرجاع واستبدال أوتوماتيك', 'Automatic returns & exchanges'), T('نادي ولاء بنقاط وكارت باسمك', 'A loyalty club with points and your own card'), T('مقاسات ذكية وتأكيد أوردرات على الواتساب', 'Smart sizing and WhatsApp order confirmation'), T('مساعدة بترد على العملاء 24 ساعة', 'An assistant answering customers 24/7'), T('رسايل أوتوماتيك وتقرير كل شهر بالجنيه', 'Automatic messages and a monthly report in EGP')].map(x => `<div class="li"><i>✓</i>${x}</div>`).join('')}
+      <div class="sub" style="font-size:13px">${T('بدل 5–6 تطبيقات بالدولار — وكل شهر بنوريك بالأرقام رجّعلك كام.', 'Instead of 5–6 apps paid in dollars — and every month we show you, in numbers, what it brought back.')}</div></div>
+      <div class="price" style="gap:8px"><b>${T('لما تحب تزوّد', 'When you want more')}</b>
+      <div class="ad"><span>💬 ${T('واتساب للفلوز والرسايل', 'WhatsApp for flows & messages')}</span><b>${N(P.waFlow)} ${T('/ شهر', '/ mo')}</b></div>
+      <div class="ad"><span>💰 ${T('GPA Profit — ربحك الحقيقي', 'GPA Profit — your real profit')}</span><b>${N(P.profit)} ${T('مرة واحدة', 'once')}</b></div>
+      <div class="ad"><span>🧠 ${T('Tia الذكية', 'Smart Tia')}</span><b>${N(P.smart)} ${T('/ شهر', '/ mo')}</b></div>
+      <div class="ad"><span>📸 ${T('إنستجرام بالذكاء الاصطناعي', 'AI Instagram replies')}</span><b>${T('بالتوكنز', 'with tokens')}</b></div></div>`; }
+    if (k === 'loyalty') { const Lk = (J.loyalty || {}).links || {}, v = x => esc((Lk[x] || {}).link || '');
+      return `<h2>${T('نادي العملاء', 'Your loyalty club')}</h2><div class="sub">${T('العملاء بياخدوا نقاط لما يتابعوك — حط لينكاتك.', 'Customers earn points for following you — add your links.')}</div>
+      <label>📸 Instagram<input class="in" id="jrIg" dir="ltr" placeholder="instagram.com/yourbrand" value="${v('instagram')}"></label>
+      <label>🎵 TikTok<input class="in" id="jrTt" dir="ltr" placeholder="tiktok.com/@yourbrand" value="${v('tiktok')}"></label>
+      <label>📢 ${T('قناة (واتساب / تيليجرام)', 'Channel (WhatsApp / Telegram)')}<input class="in" id="jrCh" dir="ltr" placeholder="whatsapp.com/channel/…" value="${v('channel')}"></label>
+      <label>✨ ${T('مهمة خاصة بيك (اختياري)', 'Your own task (optional)')}<div class="row2"><input class="in" id="jrCt" placeholder="${T('مثلًا: انزل ستوري بالأوردر', 'e.g. Post a story with your order')}" value="${esc((Lk.custom || {}).title || '')}"><input class="in" id="jrCp" type="number" min="5" max="500" style="width:90px" placeholder="${T('نقاط', 'points')}" value="${(Lk.custom || {}).points || 40}"></div></label>
+      <div class="sub" style="margin-top:4px"><b style="color:#f2f2f2">${T('كل 100 جنيه يشتري بيهم، يرجعله كام؟', 'For every 100 EGP spent, how much comes back?')}</b></div>
+      <div class="chips">${[2, 3, 5, 10].map(x => `<button type="button" class="chip ${S.per100 === x ? 'on' : ''}" data-p="${x}">${x} ${T('ج.م', 'EGP')}</button>`).join('')}</div><div class="sub" style="font-size:13px" id="jrPx">${T(`= ${S.per100}% بيرجعلهم نقاط يصرفوها على الأوردر الجاي`, `= ${S.per100}% back as points for their next order`)}</div>`; }
+    if (k === 'ship') return `<h2>${T('وصّل شركة الشحن', 'Connect your courier')}</h2><div class="sub">${T('بالـ API بتاعها — البوالص والتتبع والمرتجع يبقوا من مكان واحد.', 'With its API key — waybills, tracking and returns in one place.')}</div>
+      <div class="chips">${['Bosta', 'ShipBlu', 'Turbo', 'Mylerz', 'Aramex', T('تانية', 'Other')].map(x => `<button type="button" class="chip" data-c="${x}">${x}</button>`).join('')}</div>
+      <label id="jrCnL" hidden>${T('اسم الشركة', 'Company name')}<input class="in" id="jrCn"></label><label>API key<input class="in" id="jrKey" dir="ltr" autocomplete="off" placeholder="${T('الصقه هنا', 'Paste it here')}"></label>`;
+    if (k === 'profit') { const P = J.prices; if (J.profitPaid) return `<h2>💰 GPA Profit</h2><div class="sub">${T('مفتوح عندك ✓ — هتشوف ربحك الحقيقي كل يوم.', 'Already open ✓ — you\'ll see your real profit every day.')}</div>`;
+      return `<h2>💰 ${T('اعرف ربحك الحقيقي', 'Know your real profit')}</h2><div class="sub">${T('GPA Profit بيطرح تكلفة البضاعة والشحن والمرتجع والإعلانات من مبيعاتك — وبيقولك كسبت كام فعلًا في اليوم.', 'GPA Profit takes product cost, shipping, returns and ads off your sales — and tells you what you really made each day.')}</div>
+      ${opt('self', '⚡', T('افتحه وأظبطه بنفسي', 'Open it, I\'ll set it up'), `${N(P.profit)} ${T('ج.م مرة واحدة', 'EGP once')}`, false, 'data-pf')}${opt('meet', '🤝', T('افتحه مع ميتنج سيت أب', 'Open it with a setup meeting'), `${N(P.meet)} ${T('ج.م مرة واحدة — بنظبطه معاك', 'EGP once — we set it up with you')}`, false, 'data-pf')}`; }
+    if (k === 'notify') return `<h2>🔔 ${T('شغّل الإشعارات', 'Turn on notifications')}</h2><div class="sub">${T('أوردر اتأكد، استبدال جديد، عميل كسب نقاط، فلوس رجعت — تعرف ساعتها.', 'Order confirmed, new exchange, points earned, money brought back — you know right away.')}</div><button type="button" class="go" id="jrN" style="flex:none">${T('شغّل الإشعارات', 'Turn on notifications')}</button>`;
+    return `<h2>${T('كده كله جاهز 🎉', 'You\'re all set 🎉')}</h2><div class="sub">${T('GPA شغّال على متجرك، وأول ما الأرقام تبدأ هتشوفها هنا.', 'GPA is running on your store — your numbers show here as they come in.')}</div>
+      <a class="opt" href="https://wa.me/${GPA_WA}?text=${encodeURIComponent(T('أهلًا GPA — عندي سؤال عن ', 'Hi GPA — I have a question about ') + (ME.brand || ''))}" target="_blank" rel="noopener" style="text-decoration:none"><span class="ic">💬</span><span><b>${T('عايز حاجة مخصوصة أو عندك سؤال؟', 'Want something custom, or have a question?')}</b><small class="en">WhatsApp 01038383141</small></span></a>`;
+  };
+  const paint = () => { const k = steps[i], last = k === 'done';
+    o.innerHTML = css + `<div class="jc"><div class="row2"><img src="/gpa-logo.png" alt="GPA" width="34" height="34" style="border-radius:9px"><div class="bar" style="flex:1"><i style="width:${Math.round((i + 1) / steps.length * 100)}%"></i></div><span style="color:#777;font-size:12px" class="en">${i + 1}/${steps.length}</span></div>
+      <div style="display:grid;gap:12px">${body(k)}</div><div class="err" id="jrE"></div>
+      <div class="row2">${i > 0 && !last ? `<button type="button" class="sk" data-back>${T('رجوع', 'Back')}</button>` : ''}${!last && k !== 'lang' ? `<button type="button" class="sk" data-skip>${T('تخطّي', 'Skip')}</button>` : ''}<button type="button" class="go" data-next>${last ? T('يلا نبدأ', 'Let\'s go') : k === 'profit' && !J.profitPaid ? T('بعدين', 'Later') : T('التالي', 'Next')}</button></div>
+      ${last ? '' : `<div class="help">${T('سؤال؟', 'Question?')} <a href="https://wa.me/${GPA_WA}" target="_blank" rel="noopener">WhatsApp</a></div>`}</div>`;
+    o.dir = L === 'en' ? 'ltr' : 'rtl'; o.scrollTop = 0; };
+  const err = m => { const e = $('#jrE'); if (e) e.textContent = m || ''; };
+  let busy = false;
+  const next = async skip => { if (busy) return; const k = steps[i]; busy = true; err('');
+    try {
+      if (!skip) {
+        if (k === 'flows') await api('/hub/api/journey/flows', { method: 'POST', body: JSON.stringify({ flows: S.flows, loyalty: S.ly }) });
+        if (k === 'loyalty') await api('/hub/api/journey/loyalty', { method: 'PUT', body: JSON.stringify({ instagram: $('#jrIg').value, tiktok: $('#jrTt').value, channel: $('#jrCh').value, custom: { title: $('#jrCt').value, points: $('#jrCp').value }, per100: S.per100 }) });
+        if (k === 'ship') { const key = $('#jrKey').value.trim(), c = S.courier; if (key || c) { if (!c) throw new Error(T('اختار الشركة', 'Pick the company')); if (!key) throw new Error(T('حط الـ API key', 'Add the API key'));
+          if (c === 'Bosta') await api('/hub/api/ship/connect', { method: 'POST', body: JSON.stringify({ courier: 'bosta', key }) }); else await api('/hub/api/ship/request', { method: 'POST', body: JSON.stringify({ name: S.courierOther ? $('#jrCn').value : c, key }) }); toast(T('✓ اتوصّلت', '✓ Connected')); } }
+        if (k === 'profit' && S.pf) { await api('/hub/api/profit/open', { method: 'POST', body: JSON.stringify({ mode: S.pf }) }); toast(T('✓ اتفتح — هيتضاف على فاتورتك', '✓ Opened — added to your invoice')); }
+      }
+      if (k === 'done') { await save({ done: true }); o.remove(); document.body.style.overflow = ''; if ((localStorage.getItem('gpaLang') || 'ar') !== L) { try { localStorage.setItem('gpaLang', L); } catch (e) {} location.reload(); return; } await refreshMe(); route(); return; }
+      i++; await save({ step: i }); paint();
+    } catch (e) { err(e.message || String(e)); }
+    busy = false; };
+  o.addEventListener('click', async e => { const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.l) { L = t.dataset.l; try { localStorage.setItem('gpaLang', L); } catch (x) {} save({ lang: L }); i++; save({ step: i }); paint(); return; }
+    if (t.dataset.n) { S.niche = t.dataset.n; save({ niche: S.niche }); paint(); setTimeout(() => next(true), 250); return; }
+    if (t.dataset.f) { const x = t.dataset.f; if (S.flows.includes(x)) S.flows = S.flows.filter(y => y !== x); else { S.flows.push(x); if (S.flows.length > 2) S.flows.shift(); } paint(); return; }
+    if (t.dataset.y) { S.ly[t.dataset.y] = !S.ly[t.dataset.y]; paint(); return; }
+    if (t.dataset.p) { S.per100 = +t.dataset.p; o.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b === t)); $('#jrPx').textContent = T(`= ${S.per100}% بيرجعلهم نقاط يصرفوها على الأوردر الجاي`, `= ${S.per100}% back as points for their next order`); return; }
+    if (t.dataset.c) { S.courier = t.dataset.c; S.courierOther = !['Bosta', 'ShipBlu', 'Turbo', 'Mylerz', 'Aramex'].includes(t.dataset.c); o.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b === t)); $('#jrCnL').hidden = !S.courierOther; return; }
+    if (t.dataset.pf) { S.pf = S.pf === t.dataset.pf ? '' : t.dataset.pf; o.querySelectorAll('[data-pf]').forEach(b => { const on = b.dataset.pf === S.pf; b.classList.toggle('on', on); b.querySelector('.ck').textContent = on ? '✓' : ''; }); const g = o.querySelector('[data-next]'); g.textContent = S.pf ? T('افتحه', 'Open it') : T('بعدين', 'Later'); return; }
+    if (t.id === 'jrN') { try { const r = await Notification.requestPermission(); if (r === 'granted') { await pushSubscribe(true); api('/hub/api/push/test', { method: 'POST' }).catch(() => {}); } } catch (x) {} next(true); return; }
+    if (t.hasAttribute('data-back')) { i = Math.max(0, i - 1); paint(); return; }
+    if (t.hasAttribute('data-skip')) { next(true); return; }
+    if (t.hasAttribute('data-next')) { next(false); return; }
+  });
+  paint();
+}
 // ---------------- WhatsApp first: customer messages on the brand's WhatsApp, email as the fallback ----------------
 const WFN = () => ({ bis: ['🔔', SX('رجع للمخزون', 'Back in stock')], cart: ['🛒', SX('سلة متروكة', 'Abandoned cart')], review: ['⭐', SX('طلب تقييم', 'Review request')], points: ['💳', SX('نقاط النادي', 'Club points')], deposit: ['💰', SX('عربون الكاش', 'COD deposit')], flow: ['⚡', SX('رسايل GPA Flow (وحشتنا، عيد الميلاد، شكرًا…)', 'GPA Flow messages (win-back, birthday, thank you…)')] });
 const WFS = s => ({ APPROVED: ['✓', SX('متوافق عليها', 'Approved'), 'background:#1f7a3d;color:#fff'], PENDING: ['⏳', SX('Meta بتراجعها', 'Meta reviewing'), ''], IN_APPEAL: ['⏳', SX('Meta بتراجعها', 'Meta reviewing'), ''], REJECTED: ['✕', SX('اترفضت', 'Rejected'), 'background:#111;color:#FFDE59'], ERROR: ['!', SX('مشكلة', 'Problem'), 'background:#111;color:#FFDE59'], NONE: ['…', SX('لسه', 'Not yet'), ''] }[s] || ['…', s, '']);
