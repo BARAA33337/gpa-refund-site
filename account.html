@@ -788,7 +788,7 @@ function route() {
   if (NEWVER && !document.querySelector('input:focus,textarea:focus')) { location.reload(); return; }
   if (!ME) return; const t = (location.hash.slice(1).split('/')[0]) || (isPhone() && !standalone() && ME.status !== 'pending' ? 'start' : 'overview');
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); closePanel();
-  if (t === 'journey') { history.replaceState(null, '', '#overview'); openJourney(); viewOverview(); return; }
+  if (t === 'journey') { const test = location.hash.split('/')[1] === 'test'; history.replaceState(null, '', '#overview'); openJourney(null, test); viewOverview(); return; }
   if (t === 'credit') { location.hash = '#settings'; setTimeout(() => { if (!(ME.settings || {}).creditOff) crPop(); }, 400); return; }
   if (ME.status === 'pending' && t !== 'settings') { viewPending(); return; }
   if (NEED[t] && !can(NEED[t])) { viewLocked(NEED[t]); mascotTab('apps'); return; }
@@ -2947,12 +2947,13 @@ let FLOWS = [], TPL = [], FLOW_ON = false, ED = null, SEL = null;
 // ---------------- first-run journey: a new brand sets everything up in a few taps (each step can be skipped; no way out except finishing) ----------------
 const GPA_WA = '201038383141';
 async function journeyMaybe() { if (window.__gpaPreview || !ME || ME.status === 'pending') return; try { const j = await api('/hub/api/journey'); if (j.show) openJourney(j); } catch (e) {} }
-async function openJourney(J0) {
+async function openJourney(J0, TEST) {
+  const wr = (u, o) => TEST ? Promise.resolve({ ok: true, per100: 5 }) : api(u, o); // test mode: walk through it, nothing is saved
   if ($('#jrPop')) return; let J = J0; if (!J) { try { J = await api('/hub/api/journey'); } catch (e) { toast(e.message); return; } }
   let L = J.lang || (localStorage.getItem('gpaLang') || 'en'); const T = (ar, en) => L === 'en' ? en : ar;
   const N = n => Number(n || 0).toLocaleString('en-US');
   const steps = ['lang', 'niche'].concat(J.hasFlow ? ['flows'] : [], ['prices'], J.loyalty ? ['loyalty'] : [], ['ship', 'profit', 'notify', 'done']);
-  let i = Math.min(Math.max(0, J.step || 0), steps.length - 1);
+  let i = TEST ? 0 : Math.min(Math.max(0, J.step || 0), steps.length - 1);
   const S = { niche: J.niche || '', flows: (J.flows || []).filter(f => f.on && ['cart', 'winback', 'thanks'].includes(f.tpl)).map(f => f.tpl).slice(0, 2), ly: { bday: true, welcome: true, firstOrder: true }, per100: (J.loyalty || {}).per100 || 5 };
   if (!S.flows.length) S.flows = ['cart', 'winback'];
   const o = document.createElement('div'); o.id = 'jrPop'; o.setAttribute('data-noi18n', '');
@@ -2970,7 +2971,7 @@ async function openJourney(J0) {
   #jrPop .li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d6d6d6}#jrPop .li i{font-style:normal;color:#FFDE59}#jrPop .row2{display:flex;gap:10px;align-items:center}
   #jrPop .ad{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #222;padding-top:10px;font-size:14px}#jrPop .ad b{color:#FFDE59;font-family:var(--latin,system-ui);white-space:nowrap}
   #jrPop .help{color:#9a9a9a;font-size:13px;text-align:center}#jrPop .help a{color:#FFDE59;text-decoration:none;font-weight:700}#jrPop .err{color:#ff8a7a;font-size:13px;background:none!important;border:0!important;padding:0!important}#jrPop .err:empty{display:none}</style>`;
-  const save = b => api('/hub/api/journey', { method: 'PUT', body: JSON.stringify(b) }).catch(() => {});
+  const save = b => wr('/hub/api/journey', { method: 'PUT', body: JSON.stringify(b) }).catch(() => {});
   const opt = (k, ic, t, d, on, attr) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${k}"><span class="ic">${ic}</span><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><span class="ck">${on ? '✓' : ''}</span></button>`;
   const FL = () => ({ cart: ['🛒', T('السلة المتروكة', 'Abandoned cart'), T('العميل ساب السلة؟ يوصله تذكير بكود خصم — بيرجّع أوردرات لوحده.', 'Left the cart? A reminder with a code brings orders back on its own.')], winback: ['💛', T('رجّع الغايبين', 'Win back'), T('اللي غاب عنك 60 يوم يوصله «وحشتنا» بعرض.', 'Customers gone for 60 days get a «we miss you» offer.')], thanks: ['🙏', T('شكرًا بعد الأوردر', 'Thank you'), T('رسالة شكر بعد التوصيل تخليه يرجع.', 'A thank-you after delivery that brings them back.')] });
   const LYM = () => ({ bday: ['🎂', T('عيد الميلاد', 'Birthday'), T('هدية في شهر عيد ميلاده.', 'A gift in their birthday month.')], welcome: ['🎉', T('أهلًا في النادي', 'Welcome to the club'), T('أول ما ينضم يعرف نقاطه وإزاي يستخدمها.', 'When they join: their points and how to use them.')], firstOrder: ['⭐', T('نقاط أول أوردر', 'First-order points'), T('بعد أول أوردر يوصله كام نقطة كسب.', 'After the first order: the points they earned.')] });
@@ -3013,7 +3014,7 @@ async function openJourney(J0) {
       <a class="opt" href="https://wa.me/${GPA_WA}?text=${encodeURIComponent(T('أهلًا GPA — عندي سؤال عن ', 'Hi GPA — I have a question about ') + (ME.brand || ''))}" target="_blank" rel="noopener" style="text-decoration:none"><span class="ic">💬</span><span><b>${T('عايز حاجة مخصوصة أو عندك سؤال؟', 'Want something custom, or have a question?')}</b><small class="en">WhatsApp 01038383141</small></span></a>`;
   };
   const paint = () => { const k = steps[i], last = k === 'done';
-    o.innerHTML = css + `<div class="jc"><div class="row2"><img src="/gpa-logo.png" alt="GPA" width="34" height="34" style="border-radius:9px"><div class="bar" style="flex:1"><i style="width:${Math.round((i + 1) / steps.length * 100)}%"></i></div><span style="color:#777;font-size:12px" class="en">${i + 1}/${steps.length}</span></div>
+    o.innerHTML = css + `<div class="jc"><div class="row2"><img src="/gpa-logo.png" alt="GPA" width="34" height="34" style="border-radius:9px"><div class="bar" style="flex:1"><i style="width:${Math.round((i + 1) / steps.length * 100)}%"></i></div>${TEST ? '<span style="background:#FFDE59;color:#111;border-radius:999px;padding:2px 10px;font:800 11px system-ui">TEST</span>' : ''}<span style="color:#777;font-size:12px" class="en">${i + 1}/${steps.length}</span></div>
       <div style="display:grid;gap:12px">${body(k)}</div><div class="err" id="jrE"></div>
       <div class="row2">${i > 0 && !last ? `<button type="button" class="sk" data-back>${T('رجوع', 'Back')}</button>` : ''}${!last && k !== 'lang' ? `<button type="button" class="sk" data-skip>${T('تخطّي', 'Skip')}</button>` : ''}<button type="button" class="go" data-next>${last ? T('يلا نبدأ', 'Let\'s go') : k === 'profit' && !J.profitPaid ? T('بعدين', 'Later') : T('التالي', 'Next')}</button></div>
       ${last ? '' : `<div class="help">${T('سؤال؟', 'Question?')} <a href="https://wa.me/${GPA_WA}" target="_blank" rel="noopener">WhatsApp</a></div>`}</div>`;
@@ -3023,25 +3024,25 @@ async function openJourney(J0) {
   const next = async skip => { if (busy) return; const k = steps[i]; busy = true; err('');
     try {
       if (!skip) {
-        if (k === 'flows') await api('/hub/api/journey/flows', { method: 'POST', body: JSON.stringify({ flows: S.flows, loyalty: S.ly }) });
-        if (k === 'loyalty') await api('/hub/api/journey/loyalty', { method: 'PUT', body: JSON.stringify({ instagram: $('#jrIg').value, tiktok: $('#jrTt').value, channel: $('#jrCh').value, custom: { title: $('#jrCt').value, points: $('#jrCp').value }, per100: S.per100 }) });
+        if (k === 'flows') await wr('/hub/api/journey/flows', { method: 'POST', body: JSON.stringify({ flows: S.flows, loyalty: S.ly }) });
+        if (k === 'loyalty') await wr('/hub/api/journey/loyalty', { method: 'PUT', body: JSON.stringify({ instagram: $('#jrIg').value, tiktok: $('#jrTt').value, channel: $('#jrCh').value, custom: { title: $('#jrCt').value, points: $('#jrCp').value }, per100: S.per100 }) });
         if (k === 'ship') { const key = $('#jrKey').value.trim(), c = S.courier; if (key || c) { if (!c) throw new Error(T('اختار الشركة', 'Pick the company')); if (!key) throw new Error(T('حط الـ API key', 'Add the API key'));
-          if (c === 'Bosta') await api('/hub/api/ship/connect', { method: 'POST', body: JSON.stringify({ courier: 'bosta', key }) }); else await api('/hub/api/ship/request', { method: 'POST', body: JSON.stringify({ name: S.courierOther ? $('#jrCn').value : c, key }) }); toast(T('✓ اتوصّلت', '✓ Connected')); } }
-        if (k === 'profit' && S.pf) { await api('/hub/api/profit/open', { method: 'POST', body: JSON.stringify({ mode: S.pf }) }); toast(T('✓ اتفتح — هيتضاف على فاتورتك', '✓ Opened — added to your invoice')); }
+          if (c === 'Bosta') await wr('/hub/api/ship/connect', { method: 'POST', body: JSON.stringify({ courier: 'bosta', key }) }); else await wr('/hub/api/ship/request', { method: 'POST', body: JSON.stringify({ name: S.courierOther ? $('#jrCn').value : c, key }) }); toast(T('✓ اتوصّلت', '✓ Connected')); } }
+        if (k === 'profit' && S.pf) { await wr('/hub/api/profit/open', { method: 'POST', body: JSON.stringify({ mode: S.pf }) }); toast(T('✓ اتفتح — هيتضاف على فاتورتك', '✓ Opened — added to your invoice')); }
       }
-      if (k === 'done') { await save({ done: true }); o.remove(); document.body.style.overflow = ''; if ((localStorage.getItem('gpaLang') || 'ar') !== L) { try { localStorage.setItem('gpaLang', L); } catch (e) {} location.reload(); return; } await refreshMe(); route(); return; }
+      if (k === 'done') { await save({ done: true }); o.remove(); document.body.style.overflow = ''; if (TEST) { toast(L === 'en' ? '✓ Test finished — nothing was changed' : '✓ التجربة خلصت — مفيش حاجة اتغيرت'); return; } if ((localStorage.getItem('gpaLang') || 'ar') !== L) { try { localStorage.setItem('gpaLang', L); } catch (e) {} location.reload(); return; } await refreshMe(); route(); return; }
       i++; await save({ step: i }); paint();
     } catch (e) { err(e.message || String(e)); }
     busy = false; };
   o.addEventListener('click', async e => { const t = e.target.closest('button'); if (!t) return;
-    if (t.dataset.l) { L = t.dataset.l; try { localStorage.setItem('gpaLang', L); } catch (x) {} save({ lang: L }); i++; save({ step: i }); paint(); return; }
+    if (t.dataset.l) { L = t.dataset.l; if (!TEST) try { localStorage.setItem('gpaLang', L); } catch (x) {} save({ lang: L }); i++; save({ step: i }); paint(); return; }
     if (t.dataset.n) { S.niche = t.dataset.n; save({ niche: S.niche }); paint(); setTimeout(() => next(true), 250); return; }
     if (t.dataset.f) { const x = t.dataset.f; if (S.flows.includes(x)) S.flows = S.flows.filter(y => y !== x); else { S.flows.push(x); if (S.flows.length > 2) S.flows.shift(); } paint(); return; }
     if (t.dataset.y) { S.ly[t.dataset.y] = !S.ly[t.dataset.y]; paint(); return; }
     if (t.dataset.p) { S.per100 = +t.dataset.p; o.querySelectorAll('[data-p]').forEach(b => b.classList.toggle('on', b === t)); $('#jrPx').textContent = T(`= ${S.per100}% بيرجعلهم نقاط يصرفوها على الأوردر الجاي`, `= ${S.per100}% back as points for their next order`); return; }
     if (t.dataset.c) { S.courier = t.dataset.c; S.courierOther = !['Bosta', 'ShipBlu', 'Turbo', 'Mylerz', 'Aramex'].includes(t.dataset.c); o.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('on', b === t)); $('#jrCnL').hidden = !S.courierOther; return; }
     if (t.dataset.pf) { S.pf = S.pf === t.dataset.pf ? '' : t.dataset.pf; o.querySelectorAll('[data-pf]').forEach(b => { const on = b.dataset.pf === S.pf; b.classList.toggle('on', on); b.querySelector('.ck').textContent = on ? '✓' : ''; }); const g = o.querySelector('[data-next]'); g.textContent = S.pf ? T('افتحه', 'Open it') : T('بعدين', 'Later'); return; }
-    if (t.id === 'jrN') { try { const r = await Notification.requestPermission(); if (r === 'granted') { await pushSubscribe(true); api('/hub/api/push/test', { method: 'POST' }).catch(() => {}); } } catch (x) {} next(true); return; }
+    if (t.id === 'jrN') { try { const r = await Notification.requestPermission(); if (r === 'granted') { if (!TEST) await pushSubscribe(true); wr('/hub/api/push/test', { method: 'POST' }).catch(() => {}); } } catch (x) {} next(true); return; }
     if (t.hasAttribute('data-back')) { i = Math.max(0, i - 1); paint(); return; }
     if (t.hasAttribute('data-skip')) { next(true); return; }
     if (t.hasAttribute('data-next')) { next(false); return; }
