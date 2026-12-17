@@ -646,7 +646,7 @@ $('#authForm').addEventListener('submit', async e => {
 async function boot() {
   try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; SUP = j.support || null; } catch (e) { return showAuth(); }
   try { if (H27() && !localStorage.getItem('gpaLang')) { localStorage.setItem('gpaLang', 'en'); location.reload(); return; } } catch (e) {} // the 2027 test: English first
-  if (H27()) { document.documentElement.classList.add('h27on'); h27Css(); const pl = document.querySelector('#ptsBar .pl'); if (pl) { pl.setAttribute('data-noi18n', ''); pl.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>' + SX('اكسب خصم 50%', 'Earn 50% off'); } }
+  if (H27()) { document.documentElement.classList.add('h27on'); h27Css(); h27Skin(); const pl = document.querySelector('#ptsBar .pl'); if (pl) { pl.setAttribute('data-noi18n', ''); pl.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>' + SX('اكسب خصم 50%', 'Earn 50% off'); } }
   helpLink();
   $('#authView').hidden = true; $('#appView').hidden = false; rememberMe(); ADDING = false; if ($('#aBack')) $('#aBack').hidden = true;
   paintShell();
@@ -800,6 +800,15 @@ addEventListener('hashchange', route);
 
 // ================= 2027 home (test: the M2 brands — YURCLOSET first) =================
 const H27 = () => !!(ME && /yurcloset/i.test(ME.brand || '')); // the 2027 test: YURCLOSET only
+function h27Skin() {
+  const SV = d => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IC = { start: '<path d="M5 19l4-1 10-10-3-3L6 15z"/><path d="M14 6l3 3"/>', overview: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', requests: '<path d="M4 7h16l-1.5 12a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>', whatsapp: '<path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/>', members: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>', flows: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', analytics: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', boost: '<path d="M12 2l3 7h7l-5.5 4.5 2 7.5-6.5-4.5-6.5 4.5 2-7.5L2 9h7z"/>', ship: '<path d="M3 7h12v9H3zM15 10h4l2 3v3h-6"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/>', instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/>', drops: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/>', campaigns: '<path d="M3 11v2a1 1 0 0 0 1 1h3l5 4V6L7 10H4a1 1 0 0 0-1 1zM16 8a5 5 0 0 1 0 8"/>', assistant: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>', shield: '<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/>', reviews: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', apps: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/>', billing: '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"/><path d="M9 7h6M9 11h6"/>', notes: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>', settings: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>', profit: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', games: '<rect x="2" y="7" width="20" height="10" rx="5"/><path d="M7 10v4M5 12h4M16 11h.01M18 13h.01"/>', offline: '<path d="M3 9l1-5h16l1 5M4 9v11h16V9M9 20v-6h6v6"/>', tools: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>' };
+  document.querySelectorAll('.side .tab').forEach(a => { const i = a.querySelector('i'), d = IC[a.dataset.tab]; if (i && d) i.innerHTML = SV(d); });
+  // no emoji at the start of titles, buttons and labels in the 2027 test
+  const EMO = /^[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]+\s*/u, KEEP = /^[\u{1F1E6}-\u{1F1FF}]{2}/u;
+  const clean = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.tagName) || p.isContentEditable || p.closest('input,textarea,.pmsg,.np-n,[data-keep-emoji]')) continue; const v = n.nodeValue, t = v.replace(/^\s+/, ''); if (!t || KEEP.test(t) || !EMO.test(t)) continue; n.nodeValue = v.slice(0, v.length - t.length) + t.replace(EMO, ''); } };
+  const m = document.getElementById('main'); if (m) { clean(m); let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; clean(m); }); }).observe(m, { childList: true, subtree: true }); }
+}
 function h27Css() { if ($('#h27css')) return; const st = document.createElement('style'); st.id = 'h27css'; st.textContent = `
 .h27{display:grid;gap:16px;min-width:0}.h27 *{box-sizing:border-box}.h27 .num{font-family:var(--latin);font-feature-settings:"tnum";direction:ltr;unicode-bidi:isolate}
 .h27 .hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.h27 .hd h1{margin:0;font-size:28px;flex:1 1 220px}
@@ -830,6 +839,25 @@ function h27Css() { if ($('#h27css')) return; const st = document.createElement(
 .t27b .bt{display:flex;gap:6px;align-items:center}.t27b button{height:30px;padding:0 12px;border-radius:8px;border:0;background:#0B0B0C;color:#FFDE59;font:600 13px inherit;cursor:pointer}.t27b button.s{background:none;color:#6E6E73;padding:0 6px}
 @media(min-width:861px){.t27b{bottom:28px;inset-inline-start:auto;inset-inline-end:28px}}
 html.h27theme body{background:#0B0B0C}
+/* 2027 skin for every portal page (YURCLOSET test) */
+html.h27on{--green:#FFDE59}
+html.h27on .toggle{background:#2A2A2E}html.h27on .toggle.on{background:#FFDE59}html.h27on .toggle.on::after{background:#0B0B0C}
+html.h27on [style*="background:#25d366"],html.h27on [style*="background:#2ecc71"]{background:#FFDE59!important;color:#0B0B0C!important}
+html.h27on [style*="solid #25d366"],html.h27on [style*="solid #2ecc71"]{border-color:#FFDE59!important}
+html.h27on [style*="color:#2ecc71"]:not([style*="background"]),html.h27on [style*="color:#25d366"]:not([style*="background"]){color:#FFDE59!important}
+html.h27on .pill.ok{background:#2A2615!important;color:#FFDE59!important}html.h27on .pill.wait{background:#26262A!important;color:#F4F4F2!important}
+html.h27on .wa-av,html.h27on .wa-side i{background:#FFDE59!important;color:#0B0B0C!important}
+html.h27on .paybox{background:#FFDE59!important;color:#0B0B0C!important;opacity:1!important}html.h27on .paybox *{color:#0B0B0C}
+html.h27on .paybox .btn,html.h27on .paybox button{background:#0B0B0C!important;color:#FFDE59!important}
+html.h27on .kpis .card{display:grid!important;gap:4px;align-content:start}html.h27on .kpis .card b,html.h27on .kpis .card .val{font:800 26px/1.1 var(--latin)}
+html.h27on .card{border-radius:20px;border-color:#1F1F23!important}html.h27on #main h1{letter-spacing:-.03em}
+html.h27on .btn-y{background:#FFDE59!important;color:#0B0B0C!important}html.h27on .btn-dark{background:#FFDE59!important;color:#0B0B0C!important}
+html.h27on .btn-ghost{background:transparent!important;border-color:#2E2E33!important;color:#F4F4F2!important}
+html.h27on .i,html.h27on select.i,html.h27on textarea.i{background:#0B0B0C!important;border-color:#2E2E33!important;border-radius:12px}
+html.h27on .side .tab i svg{display:block}html.h27on .side .tab i{display:grid;place-items:center;width:22px;color:#9A9A9F}html.h27on .side .tab.on i,html.h27on .side .tab[aria-current] i{color:#0B0B0C}
+html.h27on .side .beta{background:#FFDE59!important;color:#0B0B0C!important}
+html.h27on .mascot{display:none!important}
+
 .s27 .pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.s27 .pk button{position:relative;min-height:72px;border-radius:14px!important;border:1.5px solid rgba(11,11,12,.35)!important;background:transparent!important;color:#0B0B0C!important;font:inherit;cursor:pointer;display:grid;place-items:center;align-content:center;gap:2px;padding:8px 4px;box-shadow:none!important}
 .s27 .pk button b{font-size:17px}.s27 .pk button small{font-size:12px;opacity:.75}
 .s27 .pk button.on{background:#0B0B0C!important;color:#FFDE59!important;border-color:#0B0B0C!important;transform:scale(1.03)}.s27 .pk button.on small{opacity:1;color:#F4F4F2}
