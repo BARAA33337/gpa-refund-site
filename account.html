@@ -1604,16 +1604,20 @@ async function viewReport() {
     <p class="muted" style="font-size:12px">الأرقام من الأوردرات والطلبات اللي عدّت على تطبيقات GPA. القيم المكتوب جنبها "تقديري" محسوبة من إعداداتك (الشحن، الهامش، متوسط القطعة).</p></div>`;
 }
 // one click → a PDF file (no print window): the report drawn as GPA's white page, A4
+window.addEventListener('beforeprint', () => { const H = document.documentElement; window.__thm = H.getAttribute('data-theme'); H.removeAttribute('data-theme'); });
+window.addEventListener('afterprint', () => { if (window.__thm) document.documentElement.setAttribute('data-theme', window.__thm); });
 async function repPdf(btn) {
   const el = document.querySelector('.rep'); if (!el || !REPDATA) return; btn.disabled = true; const was = btn.textContent; btn.textContent = '…';
   try {
     if (!window.html2pdf) await new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js'; sc.onload = ok; sc.onerror = () => no(new Error(SX('مقدرناش نحمّل أداة الـ PDF — جرّب «اطبع / PDF»', 'Could not load the PDF tool — try «Print / PDF»'))); document.head.appendChild(sc); });
+    const HT = document.documentElement, theme = HT.getAttribute('data-theme'); HT.removeAttribute('data-theme'); repPdf.back = () => { if (theme) HT.setAttribute('data-theme', theme); }; // dark mode's !important colours made the PDF unreadable → draw it in GPA's light look
     const box = el.cloneNode(true); box.style.cssText = 'width:760px;background:#fff;color:#111;border:0;box-shadow:none;padding:28px'; box.setAttribute('dir', document.documentElement.dir || 'rtl');
     box.querySelectorAll('.muted').forEach(x => { x.style.color = '#666'; }); const wrap = document.createElement('div'); wrap.style.cssText = 'position:fixed;left:-10000px;top:0'; wrap.appendChild(box); document.body.appendChild(wrap);
     const name = ('GPA-' + String(ME.brand || 'report').replace(/[^\w\u0600-\u06FF-]+/g, '-') + '-' + REPDATA.m + '.pdf');
     await window.html2pdf().set({ margin: 8, filename: name, image: { type: 'jpeg', quality: 0.95 }, html2canvas: { scale: 2, backgroundColor: '#ffffff', useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }, pagebreak: { mode: ['css', 'legacy'] } }).from(box).save();
     wrap.remove(); toast(SX('✓ اتحمّل', '✓ Downloaded'));
   } catch (e) { toast(e.message || String(e)); }
+  if (repPdf.back) { repPdf.back(); repPdf.back = null; }
   btn.disabled = false; btn.textContent = was;
 }
 // ---------------- the report as a proper Excel file: GPA black & yellow, a summary on top, then money / users / both ----------------
