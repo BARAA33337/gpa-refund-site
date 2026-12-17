@@ -630,6 +630,7 @@ $('#authForm').addEventListener('submit', async e => {
 // ---------------- shell ----------------
 async function boot() {
   try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; SUP = j.support || null; } catch (e) { return showAuth(); }
+  try { if (H27() && !localStorage.getItem('gpaLang')) { localStorage.setItem('gpaLang', 'en'); location.reload(); return; } } catch (e) {} // the 2027 test: English first
   helpLink();
   $('#authView').hidden = true; $('#appView').hidden = false; rememberMe(); ADDING = false; if ($('#aBack')) $('#aBack').hidden = true;
   paintShell();
@@ -642,13 +643,13 @@ const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 // ---------- the new phone layout (A + D2): bottom bar, short home, «All tools» — YURCLOSET only while we test ----------
 const M2_IDS = ['h_d423d67b4ba8', 'h_a60e5a5f16f9', 'h_1a87292f535e'];
 const M2 = () => !!(ME && isPhone() && (M2_IDS.includes(ME.id) || /yurcloset/i.test(ME.brand || '')));
-const M2SVG = { overview: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', tools: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', whatsapp: '<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/>', notes: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>', settings: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' };
+const M2SVG = { apps27: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>', extras27: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/>', ship: '<path d="M3 7h13v10H3zM16 10h4l2 3v4h-6z"/>', overview: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', overviewOld: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', tools: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', whatsapp: '<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/>', notes: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>', settings: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' };
 function m2Shell() {
   document.body.classList.toggle('m2', M2()); let n = $('#m2nav'); if (!M2()) { if (n) n.remove(); return; }
   if (!n) { n = document.createElement('nav'); n.id = 'm2nav'; n.setAttribute('aria-label', SX('القائمة', 'Menu')); document.body.appendChild(n); }
-  const T = [['overview', SX('الأرقام', 'Numbers')], ['tools', SX('الأدوات', 'Tools')], ['whatsapp', SX('الرسايل', 'Messages')], ['notes', SX('التنبيهات', 'Alerts')], ['settings', SX('حسابي', 'Account')]];
+  const T = H27() ? [['overview', SX('الرئيسية', 'Home')], ['apps27', SX('التطبيقات', 'Apps')], ['ship', SX('الأوردرات', 'Orders')], ['extras27', SX('الإضافات', 'Extras')], ['notes', SX('التنبيهات', 'Alerts')]] : [['overview', SX('الأرقام', 'Numbers')], ['tools', SX('الأدوات', 'Tools')], ['whatsapp', SX('الرسايل', 'Messages')], ['notes', SX('التنبيهات', 'Alerts')], ['settings', SX('حسابي', 'Account')]];
   const cur = (location.hash.slice(1).split('/')[0]) || 'overview', bn = ($('#bNote') && !$('#bNote').hidden) ? $('#bNote').textContent : '';
-  n.innerHTML = T.map(t => `<a href="#${t[0]}" class="${cur === t[0] ? 'on' : ''}" ${cur === t[0] ? 'aria-current="page"' : ''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${M2SVG[t[0]]}</svg><span>${t[1]}</span>${t[0] === 'notes' && bn ? `<b class="m2b">${esc(bn)}</b>` : ''}</a>`).join('');
+  n.innerHTML = T.map(t => `<a href="#${t[0]}" class="${cur === t[0] ? 'on' : ''}" ${cur === t[0] ? 'aria-current="page"' : ''}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">${M2SVG[t[0] === 'overview' && !H27() ? 'overviewOld' : t[0]]}</svg><span>${t[1]}</span>${t[0] === 'notes' && bn ? `<b class="m2b">${esc(bn)}</b>` : ''}</a>`).join('');
 }
 let M2TAB = 0;
 async function viewTools() {
@@ -754,7 +755,7 @@ function onboard() {
   const done = S.filter(x => x.done).length; return { steps: S, done, total: S.length, left: S.length - done, pct: Math.round(done / S.length * 100) };
 }
 function planLabel(p) { if (!p || !p.type) return 'فترة تجربة'; return (p.type === 'apps' && (p.apps || []).length === 1 ? ({ refund: 'GPA Refund', confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', size: 'GPA Size', profit: 'GPA Profit', assistant: 'GPA Assistant' })[p.apps[0]] : PL[p.type] || '') + (p.status === 'active' ? ' · مفعّلة' : p.status === 'trial' ? ' · تجربة مجانية' : ' · مستنية التفعيل'); }
-const TABS = { tools: viewTools, instagram: viewInstagram, ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
+const TABS = { tools: viewTools, instagram: viewInstagram, ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, apps27: viewApps27, extras27: viewExtras27, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
 const NEED = { assistant: 'assistant', flows: 'flow', profit: 'profit', shield: 'plus', reviews: 'plus' };
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
 // an open tab picks up a new portal version by itself: checked every 5 min, applied on the next page change
@@ -772,12 +773,157 @@ function route() {
   if (t === 'credit') { location.hash = '#settings'; setTimeout(() => { if (!(ME.settings || {}).creditOff) crPop(); }, 400); return; }
   if (ME.status === 'pending' && t !== 'settings') { viewPending(); return; }
   if (NEED[t] && !can(NEED[t])) { viewLocked(NEED[t]); mascotTab('apps'); return; }
-  (TABS[t] || viewOverview)(); mascotTab(TABS[t] ? t : 'overview');
+  ((H27() && (t === 'overview' || t === 'start')) ? viewHome27 : (TABS[t] || viewOverview))(); mascotTab(TABS[t] ? t : 'overview');
   if (isPhone()) { const on = document.querySelector('.side a.tab.on'); if (on) on.scrollIntoView({ inline: 'center', block: 'nearest' }); }
   if (t === 'billing') paintPoints();
   m2Shell();
 }
 addEventListener('hashchange', route);
+
+// ================= 2027 home (test: the M2 brands — YURCLOSET first) =================
+const H27 = () => !!(ME && /yurcloset/i.test(ME.brand || '')); // the 2027 test: YURCLOSET only
+function h27Css() { if ($('#h27css')) return; const st = document.createElement('style'); st.id = 'h27css'; st.textContent = `
+.h27{display:grid;gap:16px;min-width:0}.h27 *{box-sizing:border-box}.h27 .num{font-family:var(--latin);font-feature-settings:"tnum";direction:ltr;unicode-bidi:isolate}
+.h27 .hd{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.h27 .hd h1{margin:0;font-size:28px;flex:1 1 220px}
+.h27 .hero{background:#FFDE59;color:#0B0B0C;border-radius:26px;padding:24px 26px;display:flex;flex-wrap:wrap;gap:22px;align-items:flex-end}
+.h27 .hero .big{font:800 clamp(40px,7vw,62px)/1 var(--latin);letter-spacing:-.03em}.h27 .chips{display:flex;gap:8px;flex-wrap:wrap}
+.h27 .chip{background:#0B0B0C;color:#F4F4F2;border-radius:16px;padding:11px 14px;min-width:118px;display:grid;gap:3px}.h27 .chip small{color:#B5B5B8;font-size:12px}.h27 .chip b{font:700 19px var(--latin)}
+.h27 .card{background:#141416;border:1px solid #1E1E21;border-radius:20px;padding:18px;color:#F4F4F2;display:grid;gap:12px;align-content:start}
+.h27 .g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}.h27 .g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.h27 .ring{width:50px;height:50px;border-radius:50%;display:grid;place-items:center;flex:0 0 auto}.h27 .ring span{width:40px;height:40px;border-radius:50%;background:#141416;display:grid;place-items:center;font:800 12px var(--latin);color:#FFDE59}
+.h27 .setup{display:flex;align-items:center;gap:12px;flex-wrap:wrap;cursor:pointer;text-align:start;font:inherit;width:100%}
+.h27 .pill{height:36px;padding:0 14px;border-radius:99px;border:1px solid #2A2A2E;background:#0B0B0C;color:#F4F4F2;display:inline-flex;align-items:center;font:600 13px inherit;cursor:pointer;text-decoration:none}
+.h27 .pill.y{background:#FFDE59;color:#0B0B0C;border-color:#FFDE59}
+.h27 .row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.h27 .row3 small{display:block;font-size:11px;color:#9A9A9F}.h27 .row3 b{font:700 17px var(--latin)}.h27 .row3 .y{color:#FFDE59}
+.h27 .line{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid #1E1E21;font-size:14px}.h27 .tag{font-size:12px;background:#FFDE59;color:#0B0B0C;border-radius:6px;padding:1px 8px;font-weight:600}
+.h27 .q{width:22px;height:22px;border-radius:50%;border:1px solid #3A3A3E;background:none;color:#FFDE59;font:700 12px var(--latin);cursor:pointer;padding:0;flex:0 0 auto}
+.h27 .ttl{display:flex;align-items:center;gap:8px}.h27 .ttl b{font-size:16px}.h27 .muted2{color:#9A9A9F;font-size:12px}
+.h27 .ic{width:36px;height:36px;border-radius:10px;background:#1E1E21;color:#FFDE59;display:grid;place-items:center;flex:0 0 auto}
+.h27 .appl{display:flex;align-items:center;gap:12px;text-decoration:none;color:#F4F4F2}.h27 .appl .t{display:grid;gap:2px;flex:1}.h27 .appl .t b{font-size:16px}
+.h27 .pk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.h27 .pk button{min-height:64px;border-radius:14px;border:1.5px solid #0B0B0C;background:transparent;color:#0B0B0C;font:inherit;cursor:pointer;display:grid;place-items:center;gap:2px}
+.h27 .pk button.on{background:#0B0B0C;color:#FFDE59}
+.s27{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:flex;align-items:flex-end;justify-content:center}.s27 .sh{width:min(560px,100%);background:#141416;color:#F4F4F2;border-radius:26px 26px 0 0;border-top:1px solid #2A2A2E;padding:12px 20px 26px;display:grid;gap:12px;max-height:88vh;overflow:auto}
+@media(min-width:861px){.s27{align-items:center}.s27 .sh{border-radius:24px;border:1px solid #2A2A2E}}
+.s27 .grab{width:40px;height:4px;border-radius:99px;background:#3A3A3E;justify-self:center}.s27 .box{background:#0B0B0C;border-radius:14px;padding:10px 14px;display:grid;gap:8px;font-size:14px}
+.s27 .b1{height:50px;border-radius:14px;border:0;background:#FFDE59;color:#0B0B0C;font:700 15px inherit;cursor:pointer}.s27 .b2{height:50px;padding:0 18px;border-radius:14px;border:1px solid #3A3A3E;background:transparent;color:#F4F4F2;font:600 14px inherit;cursor:pointer}
+.t27dim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:280}.t27hl{position:relative;z-index:285;outline:3px solid #FFDE59;outline-offset:4px;border-radius:22px}
+.t27b{position:fixed;z-index:290;inset-inline-start:16px;bottom:96px;max-width:260px;width:fit-content;background:#F4F4F2;color:#0B0B0C;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.5;box-shadow:0 12px 30px rgba(0,0,0,.5);display:grid;gap:8px}
+.t27b .bt{display:flex;gap:6px;align-items:center}.t27b button{height:30px;padding:0 12px;border-radius:8px;border:0;background:#0B0B0C;color:#FFDE59;font:600 13px inherit;cursor:pointer}.t27b button.s{background:none;color:#6E6E73;padding:0 6px}
+@media(min-width:861px){.t27b{bottom:28px;inset-inline-start:auto;inset-inline-end:28px}}
+html.h27theme body{background:#0B0B0C}
+`; document.head.appendChild(st); }
+const I27 = { mail: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', wa: '<path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/>', ok: '<path d="M5 12l4 4 10-10"/>', doc: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/>', up: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>', bag: '<path d="M4 7h16l-1.5 12a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/>', star: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>', card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18"/>', money: '<path d="M12 2v20M17 6H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>', ship: '<path d="M3 7h13v10H3zM16 10h4l2 3v4h-6z"/>', bolt: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>', tia: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>' };
+const ic27 = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I27[k]}</svg>`;
+let H27D = null;
+async function h27Data() {
+  const m = MONTH, last = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString().slice(0, 10), today = new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
+  const [S, K, P] = await Promise.all([api('/hub/api/summary?month=' + m).catch(() => null), api('/hub/api/ai/credit').catch(() => null), api('/hub/api/profit/report?from=' + m + '-01&to=' + (last < today ? last : today)).catch(() => null)]);
+  H27D = { S: (S && S.current) || { total: 0, apps: {} }, K, P }; return H27D;
+}
+function h27Steps(D) {
+  const L = ME.links || {}, U = (D.P && D.P.setup) || {}, A = ME.assistant || {}, shopAdm = 'https://' + String(ME.shop || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '') + '/admin/products';
+  return [
+    { k: 'shopify', done: !!(L.system || ME.systemInstalled), t: SX('ربط Shopify', 'Connect Shopify') },
+    { k: 'refund', done: !!ME.refundPage, t: SX('صفحة الاستبدال والاسترجاع', 'Exchange & return page'), go: '#requests' },
+    { k: 'size', done: !!L.size, t: SX('المقاسات', 'Size guide'), go: '#apps' },
+    { k: 'club', done: !!L.loyalty, t: SX('النادي والنقاط', 'Club & points'), go: '#members' },
+    { k: 'tia', done: A.on !== false && !!A.placedAt, t: SX('تيا على الموقع', 'Tia on your site'), go: '#assistant' },
+    { k: 'flows', done: Number(ME.flowsActive) > 0, t: SX('الـ Flows', 'Your Flows'), go: '#flows' },
+    { k: 'wa', done: !!ME.waInbox, t: SX('رقم الواتساب', 'WhatsApp number'), go: '#whatsapp', why: SX('عشان رسايل الواتساب والتأكيد يتبعتوا من رقمك.', 'So WhatsApp messages and confirmations go out from your number.'), steps: [SX('افتح واتساب في GPA', 'Open WhatsApp in GPA'), SX('اكتب رقم البيزنس بتاعك', 'Enter your business number'), SX('اكتب الكود اللي هيوصلك', 'Type the code you receive')], cta: SX('ظبّط الواتساب', 'Set up WhatsApp') },
+    { k: 'ship', done: !!U.courier, t: SX('اربط شركة الشحن', 'Connect your shipping company'), go: '#ship', why: SX('عشان سعر كل شحنة يتحسب في Profit والعميل يتابع طلبه.', "So each parcel's real cost counts in Profit, and customers can track their order."), steps: [SX('ادخل حسابك على بوسطة ← Settings ← API Integration', 'Log in to Bosta → Settings → API Integration'), SX('اعمل API key بصلاحية Read و Write', 'Create an API key with Read & Write'), SX('الصقه في صفحة الشحن', 'Paste it on the Shipping page')], cta: SX('افتح الشحن', 'Open Shipping') },
+    { k: 'meta', done: !!U.meta, t: SX('وصّل إعلانات Meta', 'Connect your Meta ads'), go: '#profit', why: SX('عشان مصروف الإعلانات والـ ROAS الحقيقي يتحسبوا.', 'So your ad spend and real ROAS are counted.'), steps: [SX('افتح GPA Profit ← «تكلفة المنتجات وMeta»', 'Open GPA Profit → «Product costs & Meta»'), SX('اضغط Connect Meta وادخل بحساب فيسبوك اللي عليه الإعلانات', 'Press Connect Meta and log in with the Facebook account that runs your ads'), SX('اختار حساب الإعلانات', 'Pick your ad account')], cta: SX('افتح GPA Profit', 'Open GPA Profit') },
+    { k: 'cost', done: U.costs === 'all', t: SX('تكلفة المنتجات في Shopify', 'Product costs in Shopify'), go: shopAdm, ext: true, why: SX('عشان Profit يعرف القطعة بتكلفك كام.', 'So Profit knows what each item costs you.'), steps: [SX('افتح المنتج في Shopify', 'Open a product in Shopify'), SX('اكتب «Cost per item» لكل مقاس/لون', 'Fill in “Cost per item” for each variant'), SX('GPA بيقراها كل ساعة — مفيش حاجة تكتبها هنا', 'GPA reads it every hour — nothing to type here')], cta: SX('افتح منتجات Shopify', 'Open Shopify products') } ];
+}
+function h27Sheet(html, onReady) { const w = document.createElement('div'); w.className = 's27'; w.innerHTML = `<div class="sh" role="dialog" aria-modal="true"><div class="grab"></div>${html}</div>`; w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-x]')) w.remove(); }); document.body.appendChild(w); if (onReady) onReady(w); return w; }
+const HELP27 = {
+  tokens: [SX('يعني إيه توكنز AI؟', 'What are AI tokens?'), SX('رصيد بيشغّل الذكاء الاصطناعي في GPA. كل ما تيا ترد على عميل أو المستشار يجاوبك بيتخصم شوية توكنز. 300 مجانًا كل شهر، واللي تشحنه مبيخلصش.', "Credit that powers GPA's AI. Each time Tia answers a customer or the advisor answers you, a few tokens are used. 300 free every month — what you buy never expires.")],
+  mail: ['Mail Flow', SX('إيميلات أوتوماتيك: السلة المتروكة، رجوع العميل، عيد الميلاد، شكرًا. «رجع اشترى» = عميل اشترى بعد الإيميل.', 'Automatic emails: abandoned cart, win-back, birthday, thank you. «Bought» = a customer who ordered after the email.')],
+  wa: ['WhatsApp Flow', SX('نفس الرسايل بس على واتساب، من رقمك.', 'The same messages on WhatsApp, from your number.')],
+  confirm: [SX('تأكيد الأوردرات', 'Order confirmation'), SX('كل أوردر كاش بيوصل للعميل على واتساب: يأكد أو يلغي. اللي أكّد بيتعلم Tag في Shopify عشان تشحنه على طول.', 'Every COD order gets a WhatsApp message: confirm or cancel. Confirmed orders get a tag in Shopify so you can ship them right away.')] };
+function h27Help(k) { const h = HELP27[k]; if (!h) return; h27Sheet(`<div class="ttl"><b style="font-size:19px;flex:1">${h[0]}</b><button class="q" data-x aria-label="${SX('اقفل', 'Close')}">×</button></div><p style="margin:0;font-size:14px;line-height:1.7;color:#D6D6D3">${h[1]}</p><button class="b1" data-x>${SX('تمام', 'OK')}</button>`); }
+function h27Guide(D, i0) {
+  const L = h27Steps(D).filter(s => !s.done && s.steps); if (!L.length) { toast(SX('الإعداد خلص ✓', 'Setup is done ✓')); return; }
+  let i = i0 || 0; const w = h27Sheet('', paint);
+  function paint(w) { const s = L[i]; w.querySelector('.sh').innerHTML = `<div class="grab"></div><div class="ttl"><span class="num" style="color:#FFDE59;font-weight:700;font-size:12px">${SX('خطوة', 'Step')} ${i + 1} / ${L.length}</span><span style="flex:1;height:4px;border-radius:99px;background:#2A2A2E"><span style="display:block;height:4px;border-radius:99px;background:#FFDE59;width:${Math.round((i + 1) / L.length * 100)}%"></span></span><button class="q" data-x aria-label="${SX('اقفل', 'Close')}">×</button></div>
+      <b style="font-size:20px">${s.t}</b><span style="font-size:13px;color:#9A9A9F;line-height:1.6">${s.why}</span>
+      <div class="box">${s.steps.map((t, k) => `<div style="display:flex;gap:10px"><b class="num" style="color:#FFDE59">${k + 1}</b><span>${t}</span></div>`).join('')}</div>
+      <div style="display:flex;gap:8px"><a class="b1" style="flex:1;display:grid;place-items:center;text-decoration:none" href="${esc(s.go)}" ${s.ext ? 'target="_blank" rel="noopener"' : ''} data-go>${s.cta}</a><button class="b2" data-skip>${i + 1 < L.length ? SX('تخطي', 'Skip') : SX('خلاص', 'Done')}</button></div>`;
+    w.querySelector('[data-go]').onclick = () => { if (!s.ext) w.remove(); };
+    w.querySelector('[data-skip]').onclick = () => { if (i + 1 < L.length) { i++; paint(w); } else w.remove(); }; }
+}
+function h27Tour(D) {
+  const key = 'gpaTour27:' + ME.id; try { if (localStorage.getItem(key)) return; } catch (e) { return; }
+  const T = [[null, SX('أهلًا، أنا تيا! هوريك المكان في 30 ثانية.', "Hi, I'm Tia! Let me show you around — it takes 30 seconds.")], ['.hero', SX('ده GPA جابلك كام الشهر ده: مبيعات من الـ Flows والتأكيد والنادي.', 'This is what GPA brought you this month: sales from Flows, confirmation and the club.')], ['.setup', SX('ده الإعداد بتاعك. الخطوات اللي فاضلة هنمشيها مع بعض.', "This is your setup. I'll walk you through the steps that are left.")], ['#m2nav,.side', SX('من «التطبيقات» تتحكم في كل تطبيق: المرتجع، التقييمات، النادي وغيرهم.', 'Apps is where you control each app: returns, reviews, the club and more.')]];
+  let i = 0; const dim = document.createElement('div'); dim.className = 't27dim'; const b = document.createElement('div'); b.className = 't27b'; b.setAttribute('role', 'status'); document.body.append(dim, b);
+  const end = guide => { try { localStorage.setItem(key, '1'); } catch (e) {} dim.remove(); b.remove(); document.querySelectorAll('.t27hl').forEach(x => x.classList.remove('t27hl')); if (guide) h27Guide(D); };
+  const paint = () => { document.querySelectorAll('.t27hl').forEach(x => x.classList.remove('t27hl')); const sel = T[i][0], el = sel && document.querySelector(sel); if (el) { el.classList.add('t27hl'); el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
+    const last = i === T.length - 1; b.innerHTML = `<div style="display:flex;justify-content:space-between;gap:12px"><b style="font-size:12px">${SX('تيا', 'Tia')}</b><small class="num" style="color:#6E6E73">${i + 1} / ${T.length}</small></div><span>${T[i][1]}</span><div class="bt"><button data-n>${last ? SX('يلا نكمّل الإعداد', "Let's set up") : SX('التالي', 'Next')}</button><button class="s" data-s>${SX('تخطي', 'Skip')}</button></div>`;
+    b.querySelector('[data-n]').onclick = () => { if (last) end(true); else { i++; paint(); } }; b.querySelector('[data-s]').onclick = () => end(false); };
+  paint();
+}
+async function viewHome27() {
+  h27Css(); $('#main').innerHTML = '<div class="skel"></div>'; const D = await h27Data(), S = D.S, A = S.apps || {}, F = (A.flow && A.flow.byVia) || { email: {}, whatsapp: {} }, C = A.confirm || null, K = D.K, PT = D.P && D.P.totals, PU = (D.P && D.P.setup) || {};
+  const steps = h27Steps(D), done = steps.filter(s => s.done).length, pct = Math.round(done / steps.length * 100), left = steps.filter(s => !s.done);
+  const mailRev = (F.email.revenue || 0) + ((A.mail && A.mail.revenue) || 0), nc = `<span class="tag">${SX('مش محسوب', 'not counted')}</span>`;
+  const day = new Date().toLocaleDateString(isEn() ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('#main').innerHTML = `<div class="h27" data-noi18n>
+    <div class="hd"><div style="flex:1 1 220px"><small class="muted2">${esc(day)}</small><h1>${SX('أهلًا', 'Hi')} ${esc(ME.brand)}</h1></div><a class="pill y" href="#report/${MONTH}">${SX('تقرير الشهر', 'Monthly report')}</a><a class="pill" href="#billing">${SX('الفواتير', 'Invoices')}</a></div>
+    <section class="hero" aria-label="${SX('GPA جابلك كام', 'What GPA brought you')}"><div style="flex:1 1 300px;display:grid;gap:6px"><b style="font-size:14px">${SX('GPA جابلك', 'GPA brought you')} · ${mLabel(MONTH)}</b><div style="display:flex;align-items:baseline;gap:8px"><span class="big num">${PFN(S.total)}</span><b>${SX('ج.م', 'EGP')}</b></div><span style="font-size:14px">${SX('مبيعات رجعت بسبب GPA — من الـ Flows والتأكيد والنادي وباقي التطبيقات.', 'Sales that came back because of GPA — Flows, confirmation, the club and your other apps.')}</span></div>
+      <div class="chips"><div class="chip"><small>Mail Flow</small><b>${PFN(mailRev)}</b></div><div class="chip"><small>WhatsApp Flow</small><b>${PFN(F.whatsapp.revenue || 0)}</b></div><div class="chip"><small>${SX('أوردرات اتأكدت', 'Orders confirmed')}</small><b>${C ? PFN(C.confirmed) : '—'}</b></div></div></section>
+    <button class="card setup" type="button" data-guide><span class="ring" style="background:conic-gradient(#FFDE59 0 ${pct}%,#2A2A2E ${pct}% 100%)"><span>${pct}%</span></span><span style="flex:1 1 220px;display:grid;gap:2px"><b style="font-size:15px">${SX('الإعداد', 'Setup')} <span class="num">${pct}%</span> · <span class="num">${done} / ${steps.length}</span></b><span class="muted2">${left.length ? SX('فاضل: ', 'Left: ') + left.map(s => s.t).join(' · ') : SX('كل حاجة جاهزة ✓', 'Everything is ready ✓')}</span></span>${left.filter(s => s.steps).slice(0, 3).map((s, k) => `<span class="pill ${k === 0 ? 'y' : ''}">${s.t}</span>`).join('')}</button>
+    <div class="g2">
+      <section class="card" aria-label="GPA Profit"><div class="ttl"><b style="flex:1">GPA Profit · ${SX('الفلوس راحت فين', 'Where the money went')}</b><a href="#profit" style="font-size:13px">${SX('التفاصيل', 'Details')}</a></div>
+        ${PT && PT.orders ? `<div><div class="line"><span>${SX('اللي اتسلّم فعلًا', 'Delivered revenue')}</span><b class="num">${PFN(PT.revenue)}</b></div><div class="line"><span>${SX('تكلفة البضاعة', 'Product cost')}</span>${PU.costs === 'none' ? nc : `<b class="num">${PFN(PT.cogs)}</b>`}</div><div class="line"><span>${SX('الشحن والمرتجع', 'Shipping & returns')}</span>${PU.ship === 'none' && !PU.courier ? nc : `<b class="num">${PFN(PT.ship + PT.rto)}</b>`}</div><div class="line"><span>${SX('الإعلانات', 'Ads')}</span>${!PU.meta ? nc : `<b class="num">${PFN(PT.ads)}</b>`}</div><div class="line" style="border:0;font-size:17px"><b>${SX('صافي الربح', 'Net profit')}</b><b class="num" style="color:#FFDE59">${PT.delivered || PT.returned ? PFN(PT.net) : '—'}</b></div>${!PT.delivered && PT.pending ? `<span class="muted2">${PFN(PT.pending)} ${SX('أوردر لسه في الطريق — الصافي بيتحسب أول ما يتسلّم.', 'orders on the way — net is counted once delivered.')}</span>` : ''}</div>` : `<p class="muted2" style="margin:0">${SX('Profit لسه مش متوصّل أو مفيش أوردرات الشهر ده.', 'Profit is not connected yet, or no orders this month.')}</p>`}</section>
+      ${K && K.ready ? `<section class="card" aria-label="${SX('توكنز AI', 'AI tokens')}"><div class="ttl"><b style="flex:1">${SX('توكنز AI', 'AI tokens')}</b><button class="q" data-help="tokens" aria-label="${SX('يعني إيه توكنز؟', 'What are tokens?')}">?</button></div>
+        <div class="g2" style="gap:10px;grid-template-columns:1fr 1fr"><div style="background:#0B0B0C;border-radius:14px;padding:12px"><span class="muted2">${SX('المجاني فاضل', 'Free left')}</span><div><b class="num" style="font-size:22px">${PFN(Math.max(0, K.free.cap - K.free.used))}</b><span class="muted2 num"> / ${PFN(K.free.cap)}</span></div></div><div style="background:#0B0B0C;border-radius:14px;padding:12px"><span class="muted2">${SX('المشحون', 'Bought')}</span><div><b class="num" style="font-size:22px">${PFN(K.balance)}</b></div><span class="muted2">${SX('مبيخلصش', 'Never expires')}</span></div></div>
+        <span class="muted2">${SX('تيا', 'Tia')} ${K.costs.tia} · Instagram ${K.costs.instagram} · ${SX('حملة', 'Campaign')} ${K.costs.campaign} · ${SX('مستشار', 'Advisor')} ${K.costs.advisor}</span><button class="b1" style="height:46px;border-radius:12px;border:0;background:#FFDE59;color:#0B0B0C;font:700 14px inherit;cursor:pointer" data-topup>${SX('اشحن', 'Top up')}${K.topup ? ` · ${SX('من', 'from')} ${PFN(K.topup.min)} ${SX('ج.م', 'EGP')}` : ''}</button></section>` : ''}
+    </div>
+    <div class="ttl"><b style="font-size:18px;flex:1">${SX('جابلك كام · الشهر ده', 'What it brought you · this month')}</b><a href="#apps27" style="font-size:13px">${SX('كل التطبيقات', 'All apps')}</a></div>
+    <div class="g3">
+      <section class="card"><div class="ttl"><span class="ic">${ic27('mail')}</span><b>Mail Flow</b><button class="q" data-help="mail" aria-label="Mail Flow">?</button></div><div class="row3"><div><small>${SX('اتبعت', 'Sent')}</small><b class="num">${PFN(F.email.sent || 0)}</b></div><div><small>${SX('رجع اشترى', 'Bought')}</small><b class="num">${PFN(F.email.recovered || 0)}</b></div><div><small>${SX('مبيعات', 'Sales')}</small><b class="num y">${PFN(F.email.revenue || 0)}</b></div></div></section>
+      <section class="card"><div class="ttl"><span class="ic">${ic27('wa')}</span><b>WhatsApp Flow</b><button class="q" data-help="wa" aria-label="WhatsApp Flow">?</button></div><div class="row3"><div><small>${SX('اتبعت', 'Sent')}</small><b class="num">${PFN(F.whatsapp.sent || 0)}</b></div><div><small>${SX('رجع اشترى', 'Bought')}</small><b class="num">${PFN(F.whatsapp.recovered || 0)}</b></div><div><small>${SX('مبيعات', 'Sales')}</small><b class="num y">${PFN(F.whatsapp.revenue || 0)}</b></div></div></section>
+      <section class="card" style="border-color:#FFDE59"><div class="ttl"><span class="ic" style="background:#FFDE59;color:#0B0B0C">${ic27('ok')}</span><b>${SX('تأكيد الأوردرات', 'Order confirmation')}</b><button class="q" data-help="confirm" aria-label="${SX('تأكيد الأوردرات', 'Order confirmation')}">?</button></div>${C ? `<div class="row3"><div><small>${SX('أكّد', 'Confirmed')}</small><b class="num y">${PFN(C.confirmed)}</b></div><div><small>${SX('لغى', 'Cancelled')}</small><b class="num">${PFN(C.cancelled)}</b></div><div><small>${SX('مردّش', 'No reply')}</small><b class="num">${PFN(C.noReply)}</b></div></div><span class="muted2">${SX('اللي أكّد بيتعلم Tag في Shopify', 'Confirmed orders get a tag in Shopify')}</span>` : `<span class="muted2">${SX('مش مفعّل — فعّله من الإضافات.', 'Not on — turn it on from Extras.')}</span><a class="pill" href="#extras27" style="justify-self:start">${SX('الإضافات', 'Extras')}</a>`}</section>
+    </div></div>`;
+  $('#main').querySelectorAll('[data-help]').forEach(b => b.onclick = () => h27Help(b.dataset.help));
+  const g = $('#main').querySelector('[data-guide]'); if (g) g.onclick = () => h27Guide(D);
+  const t = $('#main').querySelector('[data-topup]'); if (t) t.onclick = () => h27TopUp(K);
+  setTimeout(() => h27Tour(D), 600);
+}
+function h27TopUp(K, pick) {
+  if (!K) return; const P = K.packs || []; let sel = pick || (P[1] || P[0] || {}).id;
+  const w = h27Sheet('', paint);
+  function paint(w) { const p = P.find(x => x.id === sel) || {}; w.querySelector('.sh').innerHTML = `<div class="grab"></div><div class="ttl"><b style="font-size:19px;flex:1">${SX('تشحن توكنز AI؟', 'Top up AI tokens?')}</b><button class="q" data-x aria-label="${SX('اقفل', 'Close')}">×</button></div>
+      <div class="pk" style="background:#FFDE59;border-radius:18px;padding:12px">${P.map(x => `<button type="button" class="${x.id === sel ? 'on' : ''}" data-p="${esc(x.id)}"><b class="num" style="font-size:16px">${PFN(x.credits)}</b><small class="num">${PFN(x.egp)} ${SX('ج.م', 'EGP')}</small></button>`).join('')}</div>
+      <div class="box"><div style="display:flex;justify-content:space-between"><span>${PFN(p.credits)} ${SX('توكن', 'tokens')}</span><b class="num">${PFN(p.egp)} ${SX('ج.م', 'EGP')}</b></div><div style="display:flex;justify-content:space-between"><span>${SX('بيتدفع', 'Billed')}</span><b>${SX('على فاتورة الشهر', "On this month's invoice")}</b></div></div>
+      <span class="muted2">${SX('التوكنز مبتخلصش بانتهاء الشهر — بتتستخدم بعد المجاني.', "Tokens never expire — they're used after the free ones.")}</span>
+      <div style="display:flex;gap:8px"><button class="b1" style="flex:1" data-buy>${SX('اشحن', 'Top up')}</button><button class="b2" data-x>${SX('لأ', 'No')}</button></div>`;
+    w.querySelectorAll('[data-p]').forEach(b => b.onclick = () => { sel = b.dataset.p; paint(w); });
+    w.querySelector('[data-buy]').onclick = async e => { e.target.disabled = true; try { await api('/hub/api/ai/credit', { method: 'POST', body: JSON.stringify({ pack: sel }) }); w.querySelector('.sh').innerHTML = `<div class="grab"></div><div style="display:grid;justify-items:center;gap:10px;padding:16px 0;text-align:center"><span style="width:56px;height:56px;border-radius:50%;background:#FFDE59;color:#0B0B0C;display:grid;place-items:center">${ic27('ok', 26)}</span><b style="font-size:19px">${PFN(p.credits)} ${SX('توكن اتضافوا', 'tokens added')}</b><span class="muted2">${SX('اتضافوا على فاتورة الشهر وشغّالين من دلوقتي.', "Added to this month's invoice and working now.")}</span><button class="b2" style="width:100%" data-x>${SX('تمام', 'OK')}</button></div>`; if (MTAB === 'overview' || location.hash.startsWith('#extras27')) route(); } catch (err) { toast(err.message); e.target.disabled = false; } }; }
+}
+async function viewApps27() {
+  h27Css(); const D = H27D || await h27Data(), S = D.S, A = S.apps || {};
+  const row = (href, k, t, sub, badge) => `<a class="card appl" href="${href}"><span class="ic" style="width:44px;height:44px;border-radius:12px">${ic27(k, 20)}</span><span class="t"><b>${t}</b><span class="muted2">${sub}</span></span>${badge ? `<span class="tag" style="border-radius:99px;padding:3px 9px">${badge}</span>` : ''}<span style="color:#FFDE59;font-size:20px">${isEn() ? '›' : '‹'}</span></a>`;
+  const rq = A.refund ? A.refund.requests : 0;
+  $('#main').innerHTML = `<div class="h27" data-noi18n><div class="hd"><div style="flex:1"><h1>${SX('التطبيقات', 'Your apps')}</h1><span class="muted2">${SX('كل تطبيق شغّال عندك، وأرقامه والتحكم فيه', 'Every app you have — its numbers and its controls')}</span></div></div>
+    <div style="display:grid;gap:10px">
+    ${row('#report/' + MONTH, 'doc', SX('تقرير الشهر', 'Monthly report'), SX('GPA جابلك كام وصافي ربحك — PDF تبعته لأي حد', 'What GPA brought you & your net profit — a PDF to share'))}
+    ${row('#analytics', 'up', 'Analytics', SX('الزيارات والمنتجات والعملاء', 'Visits, products and customers'))}
+    ${row('#flows', 'bolt', SX('Flows والتأكيد', 'Flows & confirmation'), SX('إيميل وواتساب: اتبعت، رجع اشترى، أكّد، لغى', 'Email & WhatsApp: sent, bought, confirmed, cancelled'))}
+    ${row('#requests', 'bag', SX('المرتجع والاستبدال', 'Returns & exchange'), SX('طلبات العملاء — وافق أو ارفض، وظبط السياسة', 'Customer requests — approve or reject, set your policy'), rq ? PFN(rq) + ' ' + SX('الشهر ده', 'this month') : '')}
+    ${row('#reviews', 'star', SX('التقييمات', 'Reviews'), SX('اعرض أو اخفي، ورد على العميل', 'Show or hide, and reply'))}
+    ${row('#members', 'card', SX('النادي والنقاط', 'Club & points'), SX('أعضاء جداد، نقاط، مكافآت', 'New members, points, rewards'), A.loyalty && A.loyalty.newMembers ? '+' + PFN(A.loyalty.newMembers) : '')}
+    ${row('#assistant', 'tia', SX('تيا', 'Tia'), SX('شكلها وردودها على موقعك', 'Her look and answers on your site'))}
+    ${row('#profit', 'money', 'GPA Profit', SX('صافي الربح بعد الشحن والمرتجع والإعلانات', 'Net profit after shipping, returns and ads'))}
+    </div></div>`;
+}
+async function viewExtras27() {
+  h27Css(); $('#main').innerHTML = '<div class="skel"></div>'; const K = await api('/hub/api/ai/credit').catch(() => null);
+  $('#main').innerHTML = `<div class="h27" data-noi18n><div class="hd"><div style="flex:1"><h1>${SX('زوّد متجرك', 'Grow your store')}</h1><span class="muted2">${SX('بتتضاف على فاتورة الشهر وبتشتغل على طول.', "Added to this month's invoice, working right away.")}</span></div></div>
+    ${K && K.ready ? `<section class="card" style="background:#FFDE59;color:#0B0B0C;border:0"><div class="ttl"><b style="flex:1;font-size:18px">${SX('توكنز AI', 'AI tokens')}</b><span style="font-size:11px;font-weight:700;background:#0B0B0C;color:#FFDE59;border-radius:99px;padding:3px 10px">${SX('مبتخلصش', 'Never expire')}</span></div><span style="font-size:13px">${SX('تيا على الموقع والانستجرام، مستشار Profit، والحملات.', 'Tia on your site & Instagram, the Profit advisor, campaigns.')}</span>
+      <div class="pk">${(K.packs || []).map((x, i) => `<button type="button" class="${i === 1 ? 'on' : ''}" data-pk="${esc(x.id)}"><b class="num" style="font-size:16px">${PFN(x.credits)}</b><small class="num">${PFN(x.egp)} ${SX('ج.م', 'EGP')}</small></button>`).join('')}</div>${K.topup ? `<span style="font-size:12px">${SX('أو أي مبلغ من', 'Or any amount from')} <b class="num">${PFN(K.topup.min)}</b> ${SX('ج.م — من صفحة الفواتير', 'EGP — on the Invoices page')}</span>` : ''}</section>` : ''}
+    <a class="card appl" href="#apps"><span class="ic" style="width:44px;height:44px;border-radius:12px">${ic27('bolt', 20)}</span><span class="t"><b>${SX('تطبيقات وإضافات تانية', 'More apps & add-ons')}</b><span class="muted2">${SX('GPA Confirm، Flow زيادة، وغيرهم', 'GPA Confirm, extra Flows and more')}</span></span><span style="color:#FFDE59;font-size:20px">${isEn() ? '›' : '‹'}</span></a></div>`;
+  $('#main').querySelectorAll('[data-pk]').forEach(b => b.onclick = () => h27TopUp(K, b.dataset.pk));
+}
 
 // ---------------- overview: real value ----------------
 const APPN = { boost: 'GPA Boost', shield: 'GPA Shield', reviews: 'GPA Reviews', stock: 'Back in stock', confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', refund: 'GPA Refund', assistant: 'GPA Assistant', flow: 'GPA Flow', mail: 'GPA Mailflow', upsell: 'GPA Upsell', size: 'GPA Size', profit: 'GPA Profit' };
