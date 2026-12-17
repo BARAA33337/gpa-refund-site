@@ -1233,10 +1233,10 @@ function pfRange() { const d = new Date(Date.now() + 2 * 36e5), iso = x => x.toI
   if (PF.range === '7') return `from=${iso(new Date(d.getTime() - 6 * 864e5))}&to=${iso(d)}`;
   return `from=${iso(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1)))}&to=${iso(d)}`; }
 function pfPaint() {
-  const T = [['overview', SX('نظرة عامة', 'Overview')], ['orders', SX('الأوردرات', 'Orders')], ['pnl', 'P&L'], ['costs', SX('تكاليف الشحن والرسوم', 'Shipping & fees')], ['expenses', SX('المصاريف', 'Expenses')], ['courier', SX('كشف شركة الشحن', 'Courier statement')]];
+  const T = [['overview', SX('نظرة عامة', 'Overview')], ['orders', SX('الأوردرات', 'Orders')], ['pnl', 'P&L'], ['ads', SX('التسويق', 'Marketing')], ['ship', SX('الشحن', 'Shipping')], ['costs', SX('تكاليف الشحن والرسوم', 'Shipping & fees')], ['expenses', SX('المصاريف', 'Expenses')], ['courier', SX('كشف شركة الشحن', 'Courier statement')]];
   $('#main').innerHTML = `<div data-noi18n style="min-width:0;max-width:100%;contain:inline-size"><div class="row"><div><h1>💰 GPA Profit</h1><p class="muted">${SX('ربحك الحقيقي: على الأوردرات اللي اتسلّمت فعلًا، بعد المرتجع والشحن والرسوم والإعلانات ومصاريفك.', 'Your real profit: on delivered orders, after returns, shipping, fees, ads and your expenses.')}</p></div><span class="sp"></span>${PF.url ? `<a class="btn btn-ghost btn-sm" href="${esc(PF.url)}" target="_blank" rel="noopener">${SX('تكلفة المنتجات وMeta', 'Product costs & Meta')}</a>` : ''}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 14px">${T.map(t => `<button class="btn btn-sm ${PF.tab === t[0] ? 'btn-y' : 'btn-ghost'}" data-pft="${t[0]}">${t[1]}</button>`).join('')}</div><div id="pfBody"><div class="skel"></div></div></div>`;
-  ({ overview: pfOverview, orders: pfOrders, pnl: pfPnl, costs: pfCosts, expenses: pfExpenses, courier: pfCourier })[PF.tab]();
+  ({ overview: pfOverview, orders: pfOrders, pnl: pfPnl, ads: pfAds, ship: pfShip, costs: pfCosts, expenses: pfExpenses, courier: pfCourier })[PF.tab]();
 }
 document.addEventListener('click', e => { const t = e.target.closest && e.target.closest('[data-pft],[data-pfr],[data-pfk],[data-pfpay],[data-pfst]'); if (!t || !$('#pfBody')) return;
   if (t.dataset.pft) { PF.tab = t.dataset.pft; return pfPaint(); } if (t.dataset.pfr) { PF.range = t.dataset.pfr; return pfPaint(); } if (t.dataset.pfk) { PF.kind = t.dataset.pfk; return pfPaint(); }
@@ -1283,6 +1283,43 @@ async function pfPnl() {
     ${L.map(l => `<tr style="${l[1] === 'net' ? 'font-weight:800;font-size:15px' : l[1] === 'booked' ? 'opacity:.7' : ''}"><td>${l[0]}</td>${P.map(p => `<td>${PFM(l[2] * (p.totals[l[1]] || 0))}</td>`).join('')}</tr>`).join('')}
     <tr><td>${SX('نسبة المرتجع', 'Return rate')}</td>${P.map(p => `<td class="en">${p.rtoRate}%</td>`).join('')}</tr><tr><td>${SX('ROAS الحقيقي', 'True ROAS')}</td>${P.map(p => `<td class="en">${p.roas ? p.roas + '×' : '—'}</td>`).join('')}</tr>
     </tbody></table></div><p class="muted" style="font-size:12px">${SX('الأوردرات اللي لسه في الطريق مش محسوبة غير لما تتسلّم.', 'Orders still on the way count once delivered.')}</p>`;
+}
+async function pfAds() {
+  let r; try { r = await api('/hub/api/profit/campaigns?' + pfRange()); } catch (e) { $('#pfBody').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const t = r.totals, X = v => v == null ? '—' : `<span class="en">${v}×</span>`;
+  const tr = c => `<tr><td><b>${esc(c.name || '—')}</b>${c.noSpend ? `<br><small class="muted">${SX('من الـ UTM — مش لاقيينها في Meta', 'from the UTM — not found in Meta')}</small>` : ''}</td><td>${PFM(c.spend)}</td><td>${X(c.metaRoas)}</td><td><b style="${c.trueRoas != null && c.metaRoas && c.trueRoas < c.metaRoas * 0.7 ? 'background:#FFDE59;color:#111;border-radius:6px;padding:1px 6px' : ''}">${X(c.trueRoas)}</b></td><td class="en">${c.delivered} / ${c.orders}</td><td class="en">${c.rtoRate}%</td><td><b style="${c.profit < 0 ? 'background:#111;color:#FFDE59;border-radius:6px;padding:1px 6px' : ''}">${PFM(c.profit)}</b>${c.pending ? `<br><small class="muted">+${PFM(c.pendingNet)} ${SX('متوقع', 'expected')}</small>` : ''}</td></tr>`;
+  $('#pfBody').innerHTML = `<div class="row" style="margin-bottom:12px">${pfRanges()}</div>
+    ${r.meta && !r.meta.connected ? `<div style="margin-bottom:12px;background:#FFDE59;color:#111;border-radius:14px;padding:12px 14px;font-weight:600">⚠ ${SX('وصّل إعلانات Meta من «تكلفة المنتجات وMeta» عشان تشوف ROAS كل حملة.', 'Connect Meta ads from «Product costs & Meta» to see each campaign\'s ROAS.')}</div>` : ''}${r.meta && r.meta.error ? `<p class="err">${esc(r.meta.error)}</p>` : ''}
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+      <div class="card"><small class="muted">${SX('صرف الإعلانات', 'Ad spend')}</small><div class="val" style="font:800 26px var(--latin)">${PFM(t.spend)}</div></div>
+      <div class="card"><small class="muted">${SX('Meta بيقول', 'Meta says')}</small><div class="val" style="font:800 26px var(--latin)">${X(t.metaRoas)}</div></div>
+      <div class="card" style="outline:2px solid #FFDE59"><small class="muted">${SX('ROAS الحقيقي (على المتسلّم)', 'True ROAS (delivered)')}</small><div class="val" style="font:800 26px var(--latin)">${X(t.trueRoas)}</div></div>
+      <div class="card"><small class="muted">${SX('ربح الحملات بعد الصرف', 'Campaign profit after spend')}</small><div class="val" style="font:800 26px var(--latin)">${PFM(t.profit)}</div></div></div>
+    <div class="card" style="padding:0;overflow:auto"><table class="mem"><thead><tr><th>${SX('الحملة', 'Campaign')}</th><th>${SX('الصرف', 'Spend')}</th><th>Meta</th><th>${SX('الحقيقي', 'True')}</th><th>${SX('اتسلّم / أوردرات', 'Delivered / orders')}</th><th>${SX('المرتجع', 'Returns')}</th><th>${SX('الربح بعد الصرف', 'Profit after spend')}</th></tr></thead><tbody>
+    ${r.campaigns.map(tr).join('') || `<tr><td colspan="7" class="muted">${SX('مفيش حملات في الفترة دي.', 'No campaigns in this period.')}</td></tr>`}
+    ${r.metaNoCampaign.orders ? tr(Object.assign({}, r.metaNoCampaign, { name: SX('Meta من غير اسم حملة', 'Meta, no campaign name') })) : ''}
+    ${r.unattributed.orders ? tr(Object.assign({}, r.unattributed, { name: SX('مش من إعلانات (أو من غير UTM)', 'Not from ads (or no UTM)') })) : ''}
+    </tbody></table></div><p class="muted" style="font-size:12px">${SX('الأوردر بيتنسب للحملة من الـ UTM بتاع زيارة العميل. حط ', 'Orders are matched to campaigns by the visit\'s UTM. Put ')}<span class="en" dir="ltr">utm_campaign={{campaign.id}}</span> ${SX('في لينكات إعلاناتك عشان كل أوردر يتنسب صح.', 'in your ad links so every order is matched.')}</p>`;
+}
+async function pfShip() {
+  let r; try { r = await api('/hub/api/profit/delivery?' + pfRange()); } catch (e) { $('#pfBody').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const t = r.totals, c = r.cod;
+  $('#pfBody').innerHTML = `<div class="row" style="margin-bottom:12px">${pfRanges()}</div>
+    <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px">
+      <div class="card"><small class="muted">${SX('تكلفة الشحن عليك', 'Shipping cost to you')}</small><div class="val" style="font:800 26px var(--latin)">${PFM(t.cost)}</div><small class="muted">${t.perDelivered != null ? SX('لكل أوردر اتسلّم ', 'per delivered order ') + PFM(t.perDelivered) : ''}</small></div>
+      <div class="card"><small class="muted">${SX('العملاء دفعوا شحن', 'Customers paid for shipping')}</small><div class="val" style="font:800 26px var(--latin)">${PFM(t.charged)}</div></div>
+      <div class="card" style="${t.gap < 0 ? 'outline:2px solid #FFDE59' : ''}"><small class="muted">${t.gap < 0 ? SX('بتدفعه من جيبك', 'You cover') : SX('مكسب من الشحن', 'Shipping margin')}</small><div class="val" style="font:800 26px var(--latin)">${PFM(Math.abs(t.gap))}</div></div>
+      <div class="card"><small class="muted">${SX('اتسلّم / رجع / في الطريق', 'Delivered / returned / moving')}</small><div class="val en" style="font:800 22px var(--latin)">${t.delivered} / ${t.returned} / ${t.moving}</div></div></div>
+    <div class="card" style="margin-bottom:14px"><h3 style="margin:0 0 8px">💵 ${SX('فلوس الـ COD', 'COD cash')}</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px">
+        <div><small class="muted">${SX('اتحصّل من العملاء', 'Collected from customers')}</small><div><b>${PFM(c.collected)}</b> <small class="muted">(${c.orders} ${SX('أوردر', 'orders')})</small></div></div>
+        <div><small class="muted">${SX('رسوم شركة الشحن عليه', 'Courier fees on it')}</small><div><b>−${PFM(c.courierFees)}</b></div></div>
+        <div><small class="muted">${SX('المفروض يتحوّلك', 'Should be paid to you')}</small><div><b style="background:#FFDE59;color:#111;border-radius:6px;padding:1px 8px">${PFM(c.expectedPayout)}</b></div></div>
+        <div><small class="muted">${SX('لسه مع المندوب (في الطريق)', 'Still with the courier (moving)')}</small><div><b>${PFM(c.stillWithCourier)}</b></div></div></div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">${c.statement ? SX('آخر كشف رفعته بيقول إنهم حصّلوا ', 'Your last statement says they collected ') + PFM(c.statement.collected) + ' — ' : ''}${SX('قارن «المفروض يتحوّلك» باللي وصل حسابك فعلًا، أو ارفع الكشف في «كشف شركة الشحن».', 'Compare «should be paid to you» with what reached your account, or upload the statement in «Courier statement».')}</p></div>
+    <div class="card" style="padding:0;overflow:auto"><table class="mem"><thead><tr><th>${SX('المنطقة', 'Zone')}</th><th>${SX('شحنات', 'Parcels')}</th><th>${SX('اتسلّم', 'Delivered')}</th><th>${SX('رجع', 'Returned')}</th><th>${SX('نسبة التسليم', 'Delivery rate')}</th><th>${SX('متوسط الأيام', 'Avg days')}</th><th>${SX('تكلفة عليك', 'Cost to you')}</th><th>${SX('العميل دفع', 'Customer paid')}</th><th>${SX('الفرق', 'Gap')}</th></tr></thead><tbody>
+    ${r.zones.map(z => `<tr><td><b>${esc(z.zone)}</b>${z.freeShip ? `<br><small class="muted">${z.freeShip} ${SX('شحن مجاني', 'free shipping')}</small>` : ''}</td><td class="en">${z.parcels}</td><td class="en">${z.delivered}</td><td class="en">${z.returned}</td><td class="en">${z.deliveryRate == null ? '—' : z.deliveryRate + '%'}</td><td class="en">${z.avgDays == null ? '—' : z.avgDays}</td><td>${PFM(z.cost)}</td><td>${PFM(z.charged)}</td><td><b style="${z.gap < 0 ? 'background:#111;color:#FFDE59;border-radius:6px;padding:1px 6px' : ''}">${PFM(z.gap)}</b></td></tr>`).join('') || `<tr><td colspan="9" class="muted">${SX('مفيش شحنات في الفترة دي.', 'No parcels in this period.')}</td></tr>`}
+    </tbody></table></div><p class="muted" style="font-size:12px">${SX('التكلفة محسوبة من أسعارك في «تكاليف الشحن والرسوم» — الأوردرات اللي لسه متشحنتش مش محسوبة.', 'Costs come from your prices in «Shipping & fees» — orders not shipped yet are left out.')}</p>`;
 }
 const PFK = { ship: SX('شحن منطقة', 'Shipping zone'), rto: SX('رجوع المرتجع', 'Return trip'), pack: SX('التغليف', 'Packaging'), cod: SX('رسوم الـ COD', 'COD fee'), card: SX('رسوم الكارت (Paymob…)', 'Card fee (Paymob…)') };
 async function pfCosts() {
