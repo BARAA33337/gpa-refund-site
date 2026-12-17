@@ -2971,6 +2971,11 @@ async function openJourney(J0, TEST) {
   #jrPop .price{background:linear-gradient(160deg,#1a1a1a,#0d0d0d);border:1px solid #2a2a2a;border-radius:22px;padding:20px;display:grid;gap:12px}#jrPop .big{font:800 44px var(--latin,system-ui);color:#FFDE59;letter-spacing:-1px}
   #jrPop .li{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d6d6d6}#jrPop .li i{font-style:normal;color:#FFDE59}#jrPop .row2{display:flex;gap:10px;align-items:center}
   #jrPop .ad{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #222;padding-top:10px;font-size:14px}#jrPop .ad b{color:#FFDE59;font-family:var(--latin,system-ui);white-space:nowrap}
+  #jrPop .opt .ic{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;font-size:22px;line-height:1;aspect-ratio:1}
+  @media (max-width:600px){#jrPop{padding:14px 12px}#jrPop h2{font-size:23px}#jrPop .jb{grid-template-columns:1fr 1fr;gap:10px}#jrPop .jb>*{grid-column:1/-1}
+  #jrPop .jb>.opt{grid-column:auto;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px;aspect-ratio:1;position:relative;padding:14px;border-radius:20px;overflow:hidden}
+  #jrPop .jb>.opt b{font-size:15px;line-height:1.25}#jrPop .jb>.opt small{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12px;line-height:1.35;margin-top:4px}
+  #jrPop .jb>.opt .ck{position:absolute;top:12px;inset-inline-end:12px;margin:0}#jrPop .jb>.opt .ic{width:40px;height:40px;font-size:20px}}
   #jrPop .help{color:#9a9a9a;font-size:13px;text-align:center}#jrPop .help a{color:#FFDE59;text-decoration:none;font-weight:700}#jrPop .err{color:#ff8a7a;font-size:13px;background:none!important;border:0!important;padding:0!important}#jrPop .err:empty{display:none}</style>`;
   const save = b => wr('/hub/api/journey', { method: 'PUT', body: JSON.stringify(b) }).catch(() => {});
   const opt = (k, ic, t, d, on, attr) => `<button type="button" class="opt ${on ? 'on' : ''}" ${attr}="${k}"><span class="ic">${ic}</span><span><b>${t}</b>${d ? `<small>${d}</small>` : ''}</span><span class="ck">${on ? '✓' : ''}</span></button>`;
@@ -3023,7 +3028,7 @@ async function openJourney(J0, TEST) {
   };
   const paint = () => { const k = steps[i], last = k === 'done';
     o.innerHTML = css + `<div class="jc"><div class="row2"><img src="/gpa-logo.png" alt="GPA" width="34" height="34" style="border-radius:9px"><div class="bar" style="flex:1"><i style="width:${Math.round((i + 1) / steps.length * 100)}%"></i></div>${TEST ? '<span style="background:#FFDE59;color:#111;border-radius:999px;padding:2px 10px;font:800 11px system-ui">TEST</span>' : ''}<span style="color:#777;font-size:12px" class="en">${i + 1}/${steps.length}</span></div>
-      <div style="display:grid;gap:12px">${body(k)}</div><div class="err" id="jrE"></div>
+      <div class="jb" style="display:grid;gap:12px">${body(k)}</div><div class="err" id="jrE"></div>
       <div class="row2">${i > 0 && !last ? `<button type="button" class="sk" data-back>${T('رجوع', 'Back')}</button>` : ''}${!last && !['lang', 'niche', 'notify'].includes(k) ? `<button type="button" class="sk" data-skip>${T('تخطّي', 'Skip')}</button>` : ''}<button type="button" class="go" data-next ${(k === 'niche' && !S.niche) || (k === 'notify' && !S.notif && !TEST && 'Notification' in window) ? 'disabled' : ''}>${last ? T('يلا نبدأ', 'Let\'s go') : k === 'profit' && !J.profitPaid ? T('بعدين', 'Later') : T('التالي', 'Next')}</button></div>
       ${last ? '' : `<div class="help">${T('سؤال؟', 'Question?')} <a href="https://wa.me/${GPA_WA}" target="_blank" rel="noopener">WhatsApp</a></div>`}</div>`;
     o.dir = L === 'en' ? 'ltr' : 'rtl'; o.scrollTop = 0; };
