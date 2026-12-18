@@ -527,10 +527,10 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#overview" data-tab="overview"><i>📊</i><span>الأرقام</span></a>
     <a class="tab" href="#requests" data-tab="requests" data-need="refund"><i>📦</i><span>طلبات الاسترجاع</span><span class="bdg" id="bReq" hidden></span></a>
     <a class="tab" href="#whatsapp" data-tab="whatsapp" id="tWa" hidden><i>💬</i><span>واتساب</span><span class="bdg" id="bWa" hidden></span></a>
+    <a class="tab" href="#bookings" data-tab="bookings" id="tBook" hidden><i>📅</i><span>Bookings</span><span class="badge" id="bBook" hidden></span></a>
     <a class="tab" href="#members" data-tab="members" data-need="loyalty"><i>💳</i><span>أعضاء النادي</span></a>
     <a class="tab" href="#flows" data-tab="flows" data-need="flow"><i>⚡</i><span>GPA Flow</span></a>
     <a class="tab" href="#analytics" data-tab="analytics"><i>📈</i><span>Analytics</span></a>
-    <a class="tab" href="#bookings" data-tab="bookings" id="tBook" hidden><i>📅</i><span>Bookings</span><span class="badge" id="bBook" hidden></span></a>
     <a class="tab" href="#boost" data-tab="boost" id="tBoost" hidden><i>🚀</i><span>GPA Boost</span></a>
     <a class="tab" href="#ship" data-tab="ship" id="tShip" hidden><i>🚚</i><span>Shipping</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
     <a class="tab" href="#instagram" data-tab="instagram" id="tIg" hidden><i>📸</i><span>Instagram</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
@@ -735,13 +735,13 @@ function paintShell() {
   $('#sBrand').textContent = ME.brand; $('#sPlan').textContent = planLabel(ME.plan); paintLogo(); $('#mBrand').textContent = ME.brand; $('#mPlan').textContent = planLabel(ME.plan);
   const pend = ME.status === 'pending';
   document.querySelectorAll('.side [data-tab]').forEach(a => { const t = a.dataset.tab, need = a.dataset.need; a.hidden = pend ? !['settings'].includes(t) : (need ? !can(need) : false); });
-  if ($('#tWa')) $('#tWa').hidden = pend;
+  if ($('#tWa')) $('#tWa').hidden = pend || !!ME.bookingHideWa; // a brand that takes bookings and has no WhatsApp line: Bookings sits in its place
   if ($('#tBoost')) $('#tBoost').hidden = pend || !ME.sysPlan || !!(((ME.access || {}).off || {}).boost);
   if ($('#tDrops')) $('#tDrops').hidden = pend || !ME.sysPlan;
   if ($('#tShip')) $('#tShip').hidden = pend || !ME.sysPlan;
   if ($('#tIg')) $('#tIg').hidden = pend || !ME.sysPlan || !ME.igReady; // shows once Instagram is set up on GPA (IG_APP_ID + IG_APP_SECRET)
   if ($('#tOffline')) $('#tOffline').hidden = true; // GPA Offline: hidden for now
-  if ($('#tBook')) $('#tBook').hidden = pend || !ME.bookings; // GPA Bookings: shows once the store's booking form sent one
+  if ($('#tBook')) $('#tBook').hidden = pend || !(ME.bookings || ME.bookingsOn); // GPA Bookings: shows once the store's booking form sent one
   $('#tStart').hidden = pend || !!(ME.settings || {}).onboardDone;
   const ob = onboard(); if (!pend) $('#tStart').hidden = !!(ME.settings || {}).onboardDone && !(isPhone() && !standalone()); setBadge('#bStart', ob.left || (isPhone() && !standalone() ? 1 : 0));
 }
@@ -2344,7 +2344,7 @@ async function viewBookings() {
         ${b.status === 'new' || b.status === 'confirmed' ? `<a class="btn btn-sm btn-ghost" href="${b.wa.confirm}" target="_blank" rel="noopener">💬 WhatsApp</a><button class="btn btn-sm btn-ghost" data-bks="cancelled" style="color:#ff8a7a">${SX('إلغاء', 'Cancel')}</button>` : ''}
         ${['done', 'noshow', 'cancelled'].includes(b.status) ? `<button class="btn btn-sm btn-ghost" data-bks="confirmed">${SX('رجّعه', 'Undo')}</button>` : ''}</div>
       <small class="muted" style="font-size:12px">✉️ ${mailed.length ? mailed.map(k => ({ received: SX('اتبعت إيميل الاستلام', 'received email sent'), confirmed: SX('إيميل التأكيد', 'confirmation email'), reminder: SX('تذكير قبلها بيوم', 'day-before reminder'), cancelled: SX('إيميل الإلغاء', 'cancellation email') })[k] || k).join(' · ') : SX('لسه مفيش إيميلات', 'no emails yet')}</small></div>`; };
-  $('#main').innerHTML = `<div data-noi18n><div class="row"><div><h1>📅 ${SX('الحجوزات', 'Bookings')}</h1><p class="muted">${SX('الحجوزات اللي جاية من فورم الحجز في متجرك. العميلة بيوصلها إيميل أول ما تحجز، وإيميل تأكيد لما تأكّدي، وتذكير قبل الميعاد بيوم — لوحده.', 'Bookings from your store\'s booking form. The customer gets an email as soon as she books, a confirmation email when you confirm, and a reminder the day before — on its own.')}</p></div></div>
+  $('#main').innerHTML = `<div data-noi18n><div class="row"><div style="flex:1"><h1>📅 ${SX('الحجوزات', 'Bookings')}</h1><p class="muted">${SX('الحجوزات اللي جاية من فورم الحجز في متجرك. العميلة بيوصلها إيميل أول ما تحجز، وإيميل تأكيد لما تأكّدي، وتذكير قبل الميعاد بيوم — لوحده.', 'Bookings from your store\'s booking form. The customer gets an email as soon as she books, a confirmation email when you confirm, and a reminder the day before — on its own.')}</p></div>${j.sheet ? `<a class="btn btn-sm btn-ghost" href="${esc(j.sheet)}" target="_blank" rel="noopener" style="align-self:flex-start">📊 ${SX('افتح شيت الحجوزات', 'Open the bookings sheet')}</a>` : ''}</div>
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-bottom:14px">
       <div class="card"><small class="muted">${SX('جديدة محتاجة تأكيد', 'New, need confirming')}</small><div class="val en">${nNew}</div></div>
       <div class="card"><small class="muted">${SX('النهارده', 'Today')}</small><div class="val en">${nToday}</div></div>
