@@ -2323,7 +2323,11 @@ async function viewAnalytics() {
 let BK_F = 'up';
 async function viewBookings() {
   $('#main').innerHTML = '<div class="skel"></div>'; let j;
-  try { j = await api('/hub/api/bookings'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  const TESTB = location.hash.includes('bookings/test'); // a sample view: nothing is saved, nothing is sent
+  if (TESTB) { const d = n => new Date(Date.now() + n * 864e5).toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' }), W = n => { const t = new Date(Date.now() + n * 864e5); return ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'][t.getDay()] + ' ' + t.getDate() + '/' + (t.getMonth() + 1); };
+    const mk = (id, name, n, h, st, svc, notes, mails) => ({ id, name, phone: '0101234567' + id, email: name.split(' ')[0].toLowerCase() + '@gmail.com', service: svc, branch: 'فرع جناكليس - Lady Lounge', day: d(n), hour: h, notes, status: st, when: W(n) + ' — ' + (h > 12 ? h - 12 : h) + ':00 ' + (h < 17 ? 'ظهرًا' : 'مساءً'), at: Date.now() + n * 864e5, mails: mails.map(k => [k, '']), wa: { confirm: '#', remind: '#', cancel: '#' } });
+    j = { wa: '201034425121', list: [mk(1, 'Mona Ali', 1, 15, 'new', 'استشارة شعر', 'شعري جاف وبيتقصف', ['received']), mk(2, 'Sara Hassan', 2, 13, 'confirmed', 'استشارة بشرة', '', ['received', 'confirmed']), mk(3, 'Nour Adel', 4, 18, 'new', 'استشارة للبيبي', 'بنتي عندها 8 شهور', ['received']), mk(4, 'Hana Samir', -3, 16, 'done', 'استشارة شعر', '', ['received', 'confirmed', 'reminder'])] }; }
+  else try { j = await api('/hub/api/bookings'); } catch (e) { $('#main').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   const ST = { new: [SX('جديد', 'New'), '#FFDE59', '#111'], confirmed: [SX('متأكد', 'Confirmed'), '#3ecf8e', '#06210f'], done: [SX('حضر', 'Came'), '#2A2A2E', '#ddd'], noshow: [SX('ماجاش', 'No-show'), '#4a2a2a', '#ffb4a8'], cancelled: [SX('اتلغى', 'Cancelled'), '#2A2A2E', '#999'] };
   const t0 = Date.now(), today = new Date().toLocaleDateString('en-CA', { timeZone: 'Africa/Cairo' });
   const up = j.list.filter(b => b.at >= t0 - 2 * 36e5 && !['cancelled', 'done', 'noshow'].includes(b.status)).sort((a, b) => a.at - b.at), past = j.list.filter(b => !up.includes(b));
@@ -2349,7 +2353,9 @@ async function viewBookings() {
     <div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap"><button class="btn btn-sm ${BK_F === 'up' ? 'btn-y' : 'btn-ghost'}" data-bkf="up">${SX('الجاية', 'Upcoming')} · ${up.length}</button><button class="btn btn-sm ${BK_F === 'past' ? 'btn-y' : 'btn-ghost'}" data-bkf="past">${SX('اللي فاتت', 'Past')} · ${past.length}</button></div>
     <div style="display:grid;gap:10px">${L.map(card).join('') || `<div class="card muted">${BK_F === 'up' ? SX('مفيش حجوزات جاية.', 'No upcoming bookings.') : SX('لسه مفيش.', 'None yet.')}</div>`}</div>
     <div class="card" style="margin-top:14px;display:grid;gap:8px"><b>${SX('رقم الواتساب في الإيميلات', 'WhatsApp number in the emails')}</b><small class="muted">${SX('الإيميلات بيبقى فيها زرار «كلّمينا على واتساب» على الرقم ده.', 'The emails show a «Message us on WhatsApp» button to this number.')}</small><div class="row" style="gap:8px"><input id="bkWa" class="en" dir="ltr" value="${esc(j.wa || '')}" placeholder="01xxxxxxxxx" style="flex:1;min-width:160px"><button class="btn btn-sm btn-y" id="bkWaS">${SX('احفظ', 'Save')}</button></div></div></div>`;
+  if (TESTB) { $('#main').insertAdjacentHTML('afterbegin', `<div class="card" style="margin-bottom:12px;background:#FFDE59;color:#111"><b>TEST</b> · ${SX('مثال بس — مفيش حاجة بتتحفظ أو بتتبعت.', 'Sample only — nothing is saved or sent.')}</div>`); $('#main').querySelectorAll('button,a.btn').forEach(b => { if (!b.dataset.bkf) b.onclick = e => { e.preventDefault(); toast(SX('ده مثال — في البورتال الحقيقي ده بيحفظ ويبعت', 'Sample — in the real portal this saves and sends')); }; }); }
   $('#main').querySelectorAll('[data-bkf]').forEach(b => b.onclick = () => { BK_F = b.dataset.bkf; viewBookings(); });
+  if (TESTB) return;
   $('#main').querySelectorAll('[data-bks]').forEach(btn => btn.onclick = async () => { const id = btn.closest('[data-bk]').dataset.bk, s = btn.dataset.bks, b = j.list.find(x => String(x.id) === id);
     if (s === 'cancelled' && !confirm(SX('تلغي الحجز ده؟ العميلة هيوصلها إيميل إن الحجز اتلغى.', 'Cancel this booking? The customer gets an email that it was cancelled.'))) return;
     const w = s === 'confirmed' && b && b.status === 'new' ? window.open('about:blank', '_blank') : null; btn.disabled = true;
