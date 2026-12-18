@@ -808,8 +808,8 @@ function h27Skin() {
   document.querySelectorAll('.side .tab').forEach(a => { const i = a.querySelector('i'), d = IC[a.dataset.tab]; if (i && d) i.innerHTML = SV(d); });
   // no emoji at the start of titles, buttons and labels in the 2027 test
   const EMO = /^[\p{Extended_Pictographic}\u{1F1E6}-\u{1F1FF}\uFE0F\u200D]+\s*/u, KEEP = /^[\u{1F1E6}-\u{1F1FF}]{2}/u;
-  const clean = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.tagName) || p.isContentEditable || p.closest('input,textarea,.pmsg,.np-n,[data-keep-emoji]')) continue; const v = n.nodeValue, t = v.replace(/^\s+/, ''); if (!t || KEEP.test(t) || !EMO.test(t)) continue; n.nodeValue = v.slice(0, v.length - t.length) + t.replace(EMO, ''); } };
-  const m = document.body; clean(m); let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; clean(m); }); }).observe(m, { childList: true, subtree: true });
+  const clean = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n; while ((n = w.nextNode())) { const p = n.parentElement; if (!p || /^(SCRIPT|STYLE|TEXTAREA|OPTION)$/.test(p.tagName) || p.isContentEditable || p.closest('input,textarea,.pmsg,.np-n,[data-keep-emoji]')) continue; const v = n.nodeValue, t = v.replace(/^\s+/, ''); if (!t || KEEP.test(t) || !EMO.test(t) || !t.replace(EMO, '').trim()) continue; // an emoji that is the whole label (an icon) stays n.nodeValue = v.slice(0, v.length - t.length) + t.replace(EMO, ''); } };
+  const run = () => { const m = document.getElementById('main'); if (m) clean(m); }; run(); let q = 0; new MutationObserver(() => { if (q) return; q = requestAnimationFrame(() => { q = 0; run(); }); }).observe(document.body, { childList: true, subtree: true });
 }
 function h27Css() { if ($('#h27css')) return; const st = document.createElement('style'); st.id = 'h27css'; st.textContent = `
 .h27{display:grid;gap:16px;min-width:0}.h27 *{box-sizing:border-box}.h27 .num{font-family:var(--latin);font-feature-settings:"tnum";direction:ltr;unicode-bidi:isolate}
