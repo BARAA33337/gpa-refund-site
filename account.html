@@ -792,6 +792,12 @@ verCheck(); setInterval(() => verCheck(false), 60e3); document.addEventListener(
 function route() {
   if (NEWVER && !document.querySelector('input:focus,textarea:focus')) { location.reload(); return; }
   if (!ME) return; const t = (location.hash.slice(1).split('/')[0]) || (isPhone() && !standalone() && ME.status !== 'pending' ? 'start' : 'overview');
+  // #install (from a notification or a message): straight to Shopify's install page for the GPA System app
+  if (t === 'install') { const app = location.hash.slice(1).split('/')[1] || 'system'; history.replaceState(null, '', '#overview');
+    if (asGPA()) { toast(SX('ده لينك تنزيل التطبيق — البراند هو اللي يفتحه', 'This is the app install link — the brand opens it')); route(); return; }
+    toast(SX('بنفتحلك Shopify… دوس Install', 'Opening Shopify… press Install'));
+    api('/hub/api/install-link?app=' + encodeURIComponent(app)).then(j => { if (!j.url) throw new Error('nolink'); location.href = j.url; }).catch(() => { api('/hub/api/setup', { method: 'POST', body: JSON.stringify({ app }) }).catch(() => {}); toast(SX('طلبك وصل ✓ هنكلمك على الواتساب', 'Got it ✓ we will message you on WhatsApp')); route(); });
+    return; }
   document.querySelectorAll('[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === t)); closePanel();
   if (t === 'journey') { route.jr = 1; const test = location.hash.split('/')[1] === 'test'; if (test && $('#jrPop')) { $('#jrPop').remove(); document.body.style.overflow = ''; } /* the test always replaces a real one that is open */ history.replaceState(null, '', '#overview'); openJourney(null, test); viewOverview(); return; }
   if (t === 'credit') { location.hash = '#settings'; setTimeout(() => { if (!(ME.settings || {}).creditOff) crPop(); }, 400); return; }
