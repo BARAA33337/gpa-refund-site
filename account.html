@@ -924,6 +924,7 @@ function h27Guide(D, i0) {
     w.querySelector('[data-skip]').onclick = () => { if (i + 1 < L.length) { i++; paint(w); } else w.remove(); }; }
 }
 function h27Tour(D) {
+  if (asGPA()) return;
   const key = 'gpaTour27:' + ME.id; try { if (localStorage.getItem(key)) return; } catch (e) { return; }
   const T = [[null, SX('أهلًا، أنا تيا! هوريك المكان في 30 ثانية.', "Hi, I'm Tia! Let me show you around — it takes 30 seconds.")], ['.hx', SX('ده GPA جابلك كام الشهر ده: مبيعات من الـ Flows والتأكيد والنادي.', 'This is what GPA brought you this month: sales from Flows, confirmation and the club.')], ['.setup', SX('ده الإعداد بتاعك. الخطوات اللي فاضلة هنمشيها مع بعض.', "This is your setup. I'll walk you through the steps that are left.")], ['#m2nav,.side', SX('من «التطبيقات» تتحكم في كل تطبيق: المرتجع، التقييمات، النادي وغيرهم.', 'Apps is where you control each app: returns, reviews, the club and more.')]];
   let i = 0; const dim = document.createElement('div'); dim.className = 't27dim'; const b = document.createElement('div'); b.className = 't27b'; b.setAttribute('role', 'status'); document.body.append(dim, b);
@@ -1941,6 +1942,7 @@ addEventListener('appinstalled', () => { const n = document.getElementById('inst
 // installed app without notifications → ask, every time the app opens (or once a day if they chose «later»)
 // team members: install the GPA app + turn on notifications (one card, two steps), until both are done
 function teamPop(force) {
+  if (!force && asGPA()) return true;
   if ($('#tPop') || $('#nPop')) return true;
   const T = (ar, en) => document.documentElement.lang === 'en' ? en : ar, ios = isIOS(), app = !!standalone(), np = 'Notification' in window ? Notification.permission : (ios && !app ? 'ios' : 'none');
   if (app && (np === 'granted' || np === 'none')) return false;
@@ -1963,6 +1965,7 @@ function teamPop(force) {
   document.body.appendChild(o); return true;
 }
 function notifPop() {
+  if (asGPA()) return false;
   if ($('#nPop')) return false;
   const iosWeb = isIOS() && !standalone() && !('Notification' in window); // iPhone: notifications only work from the home-screen app
   if (!iosWeb && !('Notification' in window)) return false;
@@ -2007,7 +2010,7 @@ function notifPop() {
   document.body.appendChild(o); return true;
 }
 // «play & win» popup: once, right after the notifications popup (or on its own if notifications are already on)
-function gamesSoon() { if (!ME || ME.member || ME.status === 'pending' || location.hash.startsWith('#games')) return; try { if (localStorage.getItem('gpaGamesPop2')) return; } catch (e) { return; } setTimeout(() => { if ($('#nPop') || $('#gPop')) return; try { localStorage.setItem('gpaGamesPop2', '1'); } catch (e) {} gamesPop(true); }, 700); }
+function gamesSoon() { if (asGPA() || !ME || ME.member || ME.status === 'pending' || location.hash.startsWith('#games')) return; try { if (localStorage.getItem('gpaGamesPop2')) return; } catch (e) { return; } setTimeout(() => { if ($('#nPop') || $('#gPop')) return; try { localStorage.setItem('gpaGamesPop2', '1'); } catch (e) {} gamesPop(true); }, 700); }
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
 function crOffer() { const c = (CAT && CAT.addons && CAT.addons.creditOff) || {}, yr = !!(ME && ME.sysPlan && ME.sysPlan.yearly && ME.sysPlan.yearly.from); return { price: yr ? 0 : Number(c.price) || 500, was: Number(c.was) || 500, until: yr ? 0 : c.until ? Date.parse(c.until) : 0, yearly: yr }; }
