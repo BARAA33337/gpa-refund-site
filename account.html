@@ -659,7 +659,7 @@ async function boot() {
 const PL = { system: 'GPA System', bundle: 'باقة', apps: 'تطبيقات' };
 // ---------- the new phone layout (A + D2): bottom bar, short home, «All tools» — YURCLOSET only while we test ----------
 const M2_IDS = ['h_d423d67b4ba8', 'h_a60e5a5f16f9', 'h_1a87292f535e'];
-const M2 = () => !!(ME && isPhone() && (M2_IDS.includes(ME.id) || /yurcloset/i.test(ME.brand || '')));
+const M2 = () => !!(ME && isPhone()); // phone: the 5-tab bar at the bottom for every brand (the rest lives inside «التطبيقات»)
 const M2SVG = { apps27: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>', extras27: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="M17.5 14v7M14 17.5h7"/>', ship: '<path d="M3 7h13v10H3zM16 10h4l2 3v4h-6z"/>', overview: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', overviewOld: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', tools: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>', whatsapp: '<path d="M21 12a8 8 0 0 1-12 7l-5 1 1-4a8 8 0 1 1 16-4z"/>', notes: '<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21h4"/>', settings: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>' };
 function m2Shell() {
   document.body.classList.toggle('m2', M2()); let n = $('#m2nav'); if (!M2()) { if (n) n.remove(); return; }
@@ -718,13 +718,16 @@ function trialBar() {
   const p = (ME && ME.plan) || {}, mainEl = $('#main'); if (!mainEl) return;
   let bar = mainEl.querySelector(':scope > #trialBar');
   if (p.status !== 'trial' || !p.trialEnds) { if (bar) bar.remove(); return; }
-  const end = new Date(p.trialEnds), left = Math.ceil((end - Date.now()) / 864e5), price = Number(p.price) || 0, day = end.toLocaleDateString(window.GPA_LANG === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'long' });
-  const lvl = left <= 0 ? 'over' : left <= 3 ? 'soon' : 'ok';
-  const t = lvl === 'over' ? SX('⛔ التجربة المجانية خلصت', '⛔ Your free trial has ended') : lvl === 'soon' ? SX(`⏳ التجربة المجانية بتخلص ${left === 1 ? 'بكرة' : 'بعد ' + left + ' أيام'} (${day})`, `⏳ Your free trial ends ${left === 1 ? 'tomorrow' : 'in ' + left + ' days'} (${day})`) : SX(`🎁 تجربة مجانية — فاضل ${left} يوم (لحد ${day})`, `🎁 Free trial — ${left} days left (until ${day})`);
+  // days counted on Cairo's calendar: ends tonight = «النهارده», ends tomorrow = «بكرة» (no rounding up)
+  const end = new Date(p.trialEnds), cd = t => Math.floor((t + 2 * 3600e3) / 864e5), last = new Date(end.getTime() - 1), left = cd(last.getTime()) - cd(Date.now()), price = Number(p.price) || 0, en = window.GPA_LANG === 'en';
+  const day = last.toLocaleDateString(en ? 'en-GB' : 'ar-EG', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }), mid = cd(end.getTime()) * 864e5 - 2 * 3600e3 === end.getTime();
+  const at = mid ? SX('الساعة 12 بالليل', 'at midnight') : SX('الساعة ', 'at ') + end.toLocaleTimeString(en ? 'en-GB' : 'ar-EG', { hour: 'numeric', minute: '2-digit', timeZone: 'Africa/Cairo' });
+  const lvl = end <= Date.now() ? 'over' : left <= 3 ? 'soon' : 'ok';
+  const t = lvl === 'over' ? SX('التجربة المجانية خلصت', 'Your free trial has ended') : lvl === 'soon' ? (left <= 0 ? SX(`التجربة المجانية بتخلص النهارده ${at}`, `Your free trial ends today ${at}`) : left === 1 ? SX(`التجربة المجانية بتخلص بكرة (${day}) ${at}`, `Your free trial ends tomorrow (${day}) ${at}`) : SX(`التجربة المجانية بتخلص بعد ${left} أيام (${day}) ${at}`, `Your free trial ends in ${left} days (${day}) ${at}`)) : SX(`تجربة مجانية — فاضل ${left} يوم (لحد ${day})`, `Free trial — ${left} days left (until ${day})`);
   const d = lvl === 'ok' ? '' : (price ? SX(`ادفع ${price.toLocaleString('en-US')} ج.م للشهر علشان كل حاجة تفضل شغالة على متجرك.`, `Pay ${price.toLocaleString('en-US')} EGP for the month so everything keeps working on your store.`) : SX('ادفع علشان كل حاجة تفضل شغالة على متجرك.', 'Pay so everything keeps working on your store.'));
-  const html = `<div style="flex:1;min-width:200px"><b>${t}</b>${d ? `<div style="font-size:13px;opacity:.85;margin-top:2px">${d}</div>` : ''}</div>${lvl === 'ok' ? '' : `<a class="btn ${lvl === 'over' ? 'btn-y' : ''}" href="#billing" style="white-space:nowrap">${SX('ادفع دلوقتي', 'Pay now')}</a>`}`;
+  const html = `<div style="flex:1;min-width:200px"><b>${t}</b>${d ? `<div style="font-size:13px;opacity:.85;margin-top:2px">${d}</div>` : ''}</div>${lvl === 'ok' ? '' : `<a class="btn" href="#billing" style="white-space:nowrap;background:#0B0B0C!important;color:#FFDE59!important;border:0">${SX('ادفع دلوقتي', 'Pay now')}</a>`}`;
   if (!bar) { bar = document.createElement('div'); bar.id = 'trialBar'; bar.setAttribute('role', lvl === 'ok' ? 'status' : 'alert'); }
-  bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:12px 16px;' + (lvl === 'over' ? 'background:#FFF6CC;color:#111;border:1px solid #FFDE59' : lvl === 'soon' ? 'background:#fff6d1;color:#6b4f00;border:1px solid #f1dd8a' : 'background:var(--surface);border:1px solid var(--line);font-size:14px');
+  bar.style.cssText = 'display:flex;gap:12px;align-items:center;flex-wrap:wrap;border-radius:14px;padding:12px 16px;' + (lvl === 'over' || lvl === 'soon' ? 'background:#FFDE59;color:#0B0B0C;border:0' : 'background:var(--surface);border:1px solid var(--line);font-size:14px');
   if (bar.__h !== html) { bar.innerHTML = html; bar.__h = html; }
   if (mainEl.firstChild !== bar) mainEl.insertBefore(bar, mainEl.firstChild);
 }
