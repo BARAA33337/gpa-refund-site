@@ -685,7 +685,7 @@ async function viewTools() {
   ];
   const ADD = [[SX('واتساب للفلوز', 'WhatsApp for flows'), SX('رسايل عملائك تروح واتساب بدل الإيميل', 'Customer messages on WhatsApp instead of email'), '300', SX('في الشهر', 'a month'), '#whatsapp'], [SX('Tia الذكية', 'Smart Tia'), SX('بتفهم أي سؤال وترد زي البياع', 'Understands any question and answers like a salesperson'), '95', SX('في الشهر', 'a month'), '#assistant'],
     [SX('رصيد AI', 'AI credit'), SX('للحملات اللي بتتكتب بالذكاء الاصطناعي', 'For campaigns written by AI'), SX('من 150', 'from 150'), SX('مرة واحدة', 'once'), '#billing'],
-    [SX('شيل «Powered by GPA»', 'Remove “Powered by GPA”'), SX('من الموقع ومن الرسايل', 'From your site and messages'), '500', SX('مرة واحدة', 'once'), '#credit'],
+    [SX('شيل «Powered by GPA»', 'Remove “Powered by GPA”'), SX('من الموقع ومن الرسايل', 'From your site and messages'), '890', SX('مرة واحدة', 'once'), '#credit'],
     [SX('ألوان التقييمات', 'Review colours'), SX('قسم التقييمات بألوان البراند', 'The reviews section in your brand colours'), '299', SX('مرة واحدة', 'once'), '#reviews'],
     [SX('عضو فريق زيادة', 'Extra team member'), SX('حد تالت يدخل البورتال', 'A third person in the portal'), '98', SX('مرة واحدة', 'once'), '#settings']];
   const TIP = [1, 4, 5, 3];
@@ -2023,7 +2023,7 @@ function notifPop() {
 function gamesSoon() { if (asGPA() || !ME || ME.member || ME.status === 'pending' || location.hash.startsWith('#games')) return; try { if (localStorage.getItem('gpaGamesPop2')) return; } catch (e) { return; } setTimeout(() => { if ($('#nPop') || $('#gPop')) return; try { localStorage.setItem('gpaGamesPop2', '1'); } catch (e) {} gamesPop(true); }, 700); }
 const standalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent);
-function crOffer() { const c = (CAT && CAT.addons && CAT.addons.creditOff) || {}, yr = !!(ME && ME.sysPlan && ME.sysPlan.yearly && ME.sysPlan.yearly.from); return { price: yr ? 0 : Number(c.price) || 500, was: Number(c.was) || 500, until: yr ? 0 : c.until ? Date.parse(c.until) : 0, yearly: yr }; }
+function crOffer() { const c = (CAT && CAT.addons && CAT.addons.creditOff) || {}, yr = !!(ME && ME.sysPlan && ME.sysPlan.yearly && ME.sysPlan.yearly.from); return { price: yr ? 0 : Number(c.price) || 890, was: Number(c.was) || 890, until: yr ? 0 : c.until ? Date.parse(c.until) : 0, yearly: yr }; }
 function crLeft(until) { const ms = Math.max(0, until - Date.now()), d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4), sc = Math.floor(ms % 6e4 / 1e3); return { ms, d, h, m, sc }; }
 function crPriceHtml(o) { return o.until > Date.now() && o.price < o.was ? `<s class="en">${o.was}</s> <b class="en">${o.price} ج.م</b>` : `<b class="en">${o.price} ج.م</b>`; }
 function creditCard() {
@@ -3125,7 +3125,7 @@ async function openJourney(J0, TEST) {
       <div class="price" style="gap:8px"><b>${T('لما تحب تزوّد', 'When you want more')}</b>
       ${addRow('wa', '💬', T('واتساب للفلوز والرسايل', 'WhatsApp for flows & messages'), T('رسايل عملائك تروح واتساب بدل الإيميل', 'Customer messages on WhatsApp instead of email'), `${N(P.waFlow)} ${T('/ شهر', '/ mo')}`, J.waFlow)}
       ${addRow('pf', '💰', T('GPA Profit — ربحك الحقيقي', 'GPA Profit — your real profit'), T('ربحك الصافي كل يوم بعد كل المصاريف', 'Your net profit every day, after every cost'), `${N(P.profit)} ${T('مرة واحدة', 'once')}`, !!J.profitPaid)}
-      ${J.credit && (!J.credit.off || J.creditAdded) ? addRow('credit', '✨', T('شيل «Powered by GPA»', 'Remove «Powered by GPA»'), T('من متجرك ومن الرسايل — براندك بس', 'From your store and messages — just your brand'), `${N(J.credit.price || 500)} ${T('مرة واحدة', 'once')}`, !!J.creditAdded) : ''}
+      ${J.credit && (!J.credit.off || J.creditAdded) ? addRow('credit', '✨', T('شيل «Powered by GPA»', 'Remove «Powered by GPA»'), T('من متجرك ومن الرسايل — براندك بس', 'From your store and messages — just your brand'), `${N(J.credit.price || 890)} ${T('مرة واحدة', 'once')}`, !!J.creditAdded) : ''}
       ${(J.smart || {}).offered ? addRow('smart', '🧠', T('Tia الذكية', 'Smart Tia'), T('بتفهم أي سؤال وترد زي البياع', 'Answers any question like a salesperson'), `${N(P.smart)} ${T('/ شهر', '/ mo')}`, (J.smart || {}).on) : ''}
       <div class="ad"><span>📸 ${T('إنستجرام بالذكاء الاصطناعي', 'AI Instagram replies')}<br><small style="color:#9a9a9a">${T('50 توكن ببلاش كل شهر', '50 free tokens every month')}</small></span><b>${T('بالتوكنز', 'with tokens')}</b></div></div>`; }
     if (k === 'loyalty') { const Lk = (J.loyalty || {}).links || {}, v = x => esc((Lk[x] || {}).link || '');
