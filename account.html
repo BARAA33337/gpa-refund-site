@@ -1746,7 +1746,7 @@ async function pfExpenses() {
   paint();
 }
 // courier statement: the courier's Excel / CSV → checked parcel by parcel against GPA's own figure
-const PFH = { tracking: /tracking|awb|shipment|barcode|رقم الشحن|بوليصة|التتبع/i, order: /order|reference|ref\b|business ref|رقم الطلب|الأوردر|رقم الاوردر/i, fee: /fee|shipping|delivery|cost|charge|رسوم|الشحن|مصاريف/i, cod: /cod|collect|cash|تحصيل|المحصل|الكاش/i, status: /status|state|الحالة/i };
+const PFH = { tracking: /tracking|awb|shipment|barcode|^\s*code\s*$|رقم الشحن|بوليصة|التتبع|كود الشحنة|^\s*الكود\s*$|^\s*كود\s*$/i, order: /order|reference|ref\b|business ref|invoice|رقم الطلب|الأوردر|رقم الاوردر|الفاتورة|رقم الفاتورة/i, fee: /fee|shipping|delivery|cost|charge|رسوم|الشحن|مصاريف|تكلفة|سعر التوصيل/i, cod: /cod|collect|cash|amount to be|تحصيل|المحصل|الكاش|المبلغ/i, status: /status|state|الحالة/i };
 async function pfReadSheet(file) {
   if (/\.csv$/i.test(file.name)) { const t = await file.text(), rows = t.split(/\r?\n/).filter(Boolean).map(l => { const out = []; let cur = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; }); return rows; }
   if (!window.XLSX) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = ok; s.onerror = no; document.head.appendChild(s); });
