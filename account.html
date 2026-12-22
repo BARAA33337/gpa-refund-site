@@ -1386,8 +1386,8 @@ async function viewAssistant() {
     <div style="display:grid;gap:16px">
       ${smartCard(j.smart)}
       <div class="card"><h3 style="margin-top:0">شكل المساعد على المتجر</h3><div class="grid" style="grid-template-columns:1fr 1fr;gap:10px">
-        <button type="button" class="card stylepick ${AS.style !== 'chat' ? 'on' : ''}" data-astyle="character" style="text-align:start;cursor:pointer;display:grid;gap:4px;border:2px solid ${AS.style !== 'chat' ? 'var(--ink)' : 'var(--line)'}"><b>🧍 شخصية</b><span class="muted" style="font-size:13px">${esc(AS.nameAr || 'نور')} بتتحرك على المتجر وبتكلّم العملاء.</span></button>
-        <button type="button" class="card stylepick ${AS.style === 'chat' ? 'on' : ''}" data-astyle="chat" style="text-align:start;cursor:pointer;display:grid;gap:4px;border:2px solid ${AS.style === 'chat' ? 'var(--ink)' : 'var(--line)'}"><b>💬 شات</b><span class="muted" style="font-size:13px">زرار «شات» صغير تحت، يفتح شات بسيط زي شات Shopify.</span></button>
+        <button type="button" class="card stylepick ${AS.style === 'character' ? 'on' : ''}" data-astyle="character" style="text-align:start;cursor:pointer;display:grid;gap:4px;border:2px solid ${AS.style === 'character' ? 'var(--ink)' : 'var(--line)'}"><b>🧍 شخصية</b><span class="muted" style="font-size:13px">${esc(AS.nameAr || 'نور')} بتتحرك على المتجر وبتكلّم العملاء.</span></button>
+        <button type="button" class="card stylepick ${AS.style !== 'character' ? 'on' : ''}" data-astyle="chat" style="text-align:start;cursor:pointer;display:grid;gap:4px;border:2px solid ${AS.style !== 'character' ? 'var(--ink)' : 'var(--line)'}"><b>💬 شات</b><span class="muted" style="font-size:13px">زرار «شات» صغير تحت، يفتح شات بسيط زي شات Shopify.</span></button>
       </div></div>
       <div class="card" style="display:grid;gap:12px"><b>الشخصية</b><div class="opts" id="oChar"><button class="opt ${!AS.character || AS.character === 'girl' ? 'on' : ''}" data-char="girl">👩 تيا</button><button class="opt ${AS.character === 'boy' ? 'on' : ''}" data-char="boy">👨 آدم</button></div>
         ${nameBlock()}
