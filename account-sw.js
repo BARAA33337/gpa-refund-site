@@ -1,6 +1,6 @@
 // GPA brand portal as an installed app: keeps the shell for offline starts and opens the right screen from a notification.
 // The API is never cached — numbers always come fresh from the GPA server.
-const CACHE = 'gpa-account-v252';
+const CACHE = 'gpa-account-v253';
 const SHELL = ['/account.html', '/site.css', '/gpa-logo.png', '/app-icon-512.png', '/app-icon-192.png', '/app-icon-180.png', '/icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
@@ -14,7 +14,8 @@ self.addEventListener('fetch', e => {
 // a notification from the GPA server (Web Push) — shows even when the app is closed
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'GPA', body: e.data ? e.data.text() : '' }; }
-  e.waitUntil(self.registration.showNotification(d.title || 'GPA', { body: d.body || '', icon: '/icon-512.png', badge: '/icon-512.png', tag: d.tag || 'gpa', renotify: true, data: { link: d.link || '#notes' } }));
+  const icon = typeof d.count === 'number' && self.navigator && 'setAppBadge' in self.navigator ? (d.count > 0 ? self.navigator.setAppBadge(d.count) : self.navigator.clearAppBadge()).catch(() => {}) : Promise.resolve(); // the number on the app icon
+  e.waitUntil(Promise.all([icon, self.registration.showNotification(d.title || 'GPA', { body: d.body || '', icon: '/icon-512.png', badge: '/icon-512.png', tag: d.tag || 'gpa', renotify: true, data: { link: d.link || '#notes' } })]));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
