@@ -110,7 +110,18 @@ html{scroll-behavior:smooth}
 .more a{color:var(--lamp)}
 .en{max-width:62ch;color:var(--m)}
 .en strong{color:var(--t)}
-@media(max-width:760px){.brands li{height:84px;padding:0 22px}.brands img{zoom:.8}.offers,.form{grid-template-columns:1fr}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
+.annc{background:var(--btn);color:#fff;text-align:center;padding:10px 20px;font-size:16px;font-weight:600}
+.annc a{text-decoration:none}
+.stick{position:fixed;inset:auto 0 0;z-index:20;background:#0b1918;border-top:1px solid #2a4a48;padding:10px 24px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:20px;font-size:17px;line-height:1.4;transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}
+.stick.show{transform:none;visibility:visible}
+.stick .btn{padding:8px 22px;white-space:nowrap}
+dialog{margin:auto;max-width:460px;background:var(--sofa);color:var(--t);border:1px solid #3a5f5b;border-radius:20px;padding:32px}
+dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog p{margin:10px 0 22px;color:var(--m)}
+dialog .btns{margin:0}
+dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Arial;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.stick{transition:none}}
+@media(max-width:760px){.stick{justify-content:space-between;font-size:16px}.brands li{height:84px;padding:0 22px}.brands img{zoom:.8}.offers,.form{grid-template-columns:1fr}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
 </style>
 </head>
 <body>
@@ -197,6 +208,7 @@ html{scroll-behavior:smooth}
     </div>
     <form class="form" id="book-form" novalidate>
       <h3>Book from here</h3>
+      <p class="full" id="left" hidden></p>
       <fieldset>
         <legend>What do you want to book?</legend>
         <label class="pick"><input type="radio" name="plan" value="15"><span>15 minutes, 500 EGP</span></label>
@@ -241,6 +253,8 @@ html{scroll-behavior:smooth}
   <section class="more"><p>I also founded <a href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a> and <a href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a>.</p></section>
   <section class="en"><p><strong>Baraa Halim</strong> is a 20-year-old Egyptian marketer and developer, and the founder of GPA System, which handles order confirmation, refunds and exchanges, and customer loyalty for Shopify brands.</p></section>
 </main>
+<div class="stick" id="stick"><span>1:1 consultation from 500 EGP</span><a class="btn on" href="#book" data-t="sticky">Book now</a></div>
+<dialog id="bye" aria-labelledby="bye-h"><h3 id="bye-h">One question about your brand?</h3><p>Take 15 minutes with me for 500 EGP.</p><div class="btns"><a class="btn on" href="#book-form" data-t="exit" data-plan="15">Book 15 minutes</a><button class="btn" type="button">Not now</button></div></dialog>
 <script>
 (function(){
   var u=document.querySelector('.brands'),c=u.cloneNode(true);
@@ -264,11 +278,32 @@ html{scroll-behavior:smooth}
     if(d.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){say('Check your email address.');E.email.focus();return}
     if(d.day&&E.day.min&&d.day<E.day.min){say('Choose a day from today onwards.');E.day.focus();return}
     b.disabled=true;say('Sending...');
-    fetch('https://gpa-confirm-production.up.railway.app/consult/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw 0;f.reset();sync();say("Booking sent. I'll message you on WhatsApp to confirm.")}).catch(function(){
+    fetch('https://gpa-confirm-production.up.railway.app/consult/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw 0;f.reset();sync();window.bhT&&bhT('sent',d.plan);say("Booking sent. I'll message you on WhatsApp to confirm.")}).catch(function(){
       msg.textContent="Your booking didn't go through. ";var a=document.createElement('a');a.href='https://ig.me/m/baraahalim_';a.textContent='Message me on Instagram instead';msg.appendChild(a);
     }).then(function(){b.disabled=false});
   });
   sync();
+})();
+(function(){
+  // anonymous visit counting (random ids, no personal data) and the boosts set in the dashboard
+  var API='https://gpa-confirm-production.up.railway.app/consult',mem={},$=function(i){return document.getElementById(i)};
+  function id(st,k){try{var S=window[st],v=S.getItem(k);if(!v){v=(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,20);S.setItem(k,v)}return v}catch(e){return mem[k]=mem[k]||(Math.random().toString(36).slice(2)+Date.now().toString(36)).slice(0,20)}}
+  var me=navigator.webdriver;try{me=me||localStorage.getItem('bh_me')==='1'}catch(e){}
+  var q=new URLSearchParams(location.search),s=(q.get('utm_source')||'').toLowerCase(),h='';try{h=new URL(document.referrer).hostname}catch(e){}
+  var ua=navigator.userAgent,src=/^(ig|insta)/.test(s)||q.has('igsh')||/instagram/i.test(h+ua)?'instagram':/^(fb|face)/.test(s)||/facebook/.test(h)||/FBAN|FBAV/.test(ua)?'facebook':/tiktok/i.test(s+h+ua)?'tiktok':/google\./.test(h)||s==='google'?'google':/whatsapp|wa\.me/.test(s+h)?'whatsapp':/linkedin|lnkd/.test(s+h)?'linkedin':/youtu/.test(s+h)?'youtube':/gpa-marketing/.test(h)?'gpa':s||h.replace(/^www\./,'')||'direct';
+  try{src=sessionStorage.bh_src=sessionStorage.bh_src||src}catch(e){}
+  var once={};window.bhT=function(t,l){if(me||(t!=='brand'&&once[t]))return;once[t]=1;var b=JSON.stringify({t:t,l:l||'',v:id('localStorage','bh_v'),s:id('sessionStorage','bh_s'),r:src,d:matchMedia('(max-width:760px)').matches?'m':'d'});try{navigator.sendBeacon(API+'/t',b)||fetch(API+'/t',{method:'POST',body:b,keepalive:true})}catch(e){}};
+  bhT('view');
+  document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;if(a.dataset.t)bhT(a.dataset.t);else if(a.closest('.brands')){var i=a.querySelector('img');bhT('brand',(i&&i.alt)||a.textContent.trim())}else if(/instagram\.com\/baraahalim_/.test(a.href))bhT('insta');else if(a.getAttribute('href')==='/')bhT('gpa')});
+  var f=$('book-form'),book=$('book'),st=$('stick'),hero=document.querySelector('.hero'),on=true,exit=false,started=false,seen={};
+  f.addEventListener('input',function(){started=true;bhT('form')});
+  function bar(){st.classList.toggle('show',on&&!seen.hero&&!seen.book)}
+  if(window.IntersectionObserver){seen={hero:true,book:false};var o=new IntersectionObserver(function(L){L.forEach(function(x){var b=x.target===book;seen[b?'book':'hero']=x.isIntersecting;if(b&&x.isIntersecting)bhT('book')});bar()},{rootMargin:'0px 0px -25% 0px'});o.observe(hero);o.observe(book)}
+  var bye=$('bye'),close=function(){bye.close()};bye.querySelector('button').onclick=close;bye.querySelector('a').addEventListener('click',close);bye.addEventListener('click',function(e){if(e.target===bye)close()});
+  document.documentElement.addEventListener('mouseleave',function(e){if(e.clientY>5||!exit||started||!bye.showModal||!matchMedia('(hover:hover) and (min-width:761px)').matches)return;try{if(sessionStorage.bh_bye)return;sessionStorage.bh_bye=1}catch(x){}exit=false;bye.showModal()});
+  fetch(API+'/boost').then(function(r){return r.json()}).then(function(c){on=c.sticky;exit=c.exit;bar();
+    if(c.bar){var a=document.createElement('div'),l=document.createElement('a');a.className='annc';l.href='#book';l.dataset.t='bar';l.dir='auto';l.textContent=c.bar;a.appendChild(l);document.body.insertBefore(a,document.body.firstChild)}
+    if(c.left!=null){var p=$('left');p.textContent=c.left?c.left+(c.left===1?' place':' places')+' left this week.':"This week is full. Send your booking and I'll offer you a time next week.";p.hidden=false}}).catch(function(){});
 })();
 </script>
 </body>
