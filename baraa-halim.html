@@ -74,6 +74,23 @@ h3{font:400 28px/1.25 Lalezar,sans-serif}
 .form button{border:2px solid var(--btn);font:600 18px/1.8 "IBM Plex Sans",Arial;cursor:pointer}
 .form button:disabled{opacity:.6;cursor:wait}
 .form [hidden],.form .hp{display:none!important}
+.now{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:0 10px}
+.now s{color:var(--m);font-size:19px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.acc{margin-top:40px}
+#faq .acc{margin-top:20px}
+.acc h3{margin-bottom:14px}
+.acc details{border-top:1px solid #2a4a48}
+.acc details:last-child{border-bottom:1px solid #2a4a48}
+.acc summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:16px 0;font-weight:600;font-size:19px;line-height:1.5}
+.acc summary::-webkit-details-marker{display:none}
+.acc summary::after{content:"+";color:var(--lamp);font:400 28px/1 "IBM Plex Sans",Arial}
+.acc details[open] summary::after{content:"\2212"}
+.acc summary:hover{color:var(--lamp)}
+.acc summary:focus-visible{outline:3px solid var(--lamp);outline-offset:2px;border-radius:6px}
+.acc details p,.acc details ul{color:var(--m);max-width:62ch;padding-bottom:20px}
+.acc details ul{padding-inline-start:20px}
+.acc+.form{margin-top:40px}
 .note{color:var(--m);font-size:16px}
 #msg{font-weight:600}
 #msg:empty{display:none}
@@ -131,10 +148,23 @@ html{scroll-behavior:smooth}
       </div>
       <div class="offer">
         <h3>Private WhatsApp</h3>
-        <p>Message me directly about your brand.</p>
-        <div class="price" style="margin-bottom:28px"><span>Direct access</span><b>5,500 EGP</b></div>
+        <p>I stay with you for the whole month.</p>
+        <div class="price"><span>1 month</span><span class="now"><s><span class="sr">Was </span>9,900</s> <b><span class="sr">Now </span>5,500 EGP</b></span></div>
+        <ul>
+          <li>Message me directly about your brand.</li>
+          <li>I follow up with you through the month.</li>
+        </ul>
         <a class="btn" href="#book-form" data-plan="wa">Request access</a>
       </div>
+    </div>
+    <div class="acc">
+      <h3>What exactly I help you with</h3>
+      <details><summary>Your store</summary><ul><li>What stops visitors from buying: design, product pages, menu and speed.</li><li>What to fix first, and what can wait.</li></ul></details>
+      <details><summary>Your marketing</summary><ul><li>Who you should be selling to, and what to say to them.</li><li>Where your ad money should go, and what to stop.</li></ul></details>
+      <details><summary>Orders and returns</summary><ul><li>How to confirm orders before you ship them.</li><li>How to handle refunds and exchanges without losing the customer.</li></ul></details>
+      <details><summary>Customers who come back</summary><ul><li>Loyalty points, offers and messages that bring people back to buy again.</li></ul></details>
+      <details><summary>Getting found on Google</summary><ul><li>How your brand's name shows up in search, and what's missing.</li></ul></details>
+      <details><summary>The right people</summary><ul><li>Tell me what your brand is missing, and I send you the contacts of people who can help.</li></ul></details>
     </div>
     <form class="form" id="book-form" novalidate>
       <h3>Book from here</h3>
@@ -143,7 +173,7 @@ html{scroll-behavior:smooth}
         <label class="pick"><input type="radio" name="plan" value="15"><span>15 minutes, 500 EGP</span></label>
         <label class="pick"><input type="radio" name="plan" value="30"><span>30 minutes, 1,000 EGP</span></label>
         <label class="pick"><input type="radio" name="plan" value="60" checked><span>1 hour, 1,500 EGP</span></label>
-        <label class="pick"><input type="radio" name="plan" value="wa"><span>Private WhatsApp, 5,500 EGP</span></label>
+        <label class="pick"><input type="radio" name="plan" value="wa"><span>Private WhatsApp, 1 month, 5,500 EGP</span></label>
       </fieldset>
       <label class="f">Your name<input name="name" autocomplete="name" maxlength="80" required></label>
       <label class="f">WhatsApp number<input name="phone" type="tel" autocomplete="tel" maxlength="20" required></label>
@@ -157,6 +187,17 @@ html{scroll-behavior:smooth}
       <p id="msg" class="full" role="status"></p>
       <div class="full"><button class="btn on" type="submit">Send booking</button></div>
     </form>
+  </section>
+  <section id="faq">
+    <h2>Questions before you book</h2>
+    <div class="acc">
+      <details><summary>I'm still a startup. Can I book?</summary><p>Yes, that's fine. You don't need a big brand or a finished store. We'll work out what you need first, so you don't spend money on things that can wait.</p></details>
+      <details><summary>Which session should I choose?</summary><p>15 minutes for one clear question. 30 minutes for one area, like your store or your marketing. 1 hour to go through the whole brand.</p></details>
+      <details><summary>What happens after I send the booking?</summary><p>I message you on WhatsApp to agree on the time and payment. Your time is booked once we confirm it there.</p></details>
+      <details><summary>What should I prepare?</summary><p>Your store or Instagram link, and the biggest problem you have right now. If you have sales or ad numbers, keep them near you.</p></details>
+      <details><summary>What do I get with Private WhatsApp?</summary><p>I stay with you for a full month. You message me about your brand, and I follow up with you on what we agreed.</p></details>
+      <details><summary>Do you guarantee more sales?</summary><p>No, and be careful with anyone who does. I tell you what your brand needs and what to do first. Results also depend on your product, your budget and how you apply it.</p></details>
+    </div>
   </section>
   <section class="gpa">
     <h2>One system for the whole store.</h2>
