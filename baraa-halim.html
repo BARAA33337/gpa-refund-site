@@ -44,8 +44,13 @@ h2{font-size:clamp(34px,4.5vw,54px);line-height:1.2}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:24px}
 dl div{border-top:1px solid #2a4a48;padding:16px 0}
 dt{font-weight:600;color:var(--lamp)}
-.brands{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 32px;margin-top:24px}
-.brands li{border-top:1px solid #2a4a48;padding:14px 0;font:400 clamp(22px,2.4vw,30px)/1.3 Lalezar,sans-serif}
+.marquee{overflow:hidden;margin-top:24px;border-block:1px solid #2a4a48;-webkit-mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+.track{display:flex;width:max-content;animation:slide 38s linear infinite}
+.marquee:hover .track,.marquee:focus-within .track{animation-play-state:paused}
+@keyframes slide{to{transform:translateX(-50%)}}
+.brands{list-style:none;padding:0;display:flex;flex:none}
+.brands li{padding:22px 28px;white-space:nowrap;font:400 clamp(26px,3vw,38px)/1.3 Lalezar,sans-serif}
+@media(prefers-reduced-motion:reduce){.marquee{overflow-x:auto}.track{animation:none}.brands[aria-hidden]{display:none}}
 .brands a{text-decoration-color:var(--lamp);text-decoration-thickness:2px;text-underline-offset:6px}
 .offers{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:28px}
 .offer{border-radius:20px;padding:32px;display:flex;flex-direction:column;align-items:flex-start;border:1px solid #2a4a48}
@@ -100,7 +105,7 @@ html{scroll-behavior:smooth}
 .more a{color:var(--lamp)}
 .en{max-width:62ch;color:var(--m)}
 .en strong{color:var(--t)}
-@media(max-width:760px){.brands{grid-template-columns:1fr 1fr}.offers,.form{grid-template-columns:1fr}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
+@media(max-width:760px){.brands li{padding:18px 20px}.offers,.form{grid-template-columns:1fr}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
 </style>
 </head>
 <body>
@@ -120,6 +125,7 @@ html{scroll-behavior:smooth}
   </section>
   <section>
     <h2>Brands I've worked with</h2>
+    <div class="marquee"><div class="track">
     <ul class="brands">
       <li>YURCLOSET</li>
       <li><a href="https://ryval.world/" target="_blank" rel="noopener">RYVAL</a></li>
@@ -133,6 +139,7 @@ html{scroll-behavior:smooth}
       <li>Pyramid Martial Arts</li>
       <li>Never Seen</li>
     </ul>
+    </div></div>
   </section>
   <section id="book">
     <h2>Work with me 1:1</h2>
@@ -216,6 +223,10 @@ html{scroll-behavior:smooth}
   <section class="en"><p><strong>Baraa Halim</strong> is a 20-year-old Egyptian marketer and developer, and the founder of GPA System, which handles order confirmation, refunds and exchanges, and customer loyalty for Shopify brands.</p></section>
 </main>
 <script>
+(function(){
+  var u=document.querySelector('.brands'),c=u.cloneNode(true);
+  c.setAttribute('aria-hidden','true');c.querySelectorAll('a').forEach(function(a){a.tabIndex=-1});u.parentNode.appendChild(c);
+})();
 (function(){
   var f=document.getElementById('book-form'),msg=document.getElementById('msg'),b=f.querySelector('button'),E=f.elements;
   function plan(){return f.querySelector('[name=plan]:checked').value}
