@@ -647,7 +647,7 @@ $('#authForm').addEventListener('submit', async e => {
 // ---------------- shell ----------------
 async function boot() {
   try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; SUP = j.support || null; } catch (e) { return showAuth(); }
-  try { if (H27() && ME && /yurcloset/i.test(ME.brand || '') && !localStorage.getItem('gpaLang')) { localStorage.setItem('gpaLang', 'en'); location.reload(); return; } } catch (e) {} // the 2027 test: English first
+  try { if (ME && ((ME.settings || {}).lang === 'en' || (H27() && /yurcloset/i.test(ME.brand || ''))) && !localStorage.getItem('gpaLang')) { localStorage.setItem('gpaLang', 'en'); location.reload(); return; } } catch (e) {} // the brand's language (GPA Control) is the portal's first language // the 2027 test: English first
   if (H27()) { document.documentElement.classList.add('h27on'); h27Css(); h27Skin(); const pl = document.querySelector('#ptsBar .pl'); if (pl) { pl.setAttribute('data-noi18n', ''); pl.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>' + SX('اكسب خصم 50%', 'Earn 50% off'); } }
   helpLink();
   $('#authView').hidden = true; $('#appView').hidden = false; rememberMe(); ADDING = false; if ($('#aBack')) $('#aBack').hidden = true;
