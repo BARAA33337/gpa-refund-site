@@ -69,7 +69,7 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
 <main>
   <section id="login" hidden>
     <h1>Baraa Halim</h1>
-    <p class="mute" id="lmsg" role="status">Sign in with Face ID or your fingerprint, or get a one-time link by email.</p>
+    <p class="mute" id="lmsg" role="status"></p>
     <p style="display:flex;flex-wrap:wrap;gap:12px;margin:0"><button class="btn" id="pk" hidden>Face ID or fingerprint</button><button class="btn ghost" id="send">Email me the link</button></p>
   </section>
   <div id="app" hidden>
@@ -77,6 +77,7 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
       <div><h1>Baraa Halim</h1><p class="live"><i></i><span id="live"></span></p></div>
       <div class="seg" role="group" aria-label="Period"><button data-d="1">Today</button><button data-d="7">7 days</button><button data-d="30">30 days</button><button data-d="90">90 days</button></div>
     </header>
+    <section class="card full" id="pks"><h2 id="pkh"></h2><p class="mute" id="pkp"></p><div id="pklist"></div><p style="margin-top:14px"><button class="btn" id="pkadd" type="button">Turn on Face ID or fingerprint</button> <span id="pkmsg" class="mute" role="status"></span></p></section>
     <div class="kpis" id="kpis"></div>
     <section class="card"><h2>Visitors per day</h2><div id="chart"></div></section>
     <div class="grid">
@@ -94,7 +95,6 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
       <div class="sw"><input type="checkbox" id="b4"><label for="b4">Places left this week</label><p class="mute">Your weekly number minus real bookings since Saturday. <span id="leftn"></span></p><p><input type="number" id="b4n" min="1" max="50" aria-label="Sessions per week"> sessions a week</p></div>
       <p style="margin-top:14px"><button class="btn">Save boosts</button> <span id="bmsg" class="mute" role="status"></span></p>
     </form>
-    <section class="card full" id="pks"><h2>Face ID or fingerprint</h2><p class="mute">Add it once on this device, then open the dashboard any time without an email.</p><div id="pklist"></div><p style="margin-top:14px"><button class="btn" id="pkadd" type="button">Turn on Face ID or fingerprint</button> <span id="pkmsg" class="mute" role="status"></span></p></section>
     <p class="full mute"><span id="since"></span> <button class="del" id="out" style="color:var(--m)">Sign out</button></p>
   </div>
 </main>
@@ -105,8 +105,8 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
   var get=function(k){try{return localStorage.getItem(k)}catch(e){return null}},set=function(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){}};
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function call(p,b){return fetch(API+p,{method:b?'POST':'GET',headers:Object.assign(b?{'Content-Type':'application/json'}:{},key?{Authorization:'Bearer '+key}:{}),body:b?JSON.stringify(b):undefined}).then(function(r){if(r.status===401&&key){key=null;set('bh_key',null);login('Your session ended. Get a new link.')}if(!r.ok)throw new Error(r.status);return r.json()})}
-  function login(m){$('app').hidden=true;$('login').hidden=false;clearInterval(timer);if(m)$('lmsg').textContent=m}
-  $('send').onclick=function(){var b=this;b.disabled=true;$('lmsg').textContent='Sending...';call('/dash/login',{}).then(function(){$('lmsg').textContent='Sent. Open the email on this device within 30 minutes.'}).catch(function(e){$('lmsg').textContent=e.message==='429'?'Too many links. Try again in an hour.':"The email didn't send. Try again in a minute."}).then(function(){b.disabled=false})};
+  function login(m){$('app').hidden=true;$('login').hidden=false;clearInterval(timer);if(m){$('lmsg').textContent=m;$('lmsg').dataset.set=1}}
+  $('send').onclick=function(){var b=this;$('lmsg').dataset.set=1;b.disabled=true;$('lmsg').textContent='Sending...';call('/dash/login',{}).then(function(){$('lmsg').textContent='Sent. Open the email on this device within 30 minutes.'}).catch(function(e){$('lmsg').textContent=e.message==='429'?'Too many links. Try again in an hour.':"The email didn't send. Try again in a minute."}).then(function(){b.disabled=false})};
   $('out').onclick=function(){key=null;set('bh_key',null);login('Signed out.')};
   function rows(id,L,empty){var u=$(id);u.textContent='';var mx=Math.max.apply(null,L.map(function(x){return x[1]}).concat(1));if(!L.some(function(x){return x[1]})){u.appendChild(el('li','mute',empty));return}
     L.forEach(function(x){var li=el('li'),p=el('p'),i=el('i');p.appendChild(el('span','',x[0]));p.appendChild(el('b','',N(x[1])+(x[2]?' ('+x[2]+')':'')));i.style.width=(x[1]/mx*100)+'%';li.appendChild(p);li.appendChild(i);u.appendChild(li)})}
@@ -152,17 +152,23 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
   }
   var enc=function(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec=function(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)})};
   var RP='gpa-marketing.store',can=!!(window.PublicKeyCredential&&navigator.credentials);
-  $('pk').hidden=!can;$('pks').hidden=!can;if(!can)$('send').className='btn';
+  // the laptop asks for a finger, the iPhone for Face ID; before it is turned on here the email link comes first, so no QR code shows up
+  var ua0=navigator.userAgent,phone=/iPhone|iPad/.test(ua0)||(/Mac/.test(ua0)&&navigator.maxTouchPoints>1),bio=phone?'Face ID':/Mac|Android/.test(ua0)?'fingerprint':'fingerprint or PIN',here=!!get('bh_pk'),mine=null;
+  function ways(){var h=can&&here;$('pk').hidden=!can;$('pk').textContent=h?'Open with '+(phone?'':'your ')+bio:'I already turned it on';$('pk').className=h?'btn':'btn ghost';$('send').className=h?'btn ghost':'btn';$('pk').parentNode.insertBefore(h?$('pk'):$('send'),$('pk').parentNode.firstChild);
+    if(!$('lmsg').dataset.set)$('lmsg').textContent=h?'Welcome back.':can?'First time on this device? Open it once with the email link, then turn on '+bio+'.':'Get a one-time sign-in link by email.';
+    $('pks').hidden=!can;$('pkh').textContent=here?'Sign-in with '+bio+' is on':'Turn on '+bio;$('pkp').textContent=here?'These devices can open your dashboard.':'Do it once here. Next time you open the dashboard with '+(phone?'':'your ')+bio+', with no email.';$('pkadd').hidden=here;$('pkadd').textContent='Turn on '+bio}
+  function turned(i){here=true;set('bh_pk',i||'1');ways()}
+  ways();
   function passkeys(L){var u=$('pklist');u.textContent='';L.forEach(function(k){var r=el('p');r.style.cssText='display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 16px;align-items:center;border-top:1px solid var(--line);padding:8px 0;margin-top:8px';
-    r.appendChild(el('span','',k.name+', added '+fmt(k.created_at.slice(0,10))+(k.used_at?', last used '+fmt(k.used_at.slice(0,10)):'')));var d=el('button','del','Remove');d.type='button';d.setAttribute('aria-label','Remove passkey '+k.name);d.onclick=function(){if(d.dataset.sure)call('/dash/pk/del',{id:k.id}).then(load);else{d.dataset.sure=1;d.textContent='Remove it?';setTimeout(function(){delete d.dataset.sure;d.textContent='Remove'},4000)}};r.appendChild(d);u.appendChild(r)})}
+    r.appendChild(el('span','',k.name+', added '+fmt(k.created_at.slice(0,10))+(k.used_at?', last used '+fmt(k.used_at.slice(0,10)):'')));var d=el('button','del','Remove');d.type='button';d.setAttribute('aria-label','Remove passkey '+k.name);d.onclick=function(){if(d.dataset.sure)call('/dash/pk/del',{id:k.id}).then(function(){if(get('bh_pk')===k.id){here=false;set('bh_pk',null);ways()}$('pkmsg').textContent='';return load()});else{d.dataset.sure=1;d.textContent='Remove it?';setTimeout(function(){delete d.dataset.sure;d.textContent='Remove'},4000)}};r.appendChild(d);u.appendChild(r)})}
   $('pkadd').onclick=function(){var b=this,m=$('pkmsg');b.disabled=true;m.textContent='';
-    call('/dash/pk/new',{}).then(function(o){return navigator.credentials.create({publicKey:{challenge:dec(o.challenge),rp:{id:RP,name:'Baraa Halim'},user:{id:dec(o.user),name:'Baraa Halim',displayName:'Baraa Halim dashboard'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{residentKey:'required',requireResidentKey:true,userVerification:'required'},excludeCredentials:o.have.map(function(i){return{type:'public-key',id:dec(i)}}),timeout:120000}})})
-    .then(function(c){var r=c.response,ua=navigator.userAgent;return call('/dash/pk/add',{id:c.id,client:enc(r.clientDataJSON),auth:enc(r.getAuthenticatorData()),pub:enc(r.getPublicKey()),name:/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android phone':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows computer':'This device'})})
-    .then(function(){m.textContent="It's on. Use it next time you sign in.";return load()}).catch(function(e){m.textContent=e.name==='InvalidStateError'?"It's already on for this device.":e.name==='NotAllowedError'?'Cancelled. Nothing was added.':"Couldn't turn it on. Try again."}).then(function(){b.disabled=false})};
+    call('/dash/pk/new',{}).then(function(o){return navigator.credentials.create({publicKey:{challenge:dec(o.challenge),rp:{id:RP,name:'Baraa Halim'},user:{id:dec(o.user),name:'Baraa Halim',displayName:'Baraa Halim dashboard'},pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],authenticatorSelection:{authenticatorAttachment:'platform',residentKey:'required',requireResidentKey:true,userVerification:'required'},excludeCredentials:o.have.map(function(i){return{type:'public-key',id:dec(i)}}),timeout:120000}})})
+    .then(function(c){mine=c.id;var r=c.response,ua=navigator.userAgent;return call('/dash/pk/add',{id:c.id,client:enc(r.clientDataJSON),auth:enc(r.getAuthenticatorData()),pub:enc(r.getPublicKey()),name:/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)?'iPad':/Android/.test(ua)?'Android phone':/Mac/.test(ua)?'Mac':/Windows/.test(ua)?'Windows computer':'This device'})})
+    .then(function(){turned(mine);m.textContent="It's on. Use it next time you sign in.";return load()}).catch(function(e){if(e.name==='InvalidStateError')turned();m.textContent=e.name==='InvalidStateError'?"It's already on for this device.":e.name==='NotAllowedError'?'Cancelled. Nothing was added.':"Couldn't turn it on. Try again."}).then(function(){b.disabled=false})};
   $('pk').onclick=function(){var b=this,m=$('lmsg');b.disabled=true;
-    call('/dash/pk/start',{}).then(function(o){return navigator.credentials.get({publicKey:{challenge:dec(o.challenge),rpId:RP,userVerification:'required',timeout:120000}})})
-    .then(function(c){var r=c.response;return call('/dash/pk/enter',{id:c.id,client:enc(r.clientDataJSON),auth:enc(r.authenticatorData),sig:enc(r.signature)})}).then(function(r){key=r.key;set('bh_key',key);start()})
-    .catch(function(e){m.textContent=e.name==='NotAllowedError'?"Not signed in. If you haven't turned it on yet, get the email link first.":"That didn't work. Get the email link instead."}).then(function(){b.disabled=false})};
+    call('/dash/pk/start',{}).then(function(o){return navigator.credentials.get({publicKey:{challenge:dec(o.challenge),rpId:RP,userVerification:'required',hints:['client-device'],timeout:120000}})})
+    .then(function(c){mine=c.id;var r=c.response;return call('/dash/pk/enter',{id:c.id,client:enc(r.clientDataJSON),auth:enc(r.authenticatorData),sig:enc(r.signature)})}).then(function(r){key=r.key;set('bh_key',key);turned(mine);start()})
+    .catch(function(e){m.dataset.set=1;m.textContent=e.name==='NotAllowedError'?"Not signed in. If you haven't turned it on yet, get the email link first.":"That didn't work. Get the email link instead."}).then(function(){b.disabled=false})};
   function load(){return call('/dash/data?days='+days).then(draw).catch(function(e){if(key){$('app').hidden=false;$('live').textContent="Couldn't load the numbers. Retrying in a minute."}})}
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){days=+b.dataset.d;load()}});
   $('boost').oninput=function(){this.dataset.dirty=1;$('bmsg').textContent=''};
