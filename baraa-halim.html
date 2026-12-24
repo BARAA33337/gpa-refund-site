@@ -57,13 +57,33 @@ h3{font:400 28px/1.25 Lalezar,sans-serif}
 .price b{font:400 28px/1.2 Lalezar,sans-serif;white-space:nowrap}
 .offer ul{padding-inline-start:20px;margin:12px 0 28px}
 .offer .btn{margin-top:auto}
+.form{margin-top:24px;border:1px solid #2a4a48;border-radius:20px;padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;scroll-margin-top:24px}
+.form h3,.form .full,.form fieldset{grid-column:1/-1}
+.form fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}
+.form legend{font-weight:600;margin-bottom:8px;padding:0}
+.pick{position:relative}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:block;border:2px solid #2a4a48;border-radius:14px;padding:9px 18px}
+.pick input:checked+span{background:var(--btn);border-color:var(--btn);color:#fff;font-weight:600}
+.pick input:focus-visible+span{outline:3px solid var(--lamp);outline-offset:2px}
+.form label.f{display:block;font-weight:600}
+.form .f small{font-weight:400;color:var(--m);font-size:15px}
+.form .f input,.form .f textarea{display:block;width:100%;margin-top:6px;background:#0b1918;color:var(--t);border:1px solid #3a5f5b;border-radius:12px;padding:12px 14px;font:400 17px/1.5 "IBM Plex Sans",Arial;color-scheme:dark}
+.form .f input{height:52px}
+.form .f :focus{outline:3px solid var(--lamp);outline-offset:1px}
+.form button{border:2px solid var(--btn);font:600 18px/1.8 "IBM Plex Sans",Arial;cursor:pointer}
+.form button:disabled{opacity:.6;cursor:wait}
+.form [hidden],.form .hp{display:none!important}
+.note{color:var(--m);font-size:16px}
+#msg{font-weight:600}
+#msg:empty{display:none}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .more{background:var(--sofa);border-radius:20px;padding:28px 32px}
 .more a{color:var(--lamp)}
 .en{max-width:62ch;color:var(--m)}
 .en strong{color:var(--t)}
-@media(max-width:760px){.brands{grid-template-columns:1fr 1fr}.offers{grid-template-columns:1fr}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
+@media(max-width:760px){.brands{grid-template-columns:1fr 1fr}.offers,.form{grid-template-columns:1fr}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
 </style>
 </head>
 <body>
@@ -106,15 +126,35 @@ html{scroll-behavior:smooth}
           <li>I tell you what your brand needs.</li>
           <li>I send you the contacts of people who can help you.</li>
         </ul>
-        <a class="btn on" href="https://ig.me/m/baraahalim_" target="_blank" rel="noopener">Book on Instagram</a>
+        <a class="btn on" href="#book-form" data-plan="60">Book a time</a>
       </div>
       <div class="offer">
         <h3>Private WhatsApp</h3>
         <p>Message me directly about your brand.</p>
         <div class="price" style="margin-bottom:28px"><span>Direct access</span><b>5,500 EGP</b></div>
-        <a class="btn" href="https://ig.me/m/baraahalim_" target="_blank" rel="noopener">Ask for access</a>
+        <a class="btn" href="#book-form" data-plan="wa">Request access</a>
       </div>
     </div>
+    <form class="form" id="book-form" novalidate>
+      <h3>Book from here</h3>
+      <fieldset>
+        <legend>What do you want to book?</legend>
+        <label class="pick"><input type="radio" name="plan" value="30"><span>30 minutes, 1,000 EGP</span></label>
+        <label class="pick"><input type="radio" name="plan" value="60" checked><span>1 hour, 1,500 EGP</span></label>
+        <label class="pick"><input type="radio" name="plan" value="wa"><span>Private WhatsApp, 5,500 EGP</span></label>
+      </fieldset>
+      <label class="f">Your name<input name="name" autocomplete="name" maxlength="80" required></label>
+      <label class="f">WhatsApp number<input name="phone" type="tel" autocomplete="tel" maxlength="20" required></label>
+      <label class="f"><span>Email <small>(optional)</small></span><input name="email" type="email" autocomplete="email" maxlength="120"></label>
+      <label class="f"><span>Brand name or link <small>(optional)</small></span><input name="brand" maxlength="160"></label>
+      <label class="f when">Preferred day<input name="day" type="date"></label>
+      <label class="f when">Preferred time <small>(Cairo)</small><input name="time" type="time"></label>
+      <label class="f full"><span>What do you need help with? <small>(optional)</small></span><textarea name="notes" rows="4" maxlength="1000"></textarea></label>
+      <label class="hp" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"></label>
+      <p class="note full">I'll message you on WhatsApp to confirm the details and payment. You don't pay anything here.</p>
+      <p id="msg" class="full" role="status"></p>
+      <div class="full"><button class="btn on" type="submit">Send booking</button></div>
+    </form>
   </section>
   <section class="gpa">
     <h2>One system for the whole store.</h2>
@@ -129,5 +169,31 @@ html{scroll-behavior:smooth}
   <section class="more"><p>I also founded <a href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a> and <a href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a>.</p></section>
   <section class="en"><p><strong>Baraa Halim</strong> is a 20-year-old Egyptian marketer and developer, and the founder of GPA System, which handles order confirmation, refunds and exchanges, and customer loyalty for Shopify brands.</p></section>
 </main>
+<script>
+(function(){
+  var f=document.getElementById('book-form'),msg=document.getElementById('msg'),b=f.querySelector('button'),E=f.elements;
+  function plan(){return f.querySelector('[name=plan]:checked').value}
+  function sync(){f.querySelectorAll('.when').forEach(function(x){x.hidden=plan()==='wa'})}
+  function say(t){msg.textContent=t}
+  document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(){f.querySelector('[value="'+a.dataset.plan+'"]').checked=true;sync()})});
+  f.addEventListener('change',sync);
+  try{E.day.min=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(e){}
+  function latin(s){return s.replace(/[\u0660-\u0669]/g,function(c){return c.charCodeAt(0)-1632})}
+  f.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var d={};['name','phone','email','brand','day','time','notes','website'].forEach(function(k){d[k]=E[k].value.trim()});
+    d.plan=plan();d.phone=latin(d.phone);if(d.plan==='wa'){d.day='';d.time=''}
+    if(!d.name){say('Add your name.');E.name.focus();return}
+    if(!/^\+?\d{8,15}$/.test(d.phone.replace(/[^\d+]/g,''))){say('Check your WhatsApp number.');E.phone.focus();return}
+    if(d.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){say('Check your email address.');E.email.focus();return}
+    if(d.day&&E.day.min&&d.day<E.day.min){say('Choose a day from today onwards.');E.day.focus();return}
+    b.disabled=true;say('Sending...');
+    fetch('https://gpa-confirm-production.up.railway.app/consult/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw 0;f.reset();sync();say("Booking sent. I'll message you on WhatsApp to confirm.")}).catch(function(){
+      msg.textContent="Your booking didn't go through. ";var a=document.createElement('a');a.href='https://ig.me/m/baraahalim_';a.textContent='Message me on Instagram instead';msg.appendChild(a);
+    }).then(function(){b.disabled=false});
+  });
+  sync();
+})();
+</script>
 </body>
 </html>
