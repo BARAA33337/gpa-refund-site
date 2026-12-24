@@ -2,5 +2,7 @@ User-agent: *
 Allow: /
 Disallow: /size-demo.html
 Disallow: /loyalty-demo.html
+Disallow: /demo-shofangy.html
+Disallow: /shop.html
 
-Sitemap: https://gpa-refund-site-production.up.railway.app/sitemap.xml
+Sitemap: https://www.gpa-marketing.store/sitemap.xml
