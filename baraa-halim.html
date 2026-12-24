@@ -47,11 +47,23 @@ dt{font-weight:600;color:var(--lamp)}
 .brands{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:0 32px;margin-top:24px}
 .brands li{border-top:1px solid #2a4a48;padding:14px 0;font:400 clamp(22px,2.4vw,30px)/1.3 Lalezar,sans-serif}
 .brands a{text-decoration-color:var(--lamp);text-decoration-thickness:2px;text-underline-offset:6px}
+.offers{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:28px}
+.offer{border-radius:20px;padding:32px;display:flex;flex-direction:column;align-items:flex-start;border:1px solid #2a4a48}
+.offer.main{background:var(--sofa)}
+h3{font:400 28px/1.25 Lalezar,sans-serif}
+.offer p{margin-top:8px}
+.price{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #3a5f5b;padding:12px 0}
+.price:first-of-type{margin-top:20px}
+.price b{font:400 28px/1.2 Lalezar,sans-serif;white-space:nowrap}
+.offer ul{padding-inline-start:20px;margin:12px 0 28px}
+.offer .btn{margin-top:auto}
+html{scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .more{background:var(--sofa);border-radius:20px;padding:28px 32px}
 .more a{color:var(--lamp)}
 .en{max-width:62ch;color:var(--m)}
 .en strong{color:var(--t)}
-@media(max-width:760px){.brands{grid-template-columns:1fr 1fr}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
+@media(max-width:760px){.brands{grid-template-columns:1fr 1fr}.offers{grid-template-columns:1fr}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
 </style>
 </head>
 <body>
@@ -62,7 +74,8 @@ dt{font-weight:600;color:var(--lamp)}
       <p class="role">Marketer. Developer. Founder of GPA System.</p>
       <p class="lead">I'm 20, from Egypt. I bring brands their customers, then build the system that brings them back.</p>
       <div class="btns">
-        <a class="btn on" href="https://www.instagram.com/baraahalim_/" rel="me">@baraahalim_</a>
+        <a class="btn on" href="#book">Book a consultation</a>
+        <a class="btn" href="https://www.instagram.com/baraahalim_/" rel="me">@baraahalim_</a>
         <a class="btn" href="/">See GPA System</a>
       </div>
     </div>
@@ -80,6 +93,28 @@ dt{font-weight:600;color:var(--lamp)}
       <li>Caldo91</li>
       <li>Melton</li>
     </ul>
+  </section>
+  <section id="book">
+    <h2>Work with me 1:1</h2>
+    <div class="offers">
+      <div class="offer main">
+        <h3>Private consultation</h3>
+        <p>We go through your brand together, one on one.</p>
+        <div class="price"><span>30 minutes</span><b>1,000 EGP</b></div>
+        <div class="price"><span>1 hour</span><b>1,500 EGP</b></div>
+        <ul>
+          <li>I tell you what your brand needs.</li>
+          <li>I send you the contacts of people who can help you.</li>
+        </ul>
+        <a class="btn on" href="https://ig.me/m/baraahalim_" target="_blank" rel="noopener">Book on Instagram</a>
+      </div>
+      <div class="offer">
+        <h3>Private WhatsApp</h3>
+        <p>Message me directly about your brand.</p>
+        <div class="price" style="margin-bottom:28px"><span>Direct access</span><b>5,500 EGP</b></div>
+        <a class="btn" href="https://ig.me/m/baraahalim_" target="_blank" rel="noopener">Ask for access</a>
+      </div>
+    </div>
   </section>
   <section class="gpa">
     <h2>One system for the whole store.</h2>
