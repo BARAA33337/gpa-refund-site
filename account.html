@@ -452,9 +452,9 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script>
-// GPA portal language: Arabic (default) or English. English is applied to whatever the portal draws, as it draws it.
+// GPA portal language: English (default) or Arabic. English is applied to whatever the portal draws, as it draws it.
 (function () {
-  var LANG = 'ar'; try { LANG = localStorage.getItem('gpaLang') || 'ar'; } catch (e) {}
+  var LANG = 'en'; try { LANG = localStorage.getItem('gpaLang') || 'en'; } catch (e) {}
   window.GPA_LANG = LANG;
   document.addEventListener('click', function (e) { var b = e.target.closest('[data-lang-toggle]'); if (!b) return; try { localStorage.setItem('gpaLang', LANG === 'en' ? 'ar' : 'en'); } catch (x) {} location.reload(); });
   // only touch the button when it's wrong — otherwise the page watcher below would see its own change and loop
@@ -647,7 +647,7 @@ $('#authForm').addEventListener('submit', async e => {
 // ---------------- shell ----------------
 async function boot() {
   try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; SUP = j.support || null; } catch (e) { return showAuth(); }
-  try { if (ME && ((ME.settings || {}).lang === 'en' || (H27() && /yurcloset/i.test(ME.brand || ''))) && !localStorage.getItem('gpaLang')) { localStorage.setItem('gpaLang', 'en'); location.reload(); return; } } catch (e) {} // the brand's language (GPA Control) is the portal's first language // the 2027 test: English first
+  try { if (ME && (ME.settings || {}).lang === 'ar' && !localStorage.getItem('gpaLang')) { localStorage.setItem('gpaLang', 'ar'); location.reload(); return; } } catch (e) {} // the brand's language (GPA Control) is the portal's first language // the 2027 test: English first
   if (H27()) { document.documentElement.classList.add('h27on'); h27Css(); h27Skin(); const pl = document.querySelector('#ptsBar .pl'); if (pl) { pl.setAttribute('data-noi18n', ''); pl.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>' + SX('اكسب خصم 50%', 'Earn 50% off'); } }
   helpLink();
   $('#authView').hidden = true; $('#appView').hidden = false; rememberMe(); ADDING = false; if ($('#aBack')) $('#aBack').hidden = true;
@@ -1214,7 +1214,7 @@ async function histView() {
   $('#gBox').innerHTML = '<div class="skel"></div>';
   let j; try { j = await api('/hub/api/games'); } catch (e) { $('#gBox').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   setPrize(j.monthPrize); const H = j.history || [], W = j.won || [], wins = H.filter(g => g.status === 'won').length;
-  const dt = iso => { try { return new Date(iso).toLocaleString((localStorage.getItem('gpaLang') || 'ar') === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
+  const dt = iso => { try { return new Date(iso).toLocaleString((localStorage.getItem('gpaLang') || 'en') === 'en' ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
   $('#gBox').innerHTML = `<div class="gcard"><div class="kpis" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"><div class="card"><span class="muted" style="font-size:13px">جولات</span><b class="en" style="font-size:22px">${H.length}</b></div><div class="card"><span class="muted" style="font-size:13px">كسبت</span><b class="en" style="font-size:22px">${wins}</b></div><div class="card"><span class="muted" style="font-size:13px">جوايز</span><b class="en" style="font-size:22px">${W.length}</b></div></div>
   ${W.length ? `<b>🏆 الجوايز</b><div style="display:grid;gap:8px">${W.map(w => `<div class="card" style="display:flex;gap:10px;align-items:center;padding:12px 14px"><b class="en" style="font-size:18px">${Math.round((w.pct || 0) * 100)}%</b><span style="flex:1">${GLV[w.game] || esc(w.game || '')}</span><span class="muted en" style="font-size:13px">${esc(w.month || '')}</span></div>`).join('')}</div>` : ''}
   <b>الجولات</b>${H.length ? `<div style="display:grid;gap:8px">${H.map(g => { const r = GRS[g.status] || ['', g.status]; return `<div class="card" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 14px"><span style="font-size:20px">${g.kind === 'xo' ? '✕◯' : '♞'}</span><span style="flex:1;min-width:140px;display:grid"><b>${GLV[g.level] || esc(g.level || '')}</b><span class="muted" style="font-size:13px"><span class="en">${g.moves}</span> حركة · ${dt(g.at)}</span></span><span class="pill ${r[0]}">${r[1]}</span></div>`; }).join('')}</div>` : '<p class="muted">لسه ملعبتش ولا جولة. ابدأ بالشطرنج أو XO.</p>'}</div>`;
@@ -3306,7 +3306,7 @@ async function openJourney(J0, TEST) {
           if (c === 'Bosta') await wr('/hub/api/ship/connect', { method: 'POST', body: JSON.stringify({ courier: 'bosta', key }) }); else await wr('/hub/api/ship/request', { method: 'POST', body: JSON.stringify({ name: S.courierOther ? $('#jrCn').value : c, key }) }); toast(T('✓ اتوصّلت', '✓ Connected')); } }
         if (k === 'profit' && S.pf) { await wr('/hub/api/profit/open', { method: 'POST', body: JSON.stringify({ mode: S.pf }) }); toast(T('✓ اتفتح — هيتضاف على فاتورتك', '✓ Opened — added to your invoice')); }
       }
-      if (k === 'done') { await save({ done: true }); o.remove(); document.body.style.overflow = ''; if (TEST) { toast(L === 'en' ? '✓ Test finished — nothing was changed' : '✓ التجربة خلصت — مفيش حاجة اتغيرت'); return; } if ((localStorage.getItem('gpaLang') || 'ar') !== L) { try { localStorage.setItem('gpaLang', L); } catch (e) {} location.reload(); return; } await refreshMe(); route(); return; }
+      if (k === 'done') { await save({ done: true }); o.remove(); document.body.style.overflow = ''; if (TEST) { toast(L === 'en' ? '✓ Test finished — nothing was changed' : '✓ التجربة خلصت — مفيش حاجة اتغيرت'); return; } if ((localStorage.getItem('gpaLang') || 'en') !== L) { try { localStorage.setItem('gpaLang', L); } catch (e) {} location.reload(); return; } await refreshMe(); route(); return; }
       i++; await save({ step: i }); paint();
     } catch (e) { err(e.message || String(e)); }
     busy = false; };
