@@ -137,7 +137,7 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
     chart(j.daily);
     var f=j.funnel,pc=function(n){return f[0]?Math.round(n/f[0]*100)+'%':''};
     rows('funnel',[['Visited your page',f[0]],['Reached the prices',f[1],pc(f[1])],['Started the form',f[2],pc(f[2])],['Sent a booking',f[3],pc(f[3])]],'No visits in this period yet.');
-    var nm=function(x){return[NAME[x.k]||x.k,x.n]};
+    var nm=function(x){return[NAME[x.k]||(/^ad/.test(x.k)?'Ad: '+x.k.replace(/^ad[-_ ]?/,''):x.k),x.n]};
     rows('sources',j.sources.map(nm),'No visits in this period yet.');rows('devices',j.devices.map(nm),'No visits in this period yet.');
     var c=j.clicks;rows('clicks',[['Sticky book button',c.sticky],['Leaving reminder',c.exit],['Announcement bar',c.bar],['Your Instagram',c.insta],['GPA System',c.gpa]].concat(j.brands.map(function(x){return['Brand: '+x.k,x.n]})).filter(function(x){return x[1]}),'Nothing pressed yet.');
     var B=$('books');B.textContent='';if(!j.bookings.length)B.appendChild(el('p','mute','No bookings yet.'));
