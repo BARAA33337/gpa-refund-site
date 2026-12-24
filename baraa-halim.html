@@ -49,7 +49,10 @@ dt{font-weight:600;color:var(--lamp)}
 .marquee:hover .track,.marquee:focus-within .track{animation-play-state:paused}
 @keyframes slide{to{transform:translateX(-50%)}}
 .brands{list-style:none;padding:0;display:flex;flex:none}
-.brands li{padding:22px 28px;white-space:nowrap;font:400 clamp(26px,3vw,38px)/1.3 Lalezar,sans-serif}
+.brands li,.brands a{display:flex;align-items:center;gap:14px;text-decoration:none}
+.brands img{display:block;flex:none;opacity:.94}
+.brands a:hover{color:var(--lamp)}
+.brands li{height:104px;padding:0 32px;white-space:nowrap;font:400 clamp(26px,3vw,38px)/1.3 Lalezar,sans-serif}
 @media(prefers-reduced-motion:reduce){.marquee{overflow-x:auto}.track{animation:none}.brands[aria-hidden]{display:none}}
 .brands a{text-decoration-color:var(--lamp);text-decoration-thickness:2px;text-underline-offset:6px}
 .offers{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:28px}
@@ -105,7 +108,7 @@ html{scroll-behavior:smooth}
 .more a{color:var(--lamp)}
 .en{max-width:62ch;color:var(--m)}
 .en strong{color:var(--t)}
-@media(max-width:760px){.brands li{padding:18px 20px}.offers,.form{grid-template-columns:1fr}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
+@media(max-width:760px){.brands li{height:84px;padding:0 22px}.brands img{zoom:.8}.offers,.form{grid-template-columns:1fr}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
 </style>
 </head>
 <body>
@@ -127,17 +130,17 @@ html{scroll-behavior:smooth}
     <h2>Brands I've worked with</h2>
     <div class="marquee"><div class="track">
     <ul class="brands">
-      <li>YURCLOSET</li>
-      <li><a href="https://ryval.world/" target="_blank" rel="noopener">RYVAL</a></li>
-      <li><a href="https://vounaeg.com/" target="_blank" rel="noopener">Vouna</a></li>
-      <li>ILMGZN</li>
-      <li>Driphouse</li>
+      <li><img src="/brands/yurcloset.png" alt="YURCLOSET" width="168" height="50"></li>
+      <li><a href="https://ryval.world/" target="_blank" rel="noopener"><img src="/brands/ryval.png" alt="" width="60" height="48"><span>RYVAL</span></a></li>
+      <li><a href="https://vounaeg.com/" target="_blank" rel="noopener"><img src="/brands/vouna.png" alt="Vouna" width="167" height="56"></a></li>
+      <li><img src="/brands/ilmgzn.png" alt="ILMGZN" width="234" height="34"></li>
+      <li><img src="/brands/driphouse.png" alt="" width="39" height="44"><span>Driphouse</span></li>
       <li>Zeina Maison Preloved</li>
-      <li>Caldo91</li>
-      <li>Melton</li>
+      <li><img src="/brands/caldo91.png" alt="Caldo91" width="166" height="42"></li>
+      <li><img src="/brands/melton.png" alt="Melton" width="106" height="58"></li>
       <li>OG&amp;CO</li>
       <li>Pyramid Martial Arts</li>
-      <li>Never Seen</li>
+      <li><img src="/brands/neverseen.png" alt="" width="61" height="46"><span>Neverseen</span></li>
     </ul>
     </div></div>
   </section>
