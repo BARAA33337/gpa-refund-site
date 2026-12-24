@@ -654,6 +654,7 @@ async function boot() {
   paintShell();
   route();
   if (ME.status !== 'pending') paintPoints();
+  if (!asGPA()) setTimeout(() => trialEndAsk(false), 1500);
   try { if (standalone() && !AS_ADMIN && localStorage.getItem('gpaAppSeen') !== new Date().toISOString().slice(0, 10)) api('/hub/api/app/seen', { method: 'POST', body: JSON.stringify({ os: isIOS() ? 'ios' : /android/i.test(navigator.userAgent) ? 'android' : 'desktop' }) }).then(() => { try { localStorage.setItem('gpaAppSeen', new Date().toISOString().slice(0, 10)); } catch (e) {} }).catch(() => {}); } catch (e) {}
   setTimeout(() => { if (ME && ME.status === 'pending' && standalone()) notifPop(); if (ME && ME.status !== 'pending') { (standalone() && notifPop()) || (ME.member && teamPop()) || notifPop() || gamesSoon(); crSoon(); if (location.hash === '#follow') followPop(true); } }, 1500); // the only popup: turn on notifications (for anyone who hasn't) pushSubscribe(); pollNotes(true); clearInterval(boot.t); boot.t = setInterval(pollNotes, 20000);
 }
@@ -790,9 +791,33 @@ const busy = () => { const el = document.activeElement; return (el && /^(INPUT|T
 function verApply(now) { if (!NEWVER) return; if (now || !busy()) { try { navigator.serviceWorker && navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}); } catch (e) {} setTimeout(() => location.reload(), 300); } }
 function verCheck(fromBack) { fetch('/account-sw.js', { cache: 'no-store' }).then(r => r.text()).then(t => { const v = (t.match(/gpa-account-v\d+/) || [])[0]; if (!v) return; if (!VER) VER = v; else if (v !== VER) { NEWVER = true; verApply(fromBack); } }).catch(() => {}); }
 verCheck(); setInterval(() => verCheck(false), 60e3); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') verCheck(true); });
+// 🎁 end of the free trial: the brand's 14-day report → continue (pay) or not (why + a call if they want)
+async function trialEndAsk(force) { if ($('#trialAsk')) return; let j; try { j = await api('/hub/api/trial-end'); } catch (e) { return; } if (!j.show && !(force && !j.decided && j.report)) return;
+  const N = n => Number(n || 0).toLocaleString('en-US'), R = j.report || {}, apps = Object.entries(R.apps || {});
+  const d = document.createElement('div'); d.id = 'trialAsk'; d.setAttribute('data-noi18n', ''); d.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px';
+  const close = () => d.remove(), wa = j.support ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${j.support}">💬 ${SX('كلّمنا واتساب', 'Message us on WhatsApp')}</a>` : '';
+  const step1 = () => `<div class="card" style="max-width:460px;width:100%;display:grid;gap:12px;max-height:92vh;overflow:auto"><b style="font-size:20px">🎁 ${SX('تجربتك المجانية خلصت', 'Your free trial is over')}</b>
+    <p class="muted" style="margin:0">${SX(`الـ 14 يوم مع GPA (${R.from || ''} ← ${R.to || ''})`, `Your 14 days with GPA (${R.from || ''} → ${R.to || ''})`)}</p>
+    ${R.total ? `<div style="background:#111;color:#FFDE59;border-radius:14px;padding:16px;text-align:center"><small style="color:#fff">${SX('GPA جابلك / وفّرلك', 'GPA brought / saved you')}</small><div class="en" style="font-size:32px;font-weight:800">${N(R.total)} ${SX('ج.م', 'EGP')}</div></div>${apps.map(([k, v]) => `<div style="display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span>${esc(k)}</span><b class="en">${N(v)}</b></div>`).join('')}` : `<p style="margin:0">${SX('الأرقام لسه قليلة لأن متجرك لسه بادئ مع GPA — كل ما الأوردرات تزيد هتشوف الفرق.', 'The numbers are still small because your store has just started with GPA.')}</p>`}
+    <p style="margin:0">${SX(`تحب تكمّل؟ الاشتراك <b class="en">${N(j.price)}</b> ج.م في الشهر.`, `Continue? It's <b class="en">${N(j.price)}</b> EGP a month.`)}</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-y" id="taGo">✓ ${SX('أيوه، هكمّل', 'Yes, continue')}</button><button class="btn btn-ghost" id="taNo">${SX('مش هكمّل', 'No, cancel')}</button>${wa}</div></div>`;
+  const R2 = [['price', SX('السعر غالي عليا', 'Too expensive')], ['results', SX('مش شايف نتيجة كفاية', 'Not enough results')], ['problem', SX('عندي مشكلة تقنية', 'A technical problem')], ['notnow', SX('مش محتاجه دلوقتي', "I don't need it now")], ['other', SX('حاجة تانية', 'Something else')]];
+  const step2 = () => `<div class="card" style="max-width:460px;width:100%;display:grid;gap:10px"><b style="font-size:18px">${SX('ليه مش هتكمّل؟', "Why aren't you continuing?")}</b><small class="muted">${SX('رأيك بيفرق معانا — وممكن نحلّها.', 'Your answer helps — we may be able to fix it.')}</small>
+    ${R2.map(([k, l], i) => `<label style="display:flex;gap:8px;align-items:center"><input type="radio" name="taR" value="${k}" ${i ? '' : 'checked'}> ${l}</label>`).join('')}
+    <textarea class="i" id="taNote" rows="3" maxlength="600" placeholder="${SX('قولنا أكتر (اختياري)', 'Tell us more (optional)')}"></textarea>
+    <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="taCall" checked> ${SX('عايز حد من GPA يكلّمني يحلّها', 'I want someone from GPA to call me')}</label>
+    <input class="i en" id="taPhone" dir="ltr" value="${esc(ME.phone || '')}" placeholder="01xxxxxxxxx">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-y" id="taSend">${SX('ابعت', 'Send')}</button><button class="btn btn-ghost" id="taBack">${SX('رجوع', 'Back')}</button>${wa}</div></div>`;
+  const send = async body => { try { return await api('/hub/api/trial-end', { method: 'POST', body: JSON.stringify(body) }); } catch (e) { toast(e.message); return null; } };
+  const bind1 = () => { d.innerHTML = step1(); $('#taGo').onclick = async () => { if (await send({ choice: 'continue' })) { close(); toast(SX('أهلًا بيك مع GPA ✓ ادفع من الفواتير', 'Welcome aboard ✓ pay from Invoices')); location.hash = '#billing'; } }; $('#taNo').onclick = bind2; };
+  const bind2 = () => { d.innerHTML = step2(); $('#taBack').onclick = bind1; $('#taCall').onchange = e => { $('#taPhone').style.display = e.target.checked ? '' : 'none'; };
+    $('#taSend').onclick = async () => { const r = await send({ choice: 'cancel', reason: (d.querySelector('input[name=taR]:checked') || {}).value, note: $('#taNote').value, callMe: $('#taCall').checked, phone: $('#taPhone').value });
+      if (r) d.innerHTML = `<div class="card" style="max-width:420px;width:100%;display:grid;gap:10px;text-align:center"><b style="font-size:18px">${SX('شكرًا إنك قولتلنا 💛', 'Thanks for telling us 💛')}</b><p class="muted" style="margin:0">${$('#taCall') && r.decision.callMe ? SX('حد من فريق GPA هيكلّمك قريب.', 'Someone from GPA will call you soon.') : SX('لو غيّرت رأيك إحنا هنا.', 'If you change your mind, we are here.')}</p><div style="display:flex;gap:8px;justify-content:center">${wa}<button class="btn btn-ghost btn-sm" id="taX">${SX('قفل', 'Close')}</button></div></div>`, $('#taX').onclick = close; }; };
+  d.onclick = e => { if (e.target === d) close(); }; document.body.appendChild(d); bind1(); }
 function route() {
   if (NEWVER && !document.querySelector('input:focus,textarea:focus')) { location.reload(); return; }
   if (!ME) return; const t = (location.hash.slice(1).split('/')[0]) || (isPhone() && !standalone() && ME.status !== 'pending' ? 'start' : 'overview');
+  if (t === 'trial-end') { history.replaceState(null, '', '#overview'); trialEndAsk(true); route(); return; }
   // #install (from a notification or a message): straight to Shopify's install page for the GPA System app
   if (t === 'install') { const app = location.hash.slice(1).split('/')[1] || 'system'; history.replaceState(null, '', '#overview');
     if (asGPA()) { toast(SX('ده لينك تنزيل التطبيق — البراند هو اللي يفتحه', 'This is the app install link — the brand opens it')); route(); return; }
