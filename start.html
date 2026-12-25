@@ -24,6 +24,7 @@ body{font-family:var(--ar)}
 .pts span{color:var(--mu2);font-size:14.5px}
 .ok3{display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--mu2);font-size:14px;margin:4px 0 0}
 .ok3 i{font-style:normal;color:var(--y);margin-left:6px}
+.go1{display:none!important}@media(max-width:860px){.hd2{flex-wrap:nowrap!important;padding-inline:20px!important;box-sizing:border-box}.hd2 .lg{margin:0}.go1{display:flex!important;justify-content:center;width:100%;box-sizing:border-box;margin:0 0 22px}.fm{position:static!important;scroll-margin-top:12px}}
 .fm{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;position:sticky;top:18px}
 .fm h2{font-size:22px;margin:0 0 6px}.fm p.s{color:var(--mu2);margin:0 0 16px;font-size:14.5px}
 .fm label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
@@ -35,12 +36,12 @@ body{font-family:var(--ar)}
 .fm .b{width:100%;margin-top:18px}
 .er{color:#ff8a80;font-size:14px;min-height:20px;margin-top:10px}
 .dn{text-align:center;padding:10px 0}.dn h2{font-size:24px;margin:10px 0}.dn p{color:var(--mu2);line-height:1.8}
-.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.hp{position:absolute!important;top:0;right:0;width:1px!important;height:1px!important;padding:0!important;border:0!important;opacity:0;clip-path:inset(50%);pointer-events:none}
 .ft2 a{color:inherit}
 </style>
 <!-- Meta Pixel · GPA Marketing (dataset 2319756118896566) -->
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','2319756118896566');fbq('track','PageView');
-document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(/wa\.me\/|api\.whatsapp\.com/.test(h)){fbq('track','Lead',{content_name:/call/i.test(decodeURIComponent(h))||/\u0645\u0643\u0627\u0644\u0645\u0629/.test(decodeURIComponent(h))?'call':'whatsapp',page:location.pathname});}else if(/checkout\.html/.test(h)){fbq('track','InitiateCheckout',{page:location.pathname});}},true);</script>
+document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href]');if(!a)return;var h=a.getAttribute('href')||'';if(a.closest('#dn'))return;if(/wa\.me\/|api\.whatsapp\.com/.test(h)){fbq('track','Lead',{content_name:/call/i.test(decodeURIComponent(h))||/\u0645\u0643\u0627\u0644\u0645\u0629/.test(decodeURIComponent(h))?'call':'whatsapp',page:location.pathname});}else if(/checkout\.html/.test(h)){fbq('track','InitiateCheckout',{page:location.pathname});}},true);</script>
 <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=2319756118896566&ev=PageView&noscript=1" alt=""></noscript>
 </head>
 <body>
@@ -50,6 +51,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <span class="eb2">لبراندات شوبيفاي في مصر</span>
 <h1>براندك بيبيع أكتر، وانت بتتعب أقل.</h1>
 <p class="lead">GPA System بيتركب على متجرك الشوبيفاي من غير ما تغير الثيم، وبيمسك كل اللي بعد ما العميل يدوس «اشتري». احنا اللي بنركّبه، وأول 14 يوم مجاناً.</p>
+<a class="b y go1" href="#f">ابدأ التجربة المجانية</a>
 <ul class="pts">
 <li><b>الاستبدال والمرتجع</b><span>صفحة باسم براندك: العميل يكتب رقم الأوردر ويختار القطعة والمقاس الجديد، وانت توافق بضغطة والستوك يتظبط لوحده.</span></li>
 <li><b>تأكيد أوردرات الكاش على الواتساب</b><span>كل أوردر كاش بيتأكد من رقم براندك قبل ما يتشحن، فتشحن بس اللي هيستلم.</span></li>
@@ -84,7 +86,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 (function(){
   var API='https://gpa-confirm-production.up.railway.app/trial/request', WA='https://wa.me/201038383141?text=';
   var f=document.getElementById('tf'), er=document.getElementById('er'), go=document.getElementById('go'), dn=document.getElementById('dn'), pick={};
-  var q=new URLSearchParams(location.search), src=[q.get('utm_campaign'),q.get('utm_content')].filter(Boolean).join(' / ');
+  var q=new URLSearchParams(location.search), src=[q.get('utm_campaign'),q.get('utm_content')].filter(Boolean).join(' / ')||(q.get('fbclid')?'meta-ad':'');
   document.querySelectorAll('.ch').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});pick[g.dataset.k]=b.dataset.v;er.textContent='';});});
   function wa(t){return WA+encodeURIComponent(t);}
   f.addEventListener('submit',function(e){
@@ -97,7 +99,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     if(!d.shopify){er.textContent='قولنا متجرك على شوبيفاي ولا لأ';return;}
     go.disabled=true; go.textContent='ثانية واحدة...';
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j;});}).then(function(j){
-      try{fbq('track','Lead',{content_name:'start-form',fit:j.fit?'yes':'no'});}catch(x){}
+      try{if(j.fit)fbq('track','Lead',{content_name:'start-form',fit:'yes'});else fbq('trackCustom','LeadNotFit',{content_name:'start-form'});}catch(x){}
       f.hidden=true; dn.hidden=false;
       var msg='أهلاً GPA 👋 لسه مسجل في صفحة التجربة. البراند: '+d.brand;
       dn.innerHTML=j.fit?'<div style="font-size:40px">✓</div><h2>تمام! هنكلمك خلال 24 ساعة</h2><p>هنبعتلك على الواتساب نحدد ميعاد مكالمة 15 دقيقة. لو مستعجل ابعتلنا دلوقتي.</p><a class="b y" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="'+wa(msg)+'">ابعتلنا على واتساب</a>'
