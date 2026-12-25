@@ -84,11 +84,10 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <footer class="ft2">© 2026 GPA System · <a href="/">gpa-marketing.store</a> · <a href="/privacy.html">الخصوصية</a> · <a href="/terms.html">الشروط</a> · القاهرة، مصر</footer>
 <script>
 (function(){
-  var API='https://gpa-confirm-production.up.railway.app/trial/request', WA='https://wa.me/201038383141?text=';
+  var API='https://gpa-confirm-production.up.railway.app/trial/request';
   var f=document.getElementById('tf'), er=document.getElementById('er'), go=document.getElementById('go'), dn=document.getElementById('dn'), pick={};
   var q=new URLSearchParams(location.search), src=[q.get('utm_campaign'),q.get('utm_content')].filter(Boolean).join(' / ')||(q.get('fbclid')?'meta-ad':'');
   document.querySelectorAll('.ch').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});pick[g.dataset.k]=b.dataset.v;er.textContent='';});});
-  function wa(t){return WA+encodeURIComponent(t);}
   f.addEventListener('submit',function(e){
     e.preventDefault(); er.textContent='';
     var d={name:f.name.value.trim(),phone:f.phone.value.replace(/[^\d+]/g,''),brand:f.brand.value.trim(),sales:pick.sales||'',shopify:pick.shopify||'',pain:f.pain.value,website:f.website.value,src:src};
@@ -101,12 +100,11 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
     fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){return r.json().then(function(j){if(!r.ok)throw new Error(j.error||r.status);return j;});}).then(function(j){
       try{if(j.fit)fbq('track','Lead',{content_name:'start-form',fit:'yes'});else fbq('trackCustom','LeadNotFit',{content_name:'start-form'});}catch(x){}
       f.hidden=true; dn.hidden=false;
-      var msg='أهلاً GPA 👋 لسه مسجل في صفحة التجربة. البراند: '+d.brand;
-      dn.innerHTML=j.fit?'<div style="font-size:40px">✓</div><h2>تمام! هنكلمك خلال 24 ساعة</h2><p>هنبعتلك على الواتساب نحدد ميعاد مكالمة 15 دقيقة. لو مستعجل ابعتلنا دلوقتي.</p><a class="b y" style="width:100%;margin-top:10px" target="_blank" rel="noopener" href="'+wa(msg)+'">ابعتلنا على واتساب</a>'
+      dn.innerHTML=j.fit?'<div style="font-size:40px">✓</div><h2>تمام! هنكلمك خلال 24 ساعة</h2><p>هنبعتلك على الواتساب نحدد ميعاد مكالمة 15 دقيقة.</p>'
         :'<div style="font-size:40px">🙏</div><h2>شكراً إنك سجلت!</h2><p>GPA System مناسب أكتر للبراندات اللي على شوبيفاي ومبيعاتها 40 ألف في الشهر أو أكتر. أول ما توصل لكده كلمنا وهنساعدك.</p><a class="b" style="width:100%;margin-top:10px;background:var(--line);color:var(--ink)" href="/">شوف GPA System</a>';
     }).catch(function(){
       go.disabled=false; go.textContent='ابعت وابدأ التجربة';
-      er.innerHTML='حصلت مشكلة. <a style="color:var(--y)" target="_blank" rel="noopener" href="'+wa('أهلاً GPA 👋 عايز أجرب GPA System 14 يوم مجاناً. البراند: '+d.brand)+'">ابعتلنا على الواتساب</a>';
+      er.textContent='حصلت مشكلة ومتبعتش. دوس ابعت تاني كمان شوية.';
     });
   });
 })();
