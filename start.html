@@ -90,7 +90,7 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   document.querySelectorAll('.ch').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});pick[g.dataset.k]=b.dataset.v;er.textContent='';});});
   f.addEventListener('submit',function(e){
     e.preventDefault(); er.textContent='';
-    var d={name:f.name.value.trim(),phone:f.phone.value.replace(/[^\d+]/g,''),brand:f.brand.value.trim(),sales:pick.sales||'',shopify:pick.shopify||'',pain:f.pain.value,website:f.website.value,src:src};
+    var d={name:f.name.value.trim(),phone:f.phone.value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)&15}).replace(/[^\d+]/g,''),brand:f.brand.value.trim(),sales:pick.sales||'',shopify:pick.shopify||'',pain:f.pain.value,website:f.website.value,src:src};
     if(!d.name){er.textContent='اكتب اسمك';return f.name.focus();}
     if(!/^\+?\d{10,15}$/.test(d.phone)){er.textContent='اكتب رقم واتساب صحيح';return f.phone.focus();}
     if(!d.brand){er.textContent='اكتب اسم البراند أو لينك الإنستجرام';return f.brand.focus();}
