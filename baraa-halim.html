@@ -105,6 +105,7 @@ h3{font:400 28px/1.25 Lalezar,sans-serif}
 .note{color:var(--m);font-size:16px}
 #msg{font-weight:600}
 #msg:empty{display:none}
+#away{border:1px solid var(--btn);border-radius:12px;padding:12px 16px;font-weight:600}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .more{background:var(--sofa);border-radius:20px;padding:28px 32px}
@@ -211,6 +212,7 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
     </div>
     <form class="form" id="book-form" novalidate>
       <h3>Book from here</h3>
+      <p class="full" id="away" hidden></p>
       <p class="full" id="left" hidden></p>
       <fieldset>
         <legend>What do you want to book?</legend>
@@ -268,6 +270,10 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
   function plan(){return f.querySelector('[name=plan]:checked').value}
   function sync(){f.querySelectorAll('.when').forEach(function(x){x.hidden=plan()==='wa'})}
   function say(t){msg.textContent=t}
+  // "not available until" from the dashboard: earlier days can't be picked
+  var away='',nice='';
+  window.bhAway=function(u){if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(u||''))return;away=u;nice=new Date(u+':00Z').toLocaleString('en-GB',{day:'numeric',month:'long',hour:'numeric',minute:'2-digit',hour12:true,timeZone:'UTC'}).replace(/:00/,'').replace(/ ?([ap])\.?m\.?$/i,function(x,c){return ' '+c.toLowerCase()+'m'});
+    var p=document.getElementById('away');p.textContent="I'm not available until "+nice+' (Cairo time). You can still send your booking now for any time after that.';p.hidden=false;E.day.min=u.slice(0,10)};
   document.querySelectorAll('[data-plan]').forEach(function(a){a.addEventListener('click',function(){f.querySelector('[value="'+a.dataset.plan+'"]').checked=true;sync()})});
   f.addEventListener('change',sync);
   try{E.day.min=new Date().toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'})}catch(e){}
@@ -279,9 +285,10 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
     if(!d.name){say('Add your name.');E.name.focus();return}
     if(!/^\+?\d{8,15}$/.test(d.phone.replace(/[^\d+]/g,''))){say('Check your WhatsApp number.');E.phone.focus();return}
     if(d.email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email)){say('Check your email address.');E.email.focus();return}
+    if(away&&d.day&&(d.day<away.slice(0,10)||(d.day===away.slice(0,10)&&d.time&&d.time<away.slice(11)))){say("I'm not available then. Choose a time after "+nice+'.');(d.day<away.slice(0,10)?E.day:E.time).focus();return}
     if(d.day&&E.day.min&&d.day<E.day.min){say('Choose a day from today onwards.');E.day.focus();return}
     b.disabled=true;say('Sending...');
-    fetch('https://gpa-confirm-production.up.railway.app/consult/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){if(!r.ok)throw 0;f.reset();sync();window.bhT&&bhT('sent',d.plan);say("Booking sent. I'll message you on WhatsApp to confirm.")}).catch(function(){
+    fetch('https://gpa-confirm-production.up.railway.app/consult/book',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}).then(function(r){if(r.status===409)return r.json().then(function(j){bhAway(j.until);say("I'm not available then. Choose a time after "+nice+'.')});if(!r.ok)throw 0;f.reset();sync();window.bhT&&bhT('sent',d.plan);say("Booking sent. I'll message you on WhatsApp to confirm.")}).catch(function(){
       msg.textContent="Your booking didn't go through. ";var a=document.createElement('a');a.href='https://ig.me/m/baraahalim_';a.textContent='Message me on Instagram instead';msg.appendChild(a);
     }).then(function(){b.disabled=false});
   });
@@ -304,7 +311,7 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
   if(window.IntersectionObserver){seen={hero:true,book:false};var o=new IntersectionObserver(function(L){L.forEach(function(x){var b=x.target===book;seen[b?'book':'hero']=x.isIntersecting;if(b&&x.isIntersecting)bhT('book')});bar()},{rootMargin:'0px 0px -25% 0px'});o.observe(hero);o.observe(book)}
   var bye=$('bye'),close=function(){bye.close()};bye.querySelector('button').onclick=close;bye.querySelector('a').addEventListener('click',close);bye.addEventListener('click',function(e){if(e.target===bye)close()});
   document.documentElement.addEventListener('mouseleave',function(e){if(e.clientY>5||!exit||started||!bye.showModal||!matchMedia('(hover:hover) and (min-width:761px)').matches)return;try{if(sessionStorage.bh_bye)return;sessionStorage.bh_bye=1}catch(x){}exit=false;bye.showModal()});
-  fetch(API+'/boost').then(function(r){return r.json()}).then(function(c){on=c.sticky;exit=c.exit;bar();
+  fetch(API+'/boost').then(function(r){return r.json()}).then(function(c){bhAway(c.away);on=c.sticky;exit=c.exit;bar();
     if(c.bar){var a=document.createElement('div'),l=document.createElement('a');a.className='annc';l.href='#book';l.dataset.t='bar';l.dir='auto';l.textContent=c.bar;a.appendChild(l);document.body.insertBefore(a,document.body.firstChild)}
     if(c.left!=null){var p=$('left');p.textContent=c.left?c.left+(c.left===1?' place':' places')+' left this week.':"This week is full. Send your booking and I'll offer you a time next week.";p.hidden=false}}).catch(function(){});
 })();

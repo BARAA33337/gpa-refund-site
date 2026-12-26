@@ -49,7 +49,7 @@ button{cursor:pointer}
 .bk:first-child{border:0;padding-top:8px}
 .bk p{overflow-wrap:anywhere}
 .bk .act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
-select,input[type=text],input[type=number]{background:#081413;border:1px solid #3a5f5b;border-radius:10px;padding:8px 12px}
+select,input[type=text],input[type=number],input[type=datetime-local]{background:#081413;border:1px solid #3a5f5b;border-radius:10px;padding:8px 12px}
 .del{background:none;border:0;color:var(--bad);text-decoration:underline;padding:8px}
 .sw{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;padding:16px 0;border-top:1px solid var(--line)}
 .sw:first-of-type{border:0}
@@ -87,6 +87,11 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
       <section class="card"><h2>What they pressed</h2><ul class="rows" id="clicks"></ul></section>
     </div>
     <section class="card full"><h2>Bookings</h2><p class="mute">All bookings, newest first. Set one to Paid when the money arrives.</p><div id="books"></div></section>
+    <form class="card full" id="aw">
+      <h2>Not available</h2>
+      <p class="mute" id="awnow"></p>
+      <p style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px"><label for="awt">Until (Cairo time)</label><input type="datetime-local" id="awt"><button class="btn">Save</button><button class="btn ghost" type="button" id="awoff">I'm available now</button> <span id="awmsg" class="mute" role="status"></span></p>
+    </form>
     <form class="card full" id="boost">
       <h2>Boosts on your page</h2>
       <div class="sw"><input type="checkbox" id="b1"><label for="b1">Book button that stays on screen</label><p class="mute">Follows visitors as they scroll, and hides when they reach the form.</p></div>
@@ -148,6 +153,7 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
       var s=el('select');s.setAttribute('aria-label','Status of '+x.name);['new','confirmed','paid','done','cancelled'].forEach(function(o){var op=el('option','',o[0].toUpperCase()+o.slice(1));op.value=o;op.selected=o===x.status;s.appendChild(op)});s.onchange=function(){call('/dash/booking/'+x.id,{status:s.value}).then(load).catch(function(){s.value=x.status})};a.appendChild(s);
       var d=el('button','del','Delete');d.type='button';d.onclick=function(){if(d.dataset.sure){call('/dash/booking/'+x.id,{delete:true}).then(load)}else{d.dataset.sure=1;d.textContent='Delete for good?';setTimeout(function(){delete d.dataset.sure;d.textContent='Delete'},4000)}};a.appendChild(d);r.appendChild(a);B.appendChild(r)});
     if(!$('boost').contains(document.activeElement)&&!$('boost').dataset.dirty){var o=j.boost;$('b1').checked=o.sticky;$('b2').checked=o.exit;$('b3').checked=o.bar.on;$('b3t').value=o.bar.text;$('b4').checked=o.places.on;$('b4n').value=o.places.n}
+    if(!$('aw').contains(document.activeElement))awDraw(j.away||'');
     passkeys(j.passkeys||[]);$('leftn').textContent=j.left+' left now.';$('since').textContent=j.since?'Counting visits since '+fmt(j.since)+'. Your own visits in this browser are not counted.':'Counting starts with the first visit. Your own visits in this browser are not counted.';
   }
   var enc=function(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec=function(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)})};
@@ -171,6 +177,10 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
     .catch(function(e){m.dataset.set=1;m.textContent=e.name==='NotAllowedError'?"Not signed in. If you haven't turned it on yet, get the email link first.":"That didn't work. Get the email link instead."}).then(function(){b.disabled=false})};
   function load(){return call('/dash/data?days='+days).then(draw).catch(function(e){if(key){$('app').hidden=false;$('live').textContent="Couldn't load the numbers. Retrying in a minute."}})}
   document.querySelectorAll('.seg button').forEach(function(b){b.onclick=function(){days=+b.dataset.d;load()}});
+  function awDraw(u){$('awt').value=u;$('awoff').hidden=!u;$('awnow').textContent=u?"Your page says you're not available until "+new Date(u+':00Z').toLocaleString('en-GB',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+'. Earlier times are refused. It turns off by itself.':'People can book any time. Set a date and time to stop bookings before it.'}
+  function awSave(u){var m=$('awmsg');m.textContent='Saving...';call('/dash/away',{until:u}).then(function(r){awDraw(r.away);m.textContent='Saved. Live on your page now.'}).catch(function(e){m.textContent=e.message==='400'?'Choose a time in the future.':"Didn't save. Try again."})}
+  $('aw').onsubmit=function(e){e.preventDefault();var v=$('awt').value.slice(0,16);if(!v){$('awmsg').textContent='Choose a day and time first.';return}awSave(v)};
+  $('awoff').onclick=function(){awSave('')};
   $('boost').oninput=function(){this.dataset.dirty=1;$('bmsg').textContent=''};
   $('boost').onsubmit=function(e){e.preventDefault();var F=this,m=$('bmsg');if($('b3').checked&&!$('b3t').value.trim()){m.textContent='Write the announcement text first.';$('b3t').focus();return}m.textContent='Saving...';
     call('/dash/boost',{sticky:$('b1').checked,exit:$('b2').checked,bar:{on:$('b3').checked,text:$('b3t').value},places:{on:$('b4').checked,n:+$('b4n').value}}).then(function(r){delete F.dataset.dirty;m.textContent='Saved. Live on your page now.';$('leftn').textContent=r.left+' left now.'}).catch(function(){m.textContent="Didn't save. Try again."})};
