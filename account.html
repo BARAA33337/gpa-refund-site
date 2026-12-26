@@ -2140,6 +2140,54 @@ function creditCard() {
   const off = (ME.settings || {}).creditOff, o = crOffer(), sale = o.until > Date.now() && o.price < o.was;
   return `<div class="card" style="display:grid;gap:10px" id="crCard"><b>🏷️ «Powered by GPA»${sale ? ' <span class="pill ok">عرض لمدة يومين</span>' : ''}</b>${off ? '<p class="hint ok">✓ اتشالت من كل صفحات متجرك.</p>' : `<p class="muted" style="font-size:14px">سطر صغير «Powered by GPA» في جدول المقاسات، صفحة النادي وكارت النقاط، صفحة الاستبدال والاسترجاع، والمساعدة. ${o.yearly ? 'شيلها ببلاش — ضمن اشتراكك السنوي 🎁' : `تقدر تشيله من كل المتاجر مرة واحدة بـ ${crPriceHtml(o)} (مرة واحدة، على فاتورة الشهر ده).`}</p><div class="row" id="crRow"><button class="btn btn-ghost btn-sm" type="button" id="${o.yearly ? 'crYes' : 'crAsk'}">${o.yearly ? 'شيلها — ببلاش مع السنوي' : `شيلها · <span class="en">${o.price}</span> ج.م`}</button>${sale ? '<button class="btn btn-ghost btn-sm" type="button" data-crpop>شوف شكلها</button>' : ''}</div>`}</div>`;
 }
+// 📏 Size charts: the brand edits its own GPA Size charts — 450 once on the month's invoice, then freely
+let SZ = null;
+function sizeEditCard() {
+  if (!(ME.links || {}).size) return '';
+  const paid = !!(ME.settings || {}).sizeEditPaid;
+  return `<div class="card" style="display:grid;gap:10px" id="szCard"><b>📏 ${SX('جداول المقاسات', 'Size charts')}</b><p class="muted" style="font-size:14px">${SX('عدّل جداول المقاسات اللي بتظهر في صفحة المنتج بنفسك، في أي وقت.', 'Edit the size charts on your product pages yourself, any time.')}${paid ? '' : ` <b class="en">+450 ${SX('ج.م', 'EGP')}</b> ${SX('مرة واحدة على فاتورة الشهر.', 'once, on this month\'s invoice.')}`}</p><div class="row" id="szRow"><button class="btn ${paid ? 'btn-y' : 'btn-ghost'} btn-sm" type="button" data-sz="${paid ? 'open' : 'ask'}">${paid ? SX('عدّل الجداول', 'Edit charts') : SX('افتح التعديل', 'Unlock editing')}</button></div></div>`;
+}
+const SZM = () => [['title', SX('اسم المنتج فيه', 'Product name contains')], ['type', SX('نوع المنتج', 'Product type')], ['tag', SX('تاج', 'Tag')], ['collection', SX('كولكشن (handle)', 'Collection (handle)')], ['all', SX('كل المنتجات', 'All products')]];
+const szCols = c => String(c.garment_cols || 'Length | Width').split('|').map(x => x.trim()).filter(Boolean);
+const szRows = c => String(c.garment || '').split('\n').filter(l => l.trim()).map(l => l.split('|').map(x => x.trim()));
+function szPaint() {
+  let o = document.getElementById('szModal'); if (!o) { o = document.createElement('div'); o.id = 'szModal'; o.style.cssText = 'position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);overflow:auto;padding:24px 12px'; document.body.appendChild(o); document.body.style.overflow = 'hidden'; }
+  const ch = SZ.charts.map((c, i) => { const cols = szCols(c), rows = szRows(c);
+    return `<div class="card" style="display:grid;gap:10px;border:1px solid #e5e5e5">
+      <div class="row" style="gap:8px;flex-wrap:wrap"><input class="i" style="flex:1;min-width:160px" data-szf="${i}:name" value="${esc(c.name || '')}" placeholder="${SX('اسم الجدول (ليك بس)', 'Chart name (only you see it)')}"><button class="btn btn-ghost btn-sm" type="button" data-sz="del:${i}">${SX('امسح', 'Delete')}</button></div>
+      <div class="row" style="gap:8px;flex-wrap:wrap"><select class="i" style="flex:1;min-width:160px" data-szf="${i}:match_type">${SZM().map(([v, l]) => `<option value="${v}"${(c.match_type || 'title') === v ? ' selected' : ''}>${l}</option>`).join('')}</select>${(c.match_type || 'title') === 'all' ? '' : `<input class="i" style="flex:1;min-width:140px" dir="ltr" data-szf="${i}:match_value" value="${esc(c.match_value || '')}" placeholder="${SX('مثال: polo', 'e.g. polo')}">`}</div>
+      <label class="f" style="font-size:13px">${SX('الأعمدة (بالسم)', 'Columns (cm)')}<input class="i" dir="ltr" data-szf="${i}:garment_cols" value="${esc(cols.join(' | '))}"></label>
+      <div style="overflow:auto"><table style="border-collapse:collapse;width:100%;font-size:14px" dir="ltr"><tr><th style="text-align:left;padding:4px">Size</th>${cols.map(x => `<th style="text-align:left;padding:4px">${esc(x)}</th>`).join('')}<th></th></tr>
+      ${rows.map((r, j) => `<tr><td style="padding:3px"><input class="i" style="width:70px" data-szc="${i}:${j}:0" value="${esc(r[0] || '')}"></td>${cols.map((x, k) => `<td style="padding:3px"><input class="i" style="width:80px" inputmode="decimal" data-szc="${i}:${j}:${k + 1}" value="${esc(r[k + 1] || '')}"></td>`).join('')}<td><button class="btn btn-ghost btn-sm" type="button" data-sz="rdel:${i}:${j}">✕</button></td></tr>`).join('')}</table></div>
+      <div><button class="btn btn-ghost btn-sm" type="button" data-sz="radd:${i}">+ ${SX('مقاس', 'Size')}</button></div></div>`; }).join('');
+  o.innerHTML = `<div style="max-width:760px;margin:0 auto;display:grid;gap:12px"><div class="card row" style="gap:10px;flex-wrap:wrap"><b style="flex:1">📏 ${SX('جداول المقاسات', 'Size charts')}</b><button class="btn btn-ghost btn-sm" type="button" data-sz="close">${SX('اقفل', 'Close')}</button></div>
+    <p class="card muted" style="font-size:13px;margin:0">${SX('أول جدول يطابق المنتج هو اللي بيظهر. القياسات بالسنتيمتر — العرض = عرض الصدر من باط لباط.', 'The first chart that matches a product is the one shown. Sizes in cm — width = chest, armpit to armpit.')}</p>
+    ${ch || `<p class="card muted">${SX('مفيش جداول لسه.', 'No charts yet.')}</p>`}
+    <div class="card row" style="gap:10px;flex-wrap:wrap;position:sticky;bottom:0"><button class="btn btn-ghost" type="button" data-sz="cadd">+ ${SX('جدول جديد', 'New chart')}</button><span class="sp"></span><button class="btn btn-y" type="button" data-sz="save">${SX('احفظ على المتجر', 'Save to my store')}</button></div></div>`;
+}
+const szSet = (i, j, k, v) => { const c = SZ.charts[i], rows = szRows(c); while (rows.length <= j) rows.push([]); rows[j][k] = String(v).replace(/\|/g, ''); c.garment = rows.map(r => { const n = szCols(c).length + 1, a = []; for (let q = 0; q < n; q++) a.push(r[q] || ''); return a.join(' | '); }).join('\n'); };
+document.addEventListener('input', e => { const t = e.target; if (!SZ) return;
+  if (t.dataset.szf) { const [i, f] = t.dataset.szf.split(':'); SZ.charts[i][f] = t.value; if (f === 'match_type') szPaint(); }
+  else if (t.dataset.szc) { const [i, j, k] = t.dataset.szc.split(':').map(Number); szSet(i, j, k, t.value); } });
+document.addEventListener('change', e => { const t = e.target; if (SZ && t.dataset.szf && t.dataset.szf.split(':')[1] === 'garment_cols') szPaint(); });
+document.addEventListener('click', async e => { const b = e.target.closest('[data-sz]'); if (!b) return; const k = b.dataset.sz;
+  if (k === 'ask') { $('#szRow').innerHTML = `<span style="font-size:14px">${SX('متأكد؟ هيتضاف', 'Sure? This adds')} <b class="en">450 ${SX('ج.م', 'EGP')}</b> ${SX('مرة واحدة على فاتورة الشهر ده.', 'once to this month\'s invoice.')}</span><button class="btn btn-y btn-sm" type="button" data-sz="buy">${SX('أيوه افتحه', 'Yes, unlock')}</button><button class="btn btn-ghost btn-sm" type="button" data-sz="no">${SX('لأ', 'No')}</button>`; return; }
+  if (k === 'no') { $('#szCard').outerHTML = sizeEditCard(); return; }
+  if (k === 'buy' || k === 'open') { b.disabled = true; try { if (k === 'buy') { await api('/hub/api/size/unlock', { method: 'POST', body: '{}' }); ME.settings = Object.assign({}, ME.settings, { sizeEditPaid: new Date().toISOString() }); $('#szCard').outerHTML = sizeEditCard(); }
+      const j = await api('/hub/api/size/charts'); SZ = { charts: (j.charts || []).map(c => Object.assign({}, c)) }; if (!SZ.charts.length) SZ.charts.push({ name: 'Tops', match_type: 'title', match_value: '', garment_cols: 'Length | Width', garment: 'S |  | \nM |  | \nL |  | ' }); szPaint(); }
+    catch (err) { toast(err.message); b.disabled = false; } return; }
+  if (!SZ) return;
+  if (k === 'close') { if (!confirm(SX('تقفل من غير ما تحفظ؟', 'Close without saving?'))) return; document.getElementById('szModal').remove(); document.body.style.overflow = ''; SZ = null; return; }
+  if (k === 'cadd') { SZ.charts.push({ name: '', match_type: 'title', match_value: '', garment_cols: 'Length | Width', garment: 'S |  | \nM |  | \nL |  | ' }); szPaint(); return; }
+  const [a, i, j] = k.split(':'); 
+  if (a === 'del') { if (confirm(SX('تمسح الجدول ده؟', 'Delete this chart?'))) { SZ.charts.splice(+i, 1); szPaint(); } return; }
+  if (a === 'radd') { const c = SZ.charts[+i]; c.garment = (c.garment ? c.garment + '\n' : '') + ' ' + ' | '.repeat(szCols(c).length); szPaint(); return; }
+  if (a === 'rdel') { const c = SZ.charts[+i], r = String(c.garment || '').split('\n').filter(l => l.trim()); r.splice(+j, 1); c.garment = r.join('\n'); szPaint(); return; }
+  if (k === 'save') { const charts = SZ.charts.map(c => Object.assign({}, c, { garment: szRows(c).filter(r => r[0] && r.slice(1).some(Boolean)).map(r => r.join(' | ')).join('\n') })).filter(c => c.garment);
+    if (!charts.length) return toast(SX('اكتب مقاس واحد على الأقل', 'Fill in at least one size'));
+    b.disabled = true; try { const r = await api('/hub/api/size/charts', { method: 'PUT', body: JSON.stringify({ charts }) }); document.getElementById('szModal').remove(); document.body.style.overflow = ''; SZ = null; toast(SX(`اتحفظ ✓ — ${r.charts} جدول على متجرك`, `Saved ✓ — ${r.charts} chart${r.charts === 1 ? '' : 's'} live on your store`)); }
+    catch (err) { toast(err.message); b.disabled = false; } }
+});
 // «Glassy» add-on: the floating club button in see-through glass — 399 once, then on/off freely
 function glassCard() {
   const st = ME.settings || {}, on = !!st.glassy, paid = !!st.glassyPaid, price = Number(((CAT && CAT.addons && CAT.addons.glassy) || {}).price) || 399;
@@ -3630,6 +3678,7 @@ function viewSettings() {
       <form class="card" id="pwForm" style="display:grid;gap:10px"><b>تغيير الباسورد</b><label class="f">الباسورد الحالي<input class="i" id="pw1" type="password" autocomplete="current-password" dir="ltr"></label><label class="f">الباسورد الجديد<input class="i" id="pw2" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label><button class="btn btn-ghost" type="submit">غيّر</button></form>
       ${creditCard()}
       ${(ME.links || {}).loyalty ? glassCard() : ''}
+      ${sizeEditCard()}
       ${installCard()}
       <button class="btn btn-ghost" type="button" data-acc-open>⇄ تبديل الحساب</button> <button class="btn btn-ghost" id="logout">تسجيل خروج</button>
     </div>
