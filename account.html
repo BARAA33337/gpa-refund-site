@@ -536,7 +536,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#ship" data-tab="ship" id="tShip" hidden><i>🚚</i><span>Shipping</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
     <a class="tab" href="#instagram" data-tab="instagram" id="tIg" hidden><i>📸</i><span>Instagram</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
     <a class="tab" href="#drops" data-tab="drops" id="tDrops" hidden><i>🔥</i><span>Drops</span><span class="beta" style="background:#c9a96e;color:#111">BETA</span></a>
-    <a class="tab" href="#stock" data-tab="stock" id="tStock" hidden><i>📦</i><span>GPA Stock</span><span class="beta" style="background:#FFD600;color:#111">NEW</span></a>
+    <a class="tab" href="#stock" data-tab="stock" id="tStock" hidden><i>📦</i><span>GPA Stock</span><span class="beta" id="tStockB" style="background:#FFD600;color:#111">NEW</span></a>
     <a class="tab" href="#campaigns" data-tab="campaigns"><i>📣</i><span>Campaigns</span></a>
     <a class="tab" href="#assistant" data-tab="assistant" data-need="assistant"><i>🤖</i><span>المساعد</span></a>
     <a class="tab" href="#shield" data-tab="shield" data-need="plus"><i>🛡️</i><span>GPA Shield</span></a>
@@ -744,7 +744,7 @@ function paintShell() {
   if ($('#tWa')) $('#tWa').hidden = pend || !!ME.bookingHideWa; // a brand that takes bookings and has no WhatsApp line: Bookings sits in its place
   if ($('#tBoost')) $('#tBoost').hidden = pend || !ME.sysPlan || !!(((ME.access || {}).off || {}).boost);
   if ($('#tDrops')) $('#tDrops').hidden = pend || !ME.sysPlan;
-  if ($('#tStock')) $('#tStock').hidden = pend || !ME.sysPlan;
+  if ($('#tStock')) { $('#tStock').hidden = pend || !(ME.sysPlan || stkOpen()); if ($('#tStockB')) $('#tStockB').textContent = stkOpen() ? 'NEW' : '🔒'; }
   if ($('#tShip')) $('#tShip').hidden = pend || !ME.sysPlan;
   if ($('#tIg')) $('#tIg').hidden = pend || !ME.sysPlan || !ME.igReady; // shows once Instagram is set up on GPA (IG_APP_ID + IG_APP_SECRET)
   if ($('#tOffline')) $('#tOffline').hidden = true; // GPA Offline: hidden for now
@@ -2776,13 +2776,24 @@ const STKCSS = `.stk{display:grid;gap:18px}.stk .hd{display:flex;justify-content
 .stk table{width:100%;border-collapse:collapse;font-size:14px}.stk th{font-weight:600;opacity:.6;font-size:12px;text-align:start;padding:8px 6px}.stk td{padding:10px 6px;border-top:1px solid rgba(255,255,255,.06)}.stk .tw{overflow-x:auto}
 .stk .tip{border-radius:16px;padding:14px 16px;background:#ffd600;color:#111;font-weight:700;line-height:1.7}.stk .up{color:#7be495}.stk .dn{color:#ff8a7a}`;
 const STK = { days: 30, view: 'home', pid: null, j: null };
+const stkOpen = () => { const st = (ME && ME.settings) || {}; return !!(st.profitOpen || st.setupMeeting); };
+function stkLockView() {
+  const B = [[SX('⏳ إيه هيخلص قريب', '⏳ What runs out soon'), SX('كل مقاس هيخلص بعد كام يوم بالمعدل اللي بيتباع بيه، وتعمل منه كام قطعة.', 'Days left for every size at today’s pace, and how many to make.')],
+    [SX('🚫 خلص وبيتطلب', '🚫 Sold out, still wanted'), SX('المقاسات اللي خلصت وهي بتتباع — كل يوم من غيرها بيع ضايع.', 'Sizes that sold out while selling — every day without them is a lost sale.')],
+    [SX('🧊 الفلوس الواقفة', '🧊 Money stuck'), SX('المخزون اللي متباعش ولا قطعة، وكام جنيه واقف فيه.', 'Stock with zero sales, and how much money sits in it.')],
+    [SX('🏆 الويننر بالتفاصيل', '🏆 Winners in detail'), SX('ترتيب منتجاتك، دخل كل منتج، طالع ولا نازل، وكل مقاس اتباع منه كام.', 'Your products ranked, revenue, rising or slowing, and sales per size.')]];
+  return `<div class="hd"><div><div class="k">GPA · STOCK</div><h2>${SX('المخزون', 'Stock')} 🔒</h2><div class="s">${SX('GPA Stock بيفتح مع GPA Profit — افتح GPA Profit ويشتغل معاك على طول.', 'GPA Stock opens with GPA Profit — open GPA Profit and it works right away.')}</div></div></div>
+    <div class="cards">${B.map(b => `<div class="cd"><b style="font-size:17px;margin:0 0 6px">${b[0]}</b><small style="line-height:1.7;display:block">${b[1]}</small></div>`).join('')}</div>
+    <div class="sec" style="justify-items:start"><h3>${SX('ربحك ومخزونك في مكان واحد', 'Profit and stock in one place')}</h3><div class="s">${SX('GPA Profit بيقولك كسبت كام بجد، وGPA Stock بيقولك تعمل إيه وكام قطعة — من نفس أوردرات متجرك.', 'GPA Profit tells you what you really made, GPA Stock tells you what to make next — from the same orders.')}</div><a class="btn btn-y" href="#profit" style="color:#121212">💰 ${SX('افتح GPA Profit', 'Open GPA Profit')}</a></div>`;
+}
 function viewStock() { STK.view = 'home'; STK.pid = null; $('#main').innerHTML = '<div id="stkBox" class="stk" data-noi18n><div class="s">…</div></div>'; stkLoad(); }
 async function stkLoad(fresh) {
   const box = $('#stkBox'); if (!box) return;
   if (!$('#stkCss')) { const st = document.createElement('style'); st.id = 'stkCss'; st.textContent = STKCSS; document.head.appendChild(st); }
+  if (!stkOpen()) { box.innerHTML = stkLockView(); return; }
   box.style.opacity = '.55';
   let j; try { j = await api('/hub/api/stock?days=' + STK.days + (fresh ? '&fresh=1' : '')); } catch (e) { box.style.opacity = ''; box.innerHTML = `<div class="sec">${SX('مقدرناش نجيب المخزون دلوقتي — جرّب كمان شوية.', "Couldn't load your stock right now — try again shortly.")}</div>`; return; }
-  box.style.opacity = ''; STK.j = j; stkRender();
+  box.style.opacity = ''; if (j.locked) { box.innerHTML = stkLockView(); return; } STK.j = j; stkRender();
 }
 function stkRender() {
   const box = $('#stkBox'), j = STK.j; if (!box || !j) return;
