@@ -2765,37 +2765,93 @@ const STKCSS = `.stk{display:grid;gap:18px}.stk .hd{display:flex;justify-content
 .stk .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stk .cd{border-radius:20px;padding:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.stk .cd b{display:block;font-size:30px;margin-top:6px}.stk .cd.y{background:#ffd600;color:#111;border:0}.stk .cd small{opacity:.75}
 .stk .sec{border-radius:22px;padding:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);display:grid;gap:10px}.stk .sec h3{margin:0;font-size:18px}.stk .row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
 .stk .row img,.stk .row .ph{width:52px;height:52px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.06)}.stk .t{font-weight:700}.stk .m{font-size:13px;opacity:.7}.stk .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}.stk .bar i{display:block;height:100%;background:#ffd600}
-.stk .tag{font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;background:#ffd600;color:#111;white-space:nowrap}.stk .tag.g{background:rgba(255,255,255,.08);color:inherit}.stk .tag.r{background:#111;color:#ffd600;border:1px solid #ffd600}.stk .empty{opacity:.6;font-size:14px;padding:6px 0}`;
-const STK = { days: 30 };
-function viewStock() { $('#main').innerHTML = '<div id="stkBox" class="stk" data-noi18n><div class="s">…</div></div>'; stkLoad(); }
+.stk .tag{font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;background:#ffd600;color:#111;white-space:nowrap}.stk .tag.g{background:rgba(255,255,255,.08);color:inherit}.stk .tag.r{background:#111;color:#ffd600;border:1px solid #ffd600}.stk .empty{opacity:.6;font-size:14px;padding:6px 0}
+.stk .cd[data-stkv]{cursor:pointer;transition:transform .15s,border-color .15s}.stk .cd[data-stkv]:hover{transform:translateY(-2px);border-color:#ffd600}.stk .cd .go{font-size:12px;opacity:.65;margin-top:6px;display:block}
+.stk .win{display:grid;grid-template-columns:96px 1fr;gap:16px;align-items:center;border-radius:22px;padding:16px;background:linear-gradient(135deg,rgba(255,214,0,.16),rgba(255,214,0,.03));border:1px solid rgba(255,214,0,.35);cursor:pointer}.stk .win img,.stk .win .ph{width:96px;height:96px;border-radius:16px;object-fit:cover;background:rgba(255,255,255,.06)}.stk .win .t{font-size:20px}
+.stk .row[data-stkp]{cursor:pointer}.stk .row[data-stkp]:hover .t{color:#ffd600}.stk .more{border:0;background:none;color:#ffd600;font:inherit;font-weight:700;cursor:pointer;justify-self:start;padding:4px 0}
+.stk .back{border:1px solid rgba(255,255,255,.15);background:none;color:inherit;font:inherit;font-weight:700;border-radius:999px;padding:8px 14px;cursor:pointer;justify-self:start}
+.stk .rk{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;background:#ffd600;color:#111;font-weight:800;font-size:13px;margin-inline-end:8px}
+.stk .ph2{display:grid;grid-template-columns:140px 1fr;gap:18px;align-items:center}.stk .ph2 img,.stk .ph2 .ph{width:140px;height:140px;border-radius:20px;object-fit:cover;background:rgba(255,255,255,.06)}
+.stk .kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.stk .kp div{border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.stk .kp b{display:block;font-size:22px;margin-top:4px}.stk .kp small{opacity:.7;font-size:12px}
+.stk table{width:100%;border-collapse:collapse;font-size:14px}.stk th{font-weight:600;opacity:.6;font-size:12px;text-align:start;padding:8px 6px}.stk td{padding:10px 6px;border-top:1px solid rgba(255,255,255,.06)}.stk .tw{overflow-x:auto}
+.stk .tip{border-radius:16px;padding:14px 16px;background:#ffd600;color:#111;font-weight:700;line-height:1.7}.stk .up{color:#7be495}.stk .dn{color:#ff8a7a}`;
+const STK = { days: 30, view: 'home', pid: null, j: null };
+function viewStock() { STK.view = 'home'; STK.pid = null; $('#main').innerHTML = '<div id="stkBox" class="stk" data-noi18n><div class="s">…</div></div>'; stkLoad(); }
 async function stkLoad(fresh) {
   const box = $('#stkBox'); if (!box) return;
   if (!$('#stkCss')) { const st = document.createElement('style'); st.id = 'stkCss'; st.textContent = STKCSS; document.head.appendChild(st); }
-  let j; try { j = await api('/hub/api/stock?days=' + STK.days + (fresh ? '&fresh=1' : '')); } catch (e) { box.innerHTML = `<div class="sec">${SX('مقدرناش نجيب المخزون دلوقتي — جرّب كمان شوية.', "Couldn't load your stock right now — try again shortly.")}</div>`; return; }
-  const N = n => Number(n || 0).toLocaleString('en-US');
+  box.style.opacity = '.55';
+  let j; try { j = await api('/hub/api/stock?days=' + STK.days + (fresh ? '&fresh=1' : '')); } catch (e) { box.style.opacity = ''; box.innerHTML = `<div class="sec">${SX('مقدرناش نجيب المخزون دلوقتي — جرّب كمان شوية.', "Couldn't load your stock right now — try again shortly.")}</div>`; return; }
+  box.style.opacity = ''; STK.j = j; stkRender();
+}
+function stkRender() {
+  const box = $('#stkBox'), j = STK.j; if (!box || !j) return;
+  const N = n => Number(n || 0).toLocaleString('en-US'), D = j.days;
   const head = `<div class="hd"><div><div class="k">GPA · STOCK</div><h2>${SX('المخزون', 'Stock')}</h2><div class="s">${SX('من أوردرات متجرك ومخزونه: إيه هيخلص، إيه خلص وبيتطلب، وإيه واقف.', 'From your own orders and stock: what runs out, what sold out, what sits still.')}</div></div>
     <div class="per">${[14, 30, 60, 90].map(d => `<button type="button" data-stkd="${d}" class="${STK.days === d ? 'on' : ''}">${d} ${SX('يوم', 'days')}</button>`).join('')}</div></div>`;
   if (j.connected === false) { box.innerHTML = head + `<div class="sec">${SX('محتاجين المتجر يكون متوصّل بـ GPA System علشان نقرا الأوردرات والمخزون.', 'Your store needs to be connected to GPA System so we can read orders and stock.')}</div>`; stkBind(); return; }
-  const T = j.totals || {};
+  const T = j.totals || {}, W = j.winners || [];
   const img = r => r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : '<div class="ph"></div>';
   const name = r => `<div class="t">${esc(r.product)}${r.variant ? ' · ' + esc(r.variant) : ''}</div>`;
-  const rowSoon = r => `<div class="row">${img(r)}<div>${name(r)}<div class="m">${SX('فاضل', 'Left')} ${N(r.qty)} · ${SX('بيتباع', 'Sells')} ${r.perWeek} ${SX('في الأسبوع', '/ week')}</div><div class="bar"><i style="width:${Math.max(6, Math.min(100, (r.daysLeft / 14) * 100))}%"></i></div></div><div style="text-align:end;display:grid;gap:6px;justify-items:end"><span class="tag">${r.daysLeft <= 1 ? SX('بيخلص النهارده/بكرة', 'Out in a day') : SX('هيخلص خلال ', 'Out in ') + r.daysLeft + SX(' يوم', ' days')}</span>${r.make ? `<span class="m">${SX('اعمل', 'Make')} ~${N(r.make)} ${SX('قطعة', 'pcs')}</span>` : ''}</div></div>`;
-  const rowOut = r => `<div class="row">${img(r)}<div>${name(r)}<div class="m">${SX('اتباع', 'Sold')} ${N(r.sold)} ${SX('في آخر', 'in the last')} ${j.days} ${SX('يوم — وخلص', 'days — now sold out')}</div></div><div style="display:grid;gap:6px;justify-items:end"><span class="tag r">${SX('خلص', 'Sold out')}</span>${r.make ? `<span class="m">${SX('اعمل', 'Make')} ~${N(r.make)} ${SX('قطعة', 'pcs')}</span>` : ''}</div></div>`;
-  const rowStill = r => `<div class="row">${img(r)}<div>${name(r)}<div class="m">${N(r.qty)} ${SX('قطعة · مفيش بيع في آخر', 'pcs · no sales in the last')} ${j.days} ${SX('يوم', 'days')}</div></div><span class="tag g">${LE(r.stuck)}</span></div>`;
-  const sec = (title, sub, list, fn, empty) => `<div class="sec"><h3>${title}</h3><div class="s">${sub}</div>${list.length ? list.map(fn).join('') : `<div class="empty">${empty}</div>`}</div>`;
-  box.innerHTML = head + `<div class="cards">
-    <div class="cd y"><small>${SX('هيخلص خلال 14 يوم', 'Runs out within 14 days')}</small><b>${N(T.soon)}</b></div>
-    <div class="cd"><small>${SX('خلص وبيتطلب', 'Sold out, still wanted')}</small><b>${N(T.out)}</b></div>
-    <div class="cd"><small>${SX('واقف من غير بيع', 'Sitting still')}</small><b>${N(T.still)}</b></div>
-    <div class="cd"><small>${SX('فلوس واقفة في المخزون الواقف', 'Money stuck in still stock')}</small><b style="font-size:22px">${LE(T.stuck)}</b></div></div>
-    ${sec(SX('⏳ هيخلص قريب', '⏳ Runs out soon'), SX('بالمعدل اللي بيتباع بيه دلوقتي. الرقم المقترح بيغطي 45 يوم بيع.', 'At today’s selling pace. The suggested number covers 45 days of sales.'), j.soon || [], rowSoon, SX('مفيش حاجة هتخلص خلال أسبوعين 👌', 'Nothing runs out in the next two weeks 👌'))}
-    ${sec(SX('🚫 خلص وبيتطلب', '🚫 Sold out, still wanted'), SX('اتباع في الفترة دي وخلص — كل يوم من غيره بيع ضايع.', 'Sold in this period and now gone — every day without it is a lost sale.'), j.out || [], rowOut, SX('مفيش مقاس بيتباع وخلص 👌', 'No selling size is sold out 👌'))}
-    ${sec(SX('🧊 واقف', '🧊 Sitting still'), SX('مخزون موجود ومتباعش ولا قطعة في الفترة دي — جرّب عليه عرض أو كومبو مع حاجة بتتباع.', 'In stock with zero sales in this period — try an offer or a bundle with a best seller.'), j.still || [], rowStill, SX('كل المخزون بيتحرك 👌', 'All your stock is moving 👌'))}
-    <div class="s">${SX('آخر تحديث', 'Updated')} ${new Date(j.at).toLocaleTimeString(isEn() ? 'en-GB' : 'ar-EG', { hour: 'numeric', minute: '2-digit' })} · ${N(j.orders)} ${SX('أوردر', 'orders')} · ${N(T.variants)} ${SX('مقاس/لون', 'variants')}${T.untracked ? ' · ' + N(T.untracked) + SX(' من غير تتبع مخزون في Shopify', ' without inventory tracking in Shopify') : ''}${j.capped ? ' · ' + SX('أول 2,500 أوردر بس', 'first 2,500 orders only') : ''} · <a href="#" data-stkf style="color:inherit">${SX('حدّث', 'Refresh')}</a></div>`;
+  const pa = r => ` data-stkp="${esc(r.pid || '')}"`;
+  const left = d => d == null ? '—' : d <= 0 ? SX('خلص', 'Out') : d <= 1 ? SX('يوم', '1 day') : d + SX(' يوم', ' days');
+  const trend = t => t === 'up' ? `<span class="up">▲ ${SX('طالع', 'Rising')}</span>` : t === 'down' ? `<span class="dn">▼ ${SX('نازل', 'Slowing')}</span>` : `<span style="opacity:.7">● ${SX('ثابت', 'Steady')}</span>`;
+  const rowSoon = r => `<div class="row"${pa(r)}>${img(r)}<div>${name(r)}<div class="m">${SX('فاضل', 'Left')} ${N(r.qty)} · ${SX('بيتباع', 'Sells')} ${r.perWeek} ${SX('في الأسبوع', '/ week')}</div><div class="bar"><i style="width:${Math.max(6, Math.min(100, (r.daysLeft / 14) * 100))}%"></i></div></div><div style="text-align:end;display:grid;gap:6px;justify-items:end"><span class="tag">${r.daysLeft <= 1 ? SX('بيخلص النهارده/بكرة', 'Out in a day') : SX('هيخلص خلال ', 'Out in ') + r.daysLeft + SX(' يوم', ' days')}</span>${r.make ? `<span class="m">${SX('اعمل', 'Make')} ~${N(r.make)} ${SX('قطعة', 'pcs')}</span>` : ''}</div></div>`;
+  const rowOut = r => `<div class="row"${pa(r)}>${img(r)}<div>${name(r)}<div class="m">${SX('اتباع', 'Sold')} ${N(r.sold)} ${SX('في آخر', 'in the last')} ${D} ${SX('يوم — وخلص', 'days — now sold out')} · ${SX('كان بيتباع', 'was selling')} ${r.perWeek} ${SX('في الأسبوع', '/ week')}</div></div><div style="display:grid;gap:6px;justify-items:end"><span class="tag r">${SX('خلص', 'Sold out')}</span>${r.make ? `<span class="m">${SX('اعمل', 'Make')} ~${N(r.make)} ${SX('قطعة', 'pcs')}</span>` : ''}</div></div>`;
+  const rowStill = r => `<div class="row"${pa(r)}>${img(r)}<div>${name(r)}<div class="m">${N(r.qty)} ${SX('قطعة · مفيش بيع في آخر', 'pcs · no sales in the last')} ${D} ${SX('يوم', 'days')} · ${SX('سعر القطعة', 'unit price')} ${LE(r.price)}</div></div><span class="tag g">${LE(r.stuck)}</span></div>`;
+  const rowWin = (p, i) => `<div class="row"${pa(p)}>${img(p)}<div><div class="t"><span class="rk">${i + 1}</span>${esc(p.product)}</div><div class="m">${N(p.sold)} ${SX('قطعة', 'pcs')} · ${LE(p.rev)} · ${p.share}% ${SX('من المبيعات', 'of sales')} · ${trend(p.trend)}</div><div class="bar"><i style="width:${Math.max(4, Math.round(p.sold / (W[0].sold || 1) * 100))}%"></i></div></div><div style="display:grid;gap:6px;justify-items:end">${p.out ? `<span class="tag r">${p.out} ${SX('مقاس خلص', 'sizes out')}</span>` : p.soon ? `<span class="tag">${p.soon} ${SX('مقاس هيخلص', 'sizes low')}</span>` : `<span class="tag g">${SX('المخزون يكفي', 'Stock lasts')} ${left(p.daysLeft)}</span>`}</div></div>`;
+  const LISTS = {
+    win: { t: SX('🏆 الويننر', '🏆 Winners'), s: SX(`المنتجات مترتبة بعدد القطع اللي اتباعت في آخر ${D} يوم. دوس على أي منتج تشوف كل مقاساته.`, `Products ranked by pieces sold in the last ${D} days. Tap one to see every size.`), list: W, fn: rowWin, e: SX('مفيش مبيعات في الفترة دي.', 'No sales in this period.') },
+    soon: { t: SX('⏳ هيخلص قريب', '⏳ Runs out soon'), s: SX('بالمعدل اللي بيتباع بيه دلوقتي. الرقم المقترح بيغطي 45 يوم بيع. دوس على أي منتج تشوف كل مقاساته.', 'At today’s selling pace. The suggested number covers 45 days of sales.'), list: j.soon || [], fn: rowSoon, e: SX('مفيش حاجة هتخلص خلال أسبوعين 👌', 'Nothing runs out in the next two weeks 👌') },
+    out: { t: SX('🚫 خلص وبيتطلب', '🚫 Sold out, still wanted'), s: SX('اتباع في الفترة دي وخلص — كل يوم من غيره بيع ضايع.', 'Sold in this period and now gone — every day without it is a lost sale.'), list: j.out || [], fn: rowOut, e: SX('مفيش مقاس بيتباع وخلص 👌', 'No selling size is sold out 👌') },
+    still: { t: SX('🧊 واقف', '🧊 Sitting still'), s: SX(`مخزون موجود ومتباعش ولا قطعة في آخر ${D} يوم — فيه ${LE(T.stuck)} واقفين. جرّب عرض أو كومبو مع الويننر.`, `In stock with zero sales in ${D} days — ${LE(T.stuck)} stuck. Try an offer or a bundle with a winner.`), list: j.still || [], fn: rowStill, e: SX('كل المخزون بيتحرك 👌', 'All your stock is moving 👌') }
+  };
+  const sec = (k, cap) => { const L = LISTS[k], list = cap ? L.list.slice(0, cap) : L.list; return `<div class="sec"><h3>${L.t}${cap ? '' : ` <span style="opacity:.5;font-size:14px">(${N(L.list.length)})</span>`}</h3><div class="s">${L.s}</div>${list.length ? list.map(L.fn).join('') : `<div class="empty">${L.e}</div>`}${cap && L.list.length > cap ? `<button class="more" data-stkv="${k}">${SX('شوف الكل', 'See all')} (${N(L.list.length)}) ←</button>` : ''}</div>`; };
+  const foot = `<div class="s">${SX('آخر تحديث', 'Updated')} ${new Date(j.at).toLocaleTimeString(isEn() ? 'en-GB' : 'ar-EG', { hour: 'numeric', minute: '2-digit' })} · ${N(j.orders)} ${SX('أوردر', 'orders')} · ${N(T.variants)} ${SX('مقاس/لون', 'variants')}${T.untracked ? ' · ' + N(T.untracked) + SX(' من غير تتبع مخزون في Shopify', ' without inventory tracking in Shopify') : ''}${j.capped ? ' · ' + SX('أول 2,500 أوردر بس', 'first 2,500 orders only') : ''} · <a href="#" data-stkf style="color:inherit">${SX('حدّث', 'Refresh')}</a></div>`;
+  const back = `<button class="back" data-stkv="home">→ ${SX('رجوع', 'Back')}</button>`;
+  if (STK.view === 'product') {
+    const p = (j.products || []).find(x => x.pid === STK.pid);
+    if (!p) { STK.view = 'home'; return stkRender(); }
+    const rank = W.findIndex(x => x.pid === p.pid);
+    const st = z => z.status === 'out' ? `<span class="tag r">${SX('خلص', 'Out')}</span>` : z.status === 'soon' ? `<span class="tag">${SX('هيخلص', 'Low')}</span>` : z.status === 'still' ? `<span class="tag g">${SX('واقف', 'Still')}</span>` : z.status === 'untracked' ? `<span class="tag g">${SX('من غير تتبع', 'Untracked')}</span>` : z.status === 'empty' ? `<span class="tag g">${SX('فاضي', 'Empty')}</span>` : `<span class="tag g">${SX('تمام', 'OK')}</span>`;
+    const outs = p.sizes.filter(z => z.status === 'out'), lows = p.sizes.filter(z => z.status === 'soon'), stills = p.sizes.filter(z => z.status === 'still');
+    const nm = l => l.map(z => z.variant || '—').join(SX(' و ', ', ')), sum = l => N(l.reduce((a, z) => a + z.make, 0));
+    const tips = [];
+    if (outs.length) tips.push(SX(`مقاس ${nm(outs)} خلص وهو بيتباع — اعمل منه ~${sum(outs)} قطعة.`, `${nm(outs)} sold out while selling — make ~${sum(outs)}.`));
+    if (lows.length) tips.push(SX(`مقاس ${lows.map(z => (z.variant || '—') + ' (' + z.daysLeft + ' يوم)').join(' و ')} هيخلص قريب — اعمل ~${sum(lows)} قطعة.`, `${lows.map(z => (z.variant || '—') + ' (' + z.daysLeft + 'd)').join(', ')} running low — make ~${sum(lows)}.`));
+    if (stills.length && p.sold) tips.push(SX(`مقاس ${nm(stills)} متباعش خالص والباقي بيتباع — قلّل منه في الدفعة الجاية.`, `${nm(stills)} didn’t sell while others did — make fewer next batch.`));
+    if (!tips.length && p.sold) tips.push(SX('المقاسات متوازنة والمخزون مكفّي دلوقتي 👌', 'Sizes are balanced and stock is fine for now 👌'));
+    box.innerHTML = head + back + `<div class="sec"><div class="ph2">${img(p)}<div><div class="k">${rank > -1 ? SX('ويننر رقم ', 'Winner #') + (rank + 1) + ' · ' : ''}${SX('آخر ', 'Last ')}${D}${SX(' يوم', ' days')}</div><h2 style="font-size:24px;margin:4px 0">${esc(p.product)}</h2><div class="m">${trend(p.trend)} · ${SX('بيتباع', 'Sells')} ${p.perWeek} ${SX('في الأسبوع', '/ week')}${p.url ? ` · <a href="${esc(p.url)}" target="_blank" rel="noopener" style="color:#ffd600">${SX('افتحه في المتجر', 'Open in store')} ↗</a>` : ''}</div></div></div>
+      <div class="kp">
+        <div><small>${SX('اتباع', 'Sold')}</small><b>${N(p.sold)}</b><small>${SX('قطعة', 'pcs')}</small></div>
+        <div><small>${SX('دخله', 'Revenue')}</small><b>${LE(p.rev)}</b><small>${p.revShare}% ${SX('من دخل المنتجات', 'of product revenue')}</small></div>
+        <div><small>${SX('أوردرات فيها المنتج', 'Orders with it')}</small><b>${N(p.orders)}</b></div>
+        <div><small>${SX('نصيبه من القطع المتباعة', 'Share of pieces sold')}</small><b>${p.share}%</b></div>
+        <div><small>${SX('فاضل في المخزون', 'In stock')}</small><b>${p.tracked ? N(p.qty) : '—'}</b><small>${SX('يكفي', 'lasts')} ${left(p.daysLeft)}</small></div>
+        <div><small>${SX('اتباع من اللي نزل', 'Sell-through')}</small><b>${p.sellThrough == null ? '—' : p.sellThrough + '%'}</b></div>
+      </div>
+      ${tips.map(x => `<div class="tip">💡 ${x}</div>`).join('')}</div>
+      <div class="sec"><h3>${SX('المقاسات', 'Sizes')}</h3><div class="tw"><table><thead><tr><th>${SX('المقاس', 'Size')}</th><th>${SX('اتباع', 'Sold')}</th><th>${SX('في الأسبوع', '/ week')}</th><th>${SX('فاضل', 'Left')}</th><th>${SX('يكفي', 'Lasts')}</th><th>${SX('اعمل', 'Make')}</th><th>${SX('الحالة', 'Status')}</th></tr></thead><tbody>
+      ${p.sizes.map(z => `<tr><td><b>${esc(z.variant || '—')}</b>${z.sku ? `<div class="m">${esc(z.sku)}</div>` : ''}</td><td>${N(z.sold)}<div class="bar" style="width:70px"><i style="width:${p.sold ? Math.round(z.sold / p.sold * 100) : 0}%"></i></div></td><td>${z.perWeek}</td><td>${z.status === 'untracked' ? '—' : N(z.qty)}</td><td>${left(z.daysLeft)}</td><td>${z.make ? '~' + N(z.make) : '—'}</td><td>${st(z)}</td></tr>`).join('')}
+      </tbody></table></div><div class="s">${SX('«اعمل» = عدد القطع اللي تغطي 45 يوم بيع بالمعدل الحالي، بعد ما نطرح اللي فاضل.', '“Make” = pieces to cover 45 days of sales at the current pace, minus what’s left.')}</div></div>` + foot;
+    stkBind(); return;
+  }
+  if (STK.view !== 'home' && LISTS[STK.view]) { box.innerHTML = head + back + sec(STK.view) + foot; stkBind(); return; }
+  const w = W[0], go = SX('شوف التفاصيل ←', 'Details →');
+  box.innerHTML = head + `${w ? `<div class="win" data-stkp="${esc(w.pid)}">${img(w)}<div><div class="k">🏆 ${SX('الويننر في آخر ', 'Winner — last ')}${D}${SX(' يوم', ' days')}</div><div class="t">${esc(w.product)}</div><div class="m" style="margin-top:4px">${N(w.sold)} ${SX('قطعة', 'pcs')} · ${LE(w.rev)} · ${w.share}% ${SX('من المبيعات', 'of sales')} · ${trend(w.trend)}</div><div class="m" style="margin-top:4px;color:#ffd600">${SX('شوف التفاصيل والمقاسات ←', 'See details & sizes →')}</div></div></div>` : ''}
+    <div class="cards">
+    <div class="cd y" data-stkv="soon"><small>${SX('هيخلص خلال 14 يوم', 'Runs out within 14 days')}</small><b>${N(T.soon)}</b><span class="go">${go}</span></div>
+    <div class="cd" data-stkv="out"><small>${SX('خلص وبيتطلب', 'Sold out, still wanted')}</small><b>${N(T.out)}</b><span class="go">${go}</span></div>
+    <div class="cd" data-stkv="still"><small>${SX('واقف من غير بيع', 'Sitting still')}</small><b>${N(T.still)}</b><span class="go">${go}</span></div>
+    <div class="cd" data-stkv="still"><small>${SX('فلوس واقفة في المخزون الواقف', 'Money stuck in still stock')}</small><b style="font-size:22px">${LE(T.stuck)}</b><span class="go">${go}</span></div>
+    <div class="cd" data-stkv="win"><small>${SX('دخل المنتجات في الفترة', 'Product revenue in period')}</small><b style="font-size:22px">${LE(T.revenue)}</b><span class="go">${N(T.sold)} ${SX('قطعة · الويننر ←', 'pcs · winners →')}</span></div></div>
+    ${sec('win', 5)}${sec('soon', 5)}${sec('out', 5)}${sec('still', 5)}` + foot;
   stkBind();
 }
 function stkBind() {
   document.querySelectorAll('[data-stkd]').forEach(b => b.onclick = () => { STK.days = Number(b.dataset.stkd); stkLoad(); });
+  document.querySelectorAll('#stkBox [data-stkv]').forEach(b => b.onclick = () => { STK.view = b.dataset.stkv; stkRender(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
+  document.querySelectorAll('#stkBox [data-stkp]').forEach(b => b.onclick = e => { if (e.target.closest('a') || !b.dataset.stkp) return; STK.view = 'product'; STK.pid = b.dataset.stkp; stkRender(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
   const f = document.querySelector('[data-stkf]'); if (f) f.onclick = e => { e.preventDefault(); stkLoad(true); };
 }
 function viewDrops() { $('#main').innerHTML = '<div id="dropBox"></div>'; dropLoad(); }
