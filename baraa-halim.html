@@ -23,7 +23,7 @@
 
 :root{--bg:#050d0d;--sofa:#17302f;--lamp:#8cc4b4;--btn:#2f6a60;--t:#eaf0ec;--m:#a3b5b0}
 *{box-sizing:border-box;margin:0}
-body{background:var(--bg);color:var(--t);font:400 18px/1.8 "IBM Plex Sans",Arial,sans-serif}
+body{overflow-x:clip;background:var(--bg);color:var(--t);font:400 18px/1.8 "IBM Plex Sans",Arial,sans-serif}
 main{max-width:1120px;margin:auto;padding:40px 24px 64px}
 h1,h2{font-family:Lalezar,"IBM Plex Sans",sans-serif;font-weight:400}
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
@@ -57,17 +57,45 @@ dt{font-weight:600;color:var(--lamp)}
 .brands a{text-decoration-color:var(--lamp);text-decoration-thickness:2px;text-underline-offset:6px}
 .intro{max-width:56ch;color:var(--m);margin-top:10px;font-size:20px}
 #book{scroll-margin-top:24px}
-.offers{display:grid;grid-template-columns:1.3fr 1fr;gap:24px;margin-top:28px}
 .offer{border-radius:20px;padding:32px;display:flex;flex-direction:column;align-items:flex-start;border:1px solid #2a4a48}
 .offer.main{background:var(--sofa)}
 h3{font:400 28px/1.25 Lalezar,sans-serif}
 .offer p{margin-top:8px}
 .price{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-top:1px solid #3a5f5b;padding:12px 0}
-.spots{width:100%;padding:4px 0 6px}.spots p{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;margin:0}.spots b{color:var(--lamp)}.spots div{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.spots i{height:7px;border-radius:7px;background:#24403e}.spots .f{background:var(--lamp)}
 .price:first-of-type{margin-top:20px}
 .price b{font:400 28px/1.2 Lalezar,sans-serif;white-space:nowrap}
 .offer ul{padding-inline-start:20px;margin:12px 0 28px}
 .offer .btn{margin-top:auto}
+.offer.main{flex-direction:row;gap:24px 56px;margin-top:28px}.oin,.opr{flex:1;align-self:stretch;display:flex;flex-direction:column;align-items:flex-start}.opr{justify-content:center}.opr .price:first-child{border:0;margin:0}
+.wa{position:relative;overflow:hidden;margin:80px calc(50% - 50vw) 0;padding:88px 24px 96px;background:linear-gradient(#050d0d,#0d2422 26%,#12302d 58%,#0a1a19 88%,#050d0d)}
+.wain{max-width:1072px;margin:auto}
+.wa h2,.walead{position:relative;z-index:1}
+.wa h2{font-size:clamp(50px,8.4vw,108px);line-height:.98;max-width:11ch;text-wrap:balance}
+.walead{font-size:clamp(19px,2vw,23px);line-height:1.65;max-width:50ch;margin-top:24px;color:#c9d8d2}
+.seats{list-style:none;padding:0;margin:56px 0 0;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,3vw,40px);border-bottom:1px solid #3a5f5b}
+.seats li{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:clamp(70px,12vw,150px);font-weight:600}
+.seats svg{position:relative;display:block;width:min(100%,250px);height:auto}
+.seats span{position:relative;padding:14px 0 18px;color:var(--m)}
+.c1{fill:var(--a)}.c2{fill:var(--b)}.c3{fill:var(--c)}.c4{fill:#0a1514}
+.gone svg{--a:#1b3d3a;--b:#15302e;--c:#20453f}
+.open svg{--a:#8cc4b4;--b:#5f9d8d;--c:#b5dccf}
+.open span{color:var(--t);font:400 26px/1.2 Lalezar,sans-serif}
+.beam{--top:0px;position:absolute;inset:calc(var(--top) + 26px) -8% 54px;background:linear-gradient(rgba(222,244,232,.42),rgba(140,196,180,.13) 60%,rgba(140,196,180,.02));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
+.seats .lamp{position:absolute;top:0;left:50%;width:min(44%,96px);transform:translateX(-50%)}
+.open::before{content:"";position:absolute;left:calc(50% - 1px);bottom:calc(100% - 3px);width:2px;height:34px;background:#3a5f5b}
+@media(min-width:900px){.beam{--top:-330px}.seats .lamp{top:-330px;width:130px}.open::before{bottom:calc(100% + 320px);height:900px}.beam{top:-272px;clip-path:polygon(35% 0,65% 0,100% 100%,0 100%)}}
+.wacount{margin-top:22px;color:#c9d8d2;font-size:20px}.wacount b{color:var(--t)}
+.waget{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 40px;margin-top:40px}
+.wapay{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 18px;line-height:1.1}
+.wapay b{font:400 clamp(56px,8vw,96px)/1 Lalezar,sans-serif}.wapay s{color:var(--m);font-size:24px}.wapay span:not(.sr){font-size:20px;color:#c9d8d2}
+.waget .btn{background:var(--lamp);border-color:var(--lamp);color:#06110f;font-size:21px;padding:14px 38px}
+.waget .btn:hover,.waget .btn:focus-visible{background:var(--t);border-color:var(--t)}
+.wacols{display:grid;grid-template-columns:1fr 1fr;gap:48px 72px;margin-top:80px}
+.wacols h3{font-size:34px}
+.wacols dl{display:block;margin-top:16px}.wacols dl div{border-color:#2f5752}.wacols dd,.wacols li{color:#c9d8d2}
+.wacols ol{padding-inline-start:26px;margin-top:16px}.wacols li{padding:16px 0 16px 6px}.wacols li::marker{color:var(--lamp);font:400 24px Lalezar,sans-serif}.wacols li b{color:var(--t);display:block;font-weight:600}
+.wanote{margin-top:12px;color:var(--m);font-size:16px}
+.wa+.form{margin-top:0}
 .form{margin-top:24px;border:1px solid #2a4a48;border-radius:20px;padding:32px;display:grid;grid-template-columns:1fr 1fr;gap:20px 24px;scroll-margin-top:24px}
 .form h3,.form .full,.form fieldset{grid-column:1/-1}
 .form fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:10px}
@@ -123,7 +151,7 @@ dialog p{margin:10px 0 22px;color:var(--m)}
 dialog .btns{margin:0}
 dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Arial;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.stick{transition:none}}
-@media(max-width:760px){.stick{justify-content:space-between;font-size:16px}.brands li{height:84px;padding:0 22px}.brands img{zoom:.8}.offers,.form{grid-template-columns:1fr}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
+@media(max-width:760px){.stick{justify-content:space-between;font-size:16px}.brands li{height:84px;padding:0 22px}.brands img{zoom:.8}.form,.wacols{grid-template-columns:1fr}.offer.main{flex-direction:column}.opr{width:100%}.wa{padding:64px 24px 72px;margin-top:56px}.waget .btn{width:100%;text-align:center}.wacols{margin-top:56px}.form{padding:24px}.offer{padding:24px}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
 </style>
 </head>
 <body>
@@ -175,30 +203,20 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
   <section id="book">
     <h2>You asked, so I opened 1:1 consultations.</h2>
     <p class="intro">Brands kept asking me to look at their stores and tell them what to fix. Now you can book a time and we do it together.</p>
-    <div class="offers">
-      <div class="offer main">
+    <div class="offer main">
+      <div class="oin">
         <h3>Private consultation</h3>
         <p>We go through your brand together, one on one.</p>
-        <div class="price"><span>15 minutes</span><b>500 EGP</b></div>
-        <div class="price"><span>30 minutes</span><b>1,000 EGP</b></div>
-        <div class="price"><span>1 hour</span><b>1,500 EGP</b></div>
         <ul>
           <li>I tell you what your brand needs.</li>
           <li>I send you the contacts of people who can help you.</li>
         </ul>
         <a class="btn on" href="#book-form" data-plan="60">Book a time</a>
       </div>
-      <div class="offer">
-        <h3>Private WhatsApp</h3>
-        <p>I stay with you for the whole month.</p>
-        <div class="price"><span>1 month</span><span class="now"><s><span class="sr">Was </span>9,900</s> <b><span class="sr">Now </span>5,500 EGP</b></span></div>
-        <!-- places taken: update the number and the filled bars together -->
-        <div class="spots"><p><span>Only 3 people get this offer</span><b>1/3 taken</b></p><div aria-hidden="true"><i class="f"></i><i></i><i></i></div></div>
-        <ul>
-          <li>Message me directly about your brand.</li>
-          <li>I follow up with you through the month.</li>
-        </ul>
-        <a class="btn" href="#book-form" data-plan="wa">Request access</a>
+      <div class="opr">
+        <div class="price"><span>15 minutes</span><b>500 EGP</b></div>
+        <div class="price"><span>30 minutes</span><b>1,000 EGP</b></div>
+        <div class="price"><span>1 hour</span><b>1,500 EGP</b></div>
       </div>
     </div>
     <div class="acc">
@@ -209,6 +227,44 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
       <details><summary>Customers who come back</summary><ul><li>Loyalty points, offers and messages that bring people back to buy again.</li></ul></details>
       <details><summary>Getting found on Google</summary><ul><li>How your brand's name shows up in search, and what's missing.</li></ul></details>
       <details><summary>The right people</summary><ul><li>Tell me what your brand is missing, and I send you the contacts of people who can help.</li></ul></details>
+    </div>
+    <div class="wa" id="private-whatsapp">
+      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="chair" viewBox="0 0 200 190"><path class="c1" d="M42 112V46c0-22 16-36 38-36h40c22 0 38 14 38 36v66z"/><path class="c3" d="M44 122c0-6 5-11 11-11h90c6 0 11 5 11 11v18H44z"/><path class="c1" d="M16 98c0-13 9-22 20-22s20 9 20 22v66H26c-6 0-10-4-10-10zM184 98c0-13-9-22-20-22s-20 9-20 22v66h30c6 0 10-4 10-10z"/><path class="c2" d="M56 138h88v26H56z"/><path class="c4" d="M34 164h12l-3 20h-6zM154 164h12l-3 20h-6z"/></symbol></svg>
+      <div class="wain">
+        <h2>A month with me on your WhatsApp.</h2>
+        <p class="walead">A consultation tells you what to fix. Then you start working and new questions come up. For a whole month, you message me and I answer you myself.</p>
+        <!-- seats: a taken seat has class "gone", the open one has class "open". Update the line under them too. -->
+        <ul class="seats">
+          <li class="gone"><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#chair"/></svg><span>Taken</span></li>
+          <li class="gone"><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#chair"/></svg><span>Taken</span></li>
+          <li class="open"><i class="beam" aria-hidden="true"></i><svg class="lamp" viewBox="0 0 120 60" aria-hidden="true"><path d="M44 8h32l40 48H4z" fill="#0a1716" stroke="#3a5f5b" stroke-width="2"/><path d="M4 56h112" stroke="#e4f5ea" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#chair"/></svg><span>Yours?</span></li>
+        </ul>
+        <p class="wacount"><b>2 of 3 seats taken.</b> I only take 3 people at this price, so I can follow each one properly.</p>
+        <div class="waget">
+          <p class="wapay"><s><span class="sr">Was </span>9,900 EGP</s><b><span class="sr">Now </span>5,500 EGP</b><span>for one month</span></p>
+          <a class="btn" href="#book-form" data-plan="wa">Take the last seat</a>
+        </div>
+        <div class="wacols">
+          <div>
+            <h3>What you can send me</h3>
+            <dl>
+              <div><dt>Before you spend</dt><dd>Your ad, your offer or your new collection, before you put money behind it.</dd></div>
+              <div><dt>Your store</dt><dd>A page or a design, and I tell you what to change in it.</dd></div>
+              <div><dt>Orders and customers</dt><dd>Returns, orders nobody confirms, customers who don't come back.</dd></div>
+              <div><dt>Someone you need</dt><dd>Tell me what's missing, and I send you the contact of a person who can do it.</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3>How the month goes</h3>
+            <ol>
+              <li><b>We choose what comes first.</b> You show me your brand and your biggest problem, and we agree on where to start.</li>
+              <li><b>You work, and you message me.</b> When you're not sure about something, you ask before you do it.</li>
+              <li><b>I follow up with you.</b> I come back to what we agreed on, see what changed and tell you what's next.</li>
+            </ol>
+            <p class="wanote">This is advice and follow-up. Building your store or running your ads for you is not included. Startups are welcome.</p>
+          </div>
+        </div>
+      </div>
     </div>
     <form class="form" id="book-form" novalidate>
       <h3>Book from here</h3>
@@ -241,7 +297,7 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
       <details><summary>Which session should I choose?</summary><p>15 minutes for one clear question. 30 minutes for one area, like your store or your marketing. 1 hour to go through the whole brand.</p></details>
       <details><summary>What happens after I send the booking?</summary><p>I message you on WhatsApp to agree on the time and payment. Your time is booked once we confirm it there.</p></details>
       <details><summary>What should I prepare?</summary><p>Your store or Instagram link, and the biggest problem you have right now. If you have sales or ad numbers, keep them near you.</p></details>
-      <details><summary>What do I get with Private WhatsApp?</summary><p>I stay with you for a full month. You message me about your brand, and I follow up with you on what we agreed.</p></details>
+      <details><summary>What do I get with Private WhatsApp?</summary><p>A full month with me on WhatsApp. You send me your ads, your pages and your questions, I answer you myself, and I follow up on what we agreed. It's advice, so building the store or running the ads for you is not included.</p></details>
       <details><summary>Do you guarantee more sales?</summary><p>No, and be careful with anyone who does. I tell you what your brand needs and what to do first. Results also depend on your product, your budget and how you apply it.</p></details>
     </div>
   </section>
