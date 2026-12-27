@@ -2989,7 +2989,7 @@ function stkRender() {
   const N = n => Number(n || 0).toLocaleString('en-US'), D = j.days;
   const head = `<div class="hd"><div><div class="k">GPA · STOCK</div><h2>${SX('المخزون', 'Stock')}</h2><div class="s">${SX('من أوردرات متجرك ومخزونه: إيه هيخلص، إيه خلص وبيتطلب، وإيه واقف.', 'From your own orders and stock: what runs out, what sold out, what sits still.')}</div></div>
     <div class="per">${[14, 30, 60, 90].map(d => `<button type="button" data-stkd="${d}" class="${STK.days === d ? 'on' : ''}">${d} ${SX('يوم', 'days')}</button>`).join('')}</div></div>`;
-  if (j.connected === false) { box.innerHTML = head + `<div class="sec">${SX('محتاجين المتجر يكون متوصّل بـ GPA System علشان نقرا الأوردرات والمخزون.', 'Your store needs to be connected to GPA System so we can read orders and stock.')}</div>`; stkBind(); return; }
+  if (j.connected === false) { box.innerHTML = head + `<div class="sec">${j.reauth ? SX('Shopify رفض الصلاحية بتاعة GPA على متجرك — محتاجين نوصّل المتجر تاني. كلّم فريق GPA على الواتساب وهنظبطها في دقيقة.', 'Shopify refused GPA’s access to your store — it needs reconnecting. Message the GPA team on WhatsApp and we’ll fix it in a minute.') : SX('محتاجين المتجر يكون متوصّل بـ GPA System علشان نقرا الأوردرات والمخزون.', 'Your store needs to be connected to GPA System so we can read orders and stock.')}</div>`; stkBind(); return; }
   const T = j.totals || {}, W = j.winners || [];
   const img = r => r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : '<div class="ph"></div>';
   const name = r => `<div class="t">${esc(r.product)}${r.variant ? ' · ' + esc(r.variant) : ''}</div>`;
