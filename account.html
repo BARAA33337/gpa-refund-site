@@ -19,6 +19,11 @@
 <script>try{localStorage.removeItem("gpa-icon");var dn=new Date(Date.now()+72e5),gm=dn.getUTCMonth(),gd=dn.getUTCDate(),gi=(gm===11||(gm===0&&gd<=7))?"13":"10";document.querySelector('link[rel="manifest"]').href="/icons/manifest-"+gi+".json";document.querySelector('link[rel="apple-touch-icon"]').href="/icons/app-"+gi+"-180.png"}catch(e){}</script>
 <style>
 body{background:var(--bg)}
+.paynums{display:grid;gap:8px;margin-top:8px}.paynum{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#fff;color:#111;border-radius:14px;padding:10px 12px}.paynum small{display:block;font-size:12px;color:#555}.paynum b{font-size:19px;letter-spacing:.02em}.paynum button{border:0;border-radius:99px;background:#111;color:#FFDE59;font:inherit;font-weight:800;font-size:13px;padding:8px 14px;cursor:pointer}
+.paybox .dueh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.paybox .dueh small{opacity:.75}.paybox .duein{background:rgba(0,0,0,.08);border-radius:12px;padding:8px 12px}.paybox .duein summary{cursor:pointer;font-weight:700}.paybox .duein .ivl{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-top:1px solid rgba(0,0,0,.1)}.paybox .duein .ivl b,.inv .ivl b{white-space:nowrap}
+.upl{position:relative;display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#111;color:#FFDE59;font-weight:700;overflow:hidden;cursor:pointer;padding:0 10px;text-align:center;font-size:14px}.upl input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.upl span{color:#FFDE59!important;opacity:1!important;font-weight:800;pointer-events:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+@media(max-width:760px){html.xmas .card:not(.bst)::before,html.xmas .hero::before{display:none}}
+
 /* ===== themes: dark (Black & Gold, default) · white (Clean) · cream (Classic) ===== */
 html[data-theme="dark"]{--bg:#0a0a0a;--card:#141414;--ink:#f2f2f2;--ink2:#cfcfcf;--muted:#9a9a9a;--line:#262626;--shadow:none;color-scheme:dark}
 html[data-theme="dark"] body{background:#0a0a0a;color:#ececec}
@@ -1506,6 +1511,7 @@ function sysPlanHtml() {
   <h2 data-noi18n>${SX('كبّر نتايجك 🚀', 'Grow your results 🚀')}</h2>
   <div style="display:grid;gap:10px;margin-bottom:22px" data-noi18n>${up('confirm', 'GPA Confirm', SX('تأكيد الأوردرات الكاش على الواتساب قبل الشحن + Upsell — مرتجعات أقل وفلوس أكتر. إحنا اللي بنعمل الـ Setup.', 'Confirm cash orders on WhatsApp before shipping + upsell — fewer returns, more money. We do the setup.'), '+300 ' + SX('ج.م/شهر', 'EGP/mo'), X.confirm ? SX('مفعّل ✓', 'On ✓') : '')}${up('flow', SX('Flows زيادة', 'More Flows'), SX('رسايل أوتوماتيك زيادة: تصفّح من غير شراء، ترحيب، عيد ميلاد، رجّع الغايبين…', 'More automatic messages: browse abandonment, welcome, birthday, win-back…'), '+200 ' + SX('ج.م/Flow', 'EGP/flow'), X.extraFlows ? SX(`${X.extraFlows} مفعّل ✓`, `${X.extraFlows} on ✓`) : '')}</div>`;
 }
+document.addEventListener('click', e => { const c = e.target.closest && e.target.closest('[data-copy]'); if (!c) return; const v = c.dataset.copy; (navigator.clipboard ? navigator.clipboard.writeText(v) : Promise.reject()).then(() => { c.textContent = '✓ اتنسخ'; setTimeout(() => { c.textContent = 'نسخ'; }, 1600); }).catch(() => toast(v)); });
 document.addEventListener('click', async e => { const t = e.target.closest && e.target.closest('[data-cycle]'); if (!t) return; const y = t.dataset.cycle === 'yearly', P = ME.sysPlan || {};
   if (y && !confirm(SX(`السنوي: ${Number(P.yearlyTotal).toLocaleString('en-US')} ج.م على فاتورة واحدة (${P.yearlyMonthly}/شهر بدل ${P.monthly}). أكيد؟`, `Yearly: ${Number(P.yearlyTotal).toLocaleString('en-US')} EGP on one invoice (${P.yearlyMonthly}/month instead of ${P.monthly}). Sure?`))) return;
   t.disabled = true; try { await api('/hub/api/plan/billing', { method: 'POST', body: JSON.stringify({ cycle: y ? 'yearly' : 'monthly' }) }); toast(y ? SX('بقيت سنوي ✓ وفّرت ' + P.save + '%', 'You are yearly now ✓ saved ' + P.save + '%') : SX('رجعت شهري ✓', 'Back to monthly ✓')); await refreshMe(); route(); } catch (err) { toast(err.message); t.disabled = false; } });
@@ -2140,10 +2146,11 @@ async function viewBilling() {
   $('#main').innerHTML = `<div class="row"><div><h1>الفواتير</h1><p class="muted">نفس فاتورتك عند GPA: كل تطبيق + أي إضافة مرة واحدة. الدفع لحد يوم ${j.dueDay} في الشهر بفودافون كاش أو InstaPay.</p></div></div>
   ${due.length ? (j.online ? `<div class="paynow"><div class="row"><b style="font-size:20px">عليك <span class="en" style="color:var(--y)">${LE(due.reduce((t, x) => t + x.total, 0))}</span></b><span class="sp"></span><button class="btn btn-y" id="payNow">💳 ادفع دلوقتي</button></div><div class="methods"><span>💳 كارت</span><span>📱 فودافون كاش ومحافظ</span><span>🏪 فوري</span></div><span style="opacity:.75;font-size:13px">الدفع بيتسجّل لوحده أول ما يتم، والباقة تتفعّل على طول — من غير ما تبعتلنا حاجة.</span></div>
     <details class="card"><summary style="cursor:pointer;font-weight:600">حوّلت فودافون كاش أو InstaPay؟</summary><div class="paybox" style="margin-top:12px">${payManual(P, due)}</div></details>`
-    : `<div class="card paybox"><b style="font-size:20px">عليك ${LE(due.reduce((t, x) => t + x.total, 0))}</b>${payManual(P, due)}</div>`) : ''}
+    : `<div class="card paybox"><div class="dueh"><b style="font-size:22px">عليك <span class="en">${LE(due.reduce((t, x) => t + x.total, 0))}</span></b><small>الدفع لحد يوم <span class="en">${j.dueDay}</span> في الشهر</small></div><details class="duein"><summary>الفاتورة فيها إيه؟</summary>${due.map(x => x.lines.map(l => `<div class="ivl"><span>${esc(l.label)}${l.once ? ' <small>(مرة واحدة)</small>' : ''}</span><b class="en">${LE(l.amount)}</b></div>`).join('')).join('')}</details>${payManual(P, due)}</div>`) : ''}
   ${j.invoices.some(x => x.status === 'review') ? '<div class="banner">⏳ بنأكد التحويل دلوقتي — عادةً بياخد دقيقة، ولو محتاج مراجعة فريق GPA هيأكده وهيجيلك إشعار.</div>' : ''}${(() => { clearTimeout(viewBilling.t); if (j.invoices.some(x => x.status === 'review')) viewBilling.t = setTimeout(() => { if (location.hash.slice(1) === 'billing') { viewBilling(); pollNotes(); } }, 6000); return ''; })()}
-  ${pointsCard(j.points)}<div id="aiCred"></div>${(setTimeout(aiCredCard, 0), '')}
-  <div style="display:grid;gap:12px">${j.invoices.map(x => `<div class="card inv"><div class="row"><b>${mLabel(x.month)}</b><span class="sp"></span><span class="pill ${IVS[x.status][0]}">${IVS[x.status][1]}</span></div>${x.lines.map(l => `<div class="ivl"><span>${esc(l.label)}${l.once ? ' <span class="muted" style="font-size:12px">(مرة واحدة)</span>' : ''}</span><b class="en">${LE(l.amount)}</b></div>`).join('') || '<span class="muted">مفيش رسوم.</span>'}<div class="row"><span class="muted">الإجمالي</span><span class="sp"></span><b class="en" style="font-size:20px">${LE(x.total)}</b></div></div>`).join('')}</div>`;
+  <h2 style="margin:6px 0 0;font-size:18px">كل الفواتير</h2>
+  <div style="display:grid;gap:12px">${j.invoices.map(x => `<div class="card inv"><div class="row"><b>${mLabel(x.month)}</b><span class="sp"></span><span class="pill ${IVS[x.status][0]}">${IVS[x.status][1]}</span></div>${x.lines.map(l => `<div class="ivl"><span>${esc(l.label)}${l.once ? ' <span class="muted" style="font-size:12px">(مرة واحدة)</span>' : ''}</span><b class="en">${LE(l.amount)}</b></div>`).join('') || '<span class="muted">مفيش رسوم.</span>'}<div class="row"><span class="muted">الإجمالي</span><span class="sp"></span><b class="en" style="font-size:20px">${LE(x.total)}</b></div></div>`).join('')}</div>
+  ${pointsCard(j.points)}<div id="aiCred"></div>${(setTimeout(aiCredCard, 0), '')}`;
 }
 // 🧠 AI tokens: free tokens every month + tokens the brand buys (never expire, carry over)
 async function aiCredCard() {
@@ -2167,11 +2174,11 @@ const paySim = j => (window.__gpaPaySim ? window.__gpaPaySim(j) : toast('الد�
 function payManual(P, due) {
   const sum = due.reduce((t, x) => t + x.total, 0);
   return `<ol class="paysteps" style="display:grid;gap:10px;padding-inline-start:20px">
-      <li>حوّل <b class="en">${LE(sum)}</b> على:<div class="grid" style="margin-top:8px">${P.wallet ? `<div class="card" style="padding:12px"><span class="muted" style="font-size:13px">📱 فودافون كاش</span><div class="en" style="font-weight:800;font-size:18px">${esc(P.wallet)}</div></div>` : ''}${P.instapay ? `<div class="card" style="padding:12px"><span class="muted" style="font-size:13px">⚡ InstaPay</span><div class="en" style="font-weight:800;font-size:18px">${esc(P.instapay)}</div></div>` : ''}</div>${P.name ? `<span class="muted" style="font-size:13px">باسم ${esc(P.name)}</span>` : ''}</li>
+      <li>حوّل <b class="en">${LE(sum)}</b> على:<div class="paynums">${P.wallet ? `<div class="paynum"><span><small>📱 فودافون كاش</small><b class="en" dir="ltr">${esc(P.wallet)}</b></span><button type="button" data-copy="${esc(P.wallet)}">نسخ</button></div>` : ''}${P.instapay ? `<div class="paynum"><span><small>⚡ InstaPay</small><b class="en" dir="ltr">${esc(P.instapay)}</b></span><button type="button" data-copy="${esc(P.instapay)}">نسخ</button></div>` : ''}</div>${P.name ? `<span class="muted" style="font-size:13px">باسم ${esc(P.name)}</span>` : ''}</li>
       <li>ارفع صورة الإيصال (سكرين شوت) واكتب الرقم اللي حوّلت منه.</li>
       <li>بيتأكد لوحده في دقيقة: بنشوف رسالة التحويل والإيصال، وأول ما يتأكد الفاتورة بتتقفل ويجيلك إشعار — والنقاط بتتحسب.</li></ol>
     <div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">دفعت بـ<select class="i" id="pMeth"><option>فودافون كاش</option><option>InstaPay</option></select></label><label class="f">حوّلت من رقم<input class="i" id="pFrom" dir="ltr" inputmode="tel" maxlength="40" placeholder="01xxxxxxxxx"></label></div>
-    <div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">رقم العملية (اختياري)<input class="i" id="pRef" dir="ltr" maxlength="80"></label><label class="f">صورة الإيصال<input class="i" id="pRcpt" type="file" accept="image/*"></label></div>
+    <div class="grid" style="grid-template-columns:1fr 1fr"><label class="f">رقم العملية (اختياري)<input class="i" id="pRef" dir="ltr" maxlength="80"></label><label class="f">صورة الإيصال<span class="upl"><input id="pRcpt" type="file" accept="image/*" onchange="this.nextElementSibling.textContent = this.files[0] ? '✓ ' + this.files[0].name : '📷 اختار الصورة'"><span>📷 اختار الصورة</span></span></label></div>
     <div class="row">${due.map(x => `<button class="btn btn-y" data-paid="${x.month}">✓ حوّلت فاتورة ${mLabel(x.month)}</button>`).join('')}${P.whatsapp ? `<a class="btn btn-ghost btn-sm" target="_blank" rel="noopener" href="https://wa.me/${esc(P.whatsapp)}?text=${encodeURIComponent('إيصال دفع GPA — ' + ME.brand)}">أو ابعت الإيصال واتساب</a>` : ''}</div>`;
 }
 function pointsCard(pt) {
@@ -2341,9 +2348,11 @@ function teamPop(force) {
   });
   document.body.appendChild(o); return true;
 }
+(function () { let t = 0; const again = () => { clearTimeout(t); t = setTimeout(() => { try { if (ME && ME.status !== 'pending' && !document.hidden) notifPop(); } catch (e) {} }, 4000); };
+  addEventListener('hashchange', again); document.addEventListener('visibilitychange', () => { if (!document.hidden) again(); }); })(); /* until notifications are on, the popup comes back (30 min after «not now», 2 h if the browser blocked them) */
 function notifPop() {
   if (asGPA()) return false;
-  if ($('#nPop')) return false;
+  if ($('#nPop') || $('#tPop') || $('#gPop')) return false;
   const iosWeb = isIOS() && !standalone() && !('Notification' in window); // iPhone: notifications only work from the home-screen app
   if (!iosWeb && !('Notification' in window)) return false;
   const p = iosWeb ? 'ios' : Notification.permission; if (p === 'granted') return false;
@@ -2381,7 +2390,7 @@ function notifPop() {
       try { const r = await Notification.requestPermission(); if (r === 'granted') { const ok = await pushSubscribe(true); if (ok) api('/hub/api/push/test', { method: 'POST' }).catch(() => {}); toast(T('الإشعارات اتفعّلت ✓', 'Notifications on ✓')); } } catch (x) {}
       o.remove(); return;
     }
-    if (e.target === o || e.target.closest('[data-nlater]')) { try { localStorage.setItem('gpaNotifSnooze', String(Date.now() + (p === 'denied' ? 3 : 1) * 864e5)); } catch (x) {} o.remove(); }
+    if (e.target === o || e.target.closest('[data-nlater]')) { try { localStorage.setItem('gpaNotifSnooze', String(Date.now() + (p === 'denied' ? 2 * 36e5 : 30 * 6e4))); } catch (x) {} o.remove(); }
   });
   new MutationObserver((_, mo) => { if (!o.isConnected) { mo.disconnect(); gamesSoon(); } }).observe(document.body, { childList: true });
   document.body.appendChild(o); return true;
