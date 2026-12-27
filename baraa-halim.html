@@ -78,6 +78,7 @@ h3{font:400 28px/1.25 Lalezar,sans-serif}
 .seats span{position:relative;padding:14px 0 18px;color:var(--m)}
 .c1{fill:var(--a)}.c2{fill:var(--b)}.c3{fill:var(--c)}.c4{fill:#0a1514}
 .gone svg{--a:#1b3d3a;--b:#15302e;--c:#20453f}
+.full .gone svg{--a:#2b5a55;--b:#20453f;--c:#36695f}.seats.full li{padding-top:0}
 .open svg{--a:#8cc4b4;--b:#5f9d8d;--c:#b5dccf}
 .open span{color:var(--t);font:400 26px/1.2 Lalezar,sans-serif}
 .beam{--top:0px;position:absolute;inset:calc(var(--top) + 26px) -8% 54px;background:linear-gradient(rgba(222,244,232,.42),rgba(140,196,180,.13) 60%,rgba(140,196,180,.02));clip-path:polygon(38% 0,62% 0,100% 100%,0 100%)}
@@ -161,6 +162,7 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
 .seats li{padding-top:0}.seats .gone svg{width:112%;max-width:none}
 .seats .open{grid-column:2;grid-row:1;z-index:1;padding-top:122px}.seats .open svg:not(.lamp){width:108%;max-width:none}
 .seats .gone:nth-child(1){grid-column:1;grid-row:1}.seats .gone:nth-child(2){grid-column:3;grid-row:1}
+.seats.full{grid-template-columns:repeat(3,1fr);gap:4px;margin-top:36px}.seats.full .gone:nth-child(n){grid-column:auto;grid-row:auto}.seats.full .gone svg{width:100%}
 .seats .lamp{top:30px;width:92px}.beam{inset:72px -34% 50px;clip-path:polygon(37% 0,63% 0,100% 100%,0 100%)}
 .open::before{bottom:calc(100% - 36px);height:36px}
 .seats span{padding:12px 0 14px;font-size:16px}.open span{font-size:30px}
@@ -250,16 +252,16 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
       <div class="wain">
         <h2>A month with me on your WhatsApp.</h2>
         <p class="walead">A consultation tells you what to fix. Then you start working and new questions come up. For a whole month, you message me and I answer you myself.</p>
-        <!-- seats: a taken seat has class "gone", the open one has class "open". Update the line under them too. -->
-        <ul class="seats">
+        <!-- seats: a taken seat has class "gone", an open one has class "open". All taken: add class "full" to the list. Update the line under them too. -->
+        <ul class="seats full">
           <li class="gone"><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#chair"/></svg><span>Taken</span></li>
           <li class="gone"><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#chair"/></svg><span>Taken</span></li>
-          <li class="open"><i class="beam" aria-hidden="true"></i><svg class="lamp" viewBox="0 0 120 60" aria-hidden="true"><path d="M44 8h32l40 48H4z" fill="#0a1716" stroke="#3a5f5b" stroke-width="2"/><path d="M4 56h112" stroke="#e4f5ea" stroke-width="5" stroke-linecap="round"/></svg><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#chair"/></svg><span>Yours?</span></li>
+          <li class="gone"><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#chair"/></svg><span>Taken</span></li>
         </ul>
-        <p class="wacount"><b>2 of 3 seats taken.</b> I only take 3 people at this price, so I can follow each one properly.</p>
+        <p class="wacount"><b>All 3 offer seats are taken.</b> The 5,500 EGP offer is closed, and the month is back to its normal price.</p>
         <div class="waget">
-          <p class="wapay"><s><span class="sr">Was </span>9,900 EGP</s><b><span class="sr">Now </span>5,500 EGP</b><span>for one month</span></p>
-          <a class="btn" href="#book-form" data-plan="wa">Take the last seat</a>
+          <p class="wapay"><b>9,900 EGP</b><span>for one month</span></p>
+          <a class="btn" href="#book-form" data-plan="wa">Book a month</a>
         </div>
         <div class="wacols">
           <div>
@@ -292,7 +294,7 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
         <label class="pick"><input type="radio" name="plan" value="15"><span>15 minutes, 500 EGP</span></label>
         <label class="pick"><input type="radio" name="plan" value="30"><span>30 minutes, 1,000 EGP</span></label>
         <label class="pick"><input type="radio" name="plan" value="60" checked><span>1 hour, 1,500 EGP</span></label>
-        <label class="pick"><input type="radio" name="plan" value="wa"><span>Private WhatsApp, 1 month, 5,500 EGP</span></label>
+        <label class="pick"><input type="radio" name="plan" value="wa"><span>Private WhatsApp, 1 month, 9,900 EGP</span></label>
       </fieldset>
       <label class="f">Your name<input name="name" autocomplete="name" maxlength="80" required></label>
       <label class="f">WhatsApp number<input name="phone" type="tel" autocomplete="tel" maxlength="20" required></label>
