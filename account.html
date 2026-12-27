@@ -536,6 +536,7 @@ html[data-theme="dark"] .skel{background:linear-gradient(90deg,#141414,#1f1f1f,#
     <a class="tab" href="#ship" data-tab="ship" id="tShip" hidden><i>🚚</i><span>Shipping</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
     <a class="tab" href="#instagram" data-tab="instagram" id="tIg" hidden><i>📸</i><span>Instagram</span><span class="beta" style="background:#2ecc71;color:#06210f">NEW</span></a>
     <a class="tab" href="#drops" data-tab="drops" id="tDrops" hidden><i>🔥</i><span>Drops</span><span class="beta" style="background:#c9a96e;color:#111">BETA</span></a>
+    <a class="tab" href="#stock" data-tab="stock" id="tStock" hidden><i>📦</i><span>GPA Stock</span><span class="beta" style="background:#FFD600;color:#111">NEW</span></a>
     <a class="tab" href="#campaigns" data-tab="campaigns"><i>📣</i><span>Campaigns</span></a>
     <a class="tab" href="#assistant" data-tab="assistant" data-need="assistant"><i>🤖</i><span>المساعد</span></a>
     <a class="tab" href="#shield" data-tab="shield" data-need="plus"><i>🛡️</i><span>GPA Shield</span></a>
@@ -743,6 +744,7 @@ function paintShell() {
   if ($('#tWa')) $('#tWa').hidden = pend || !!ME.bookingHideWa; // a brand that takes bookings and has no WhatsApp line: Bookings sits in its place
   if ($('#tBoost')) $('#tBoost').hidden = pend || !ME.sysPlan || !!(((ME.access || {}).off || {}).boost);
   if ($('#tDrops')) $('#tDrops').hidden = pend || !ME.sysPlan;
+  if ($('#tStock')) $('#tStock').hidden = pend || !ME.sysPlan;
   if ($('#tShip')) $('#tShip').hidden = pend || !ME.sysPlan;
   if ($('#tIg')) $('#tIg').hidden = pend || !ME.sysPlan || !ME.igReady; // shows once Instagram is set up on GPA (IG_APP_ID + IG_APP_SECRET)
   if ($('#tOffline')) $('#tOffline').hidden = true; // GPA Offline: hidden for now
@@ -780,7 +782,7 @@ function onboard() {
   const done = S.filter(x => x.done).length; return { steps: S, done, total: S.length, left: S.length - done, pct: Math.round(done / S.length * 100) };
 }
 function planLabel(p) { if (!p || !p.type) return 'فترة تجربة'; return (p.type === 'apps' && (p.apps || []).length === 1 ? ({ refund: 'GPA Refund', confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', size: 'GPA Size', profit: 'GPA Profit', assistant: 'GPA Assistant' })[p.apps[0]] : PL[p.type] || '') + (p.status === 'active' ? ' · مفعّلة' : p.status === 'trial' ? ' · تجربة مجانية' : ' · مستنية التفعيل'); }
-const TABS = { bookings: viewBookings, tools: viewTools, instagram: viewInstagram, ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, apps27: viewApps27, extras27: viewExtras27, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
+const TABS = { bookings: viewBookings, tools: viewTools, instagram: viewInstagram, ship: viewShip, analytics: viewAnalytics, boost: viewBoost, drops: viewDrops, stock: viewStock, offline: viewOffline, follow: viewOverview, whatsapp: viewWhatsApp, members: viewMembers, campaigns: viewCampaigns, profit: viewProfit, start: viewStart, apps27: viewApps27, extras27: viewExtras27, overview: viewOverview, apps: viewApps, assistant: viewAssistant, flows: viewFlows, requests: viewRequests, notes: viewNotes, billing: viewBilling, report: viewReport, settings: viewSettings, shield: viewShield, reviews: viewReviews, games: viewGames };
 const NEED = { assistant: 'assistant', flows: 'flow', profit: 'profit', shield: 'plus', reviews: 'plus' };
 const isPhone = () => matchMedia('(max-width: 860px)').matches;
 // an open tab picks up a new portal version by itself: checked every 5 min, applied on the next page change
@@ -2756,6 +2758,45 @@ async function viewInstagram() {
   $('#main').querySelectorAll('[name=igMode]').forEach(r => r.onchange = () => $('#igSave2').click());
   $('#igOn').onclick = async () => { await put({ on: !j.on }); viewInstagram(); };
   $('#igOff').onclick = async () => { if (!confirm(SX('تفصل إنستجرام؟', 'Disconnect Instagram?'))) return; await api('/hub/api/ig/disconnect', { method: 'POST' }); viewInstagram(); };
+}
+/* ---------- GPA Stock: runs out soon / sold out / sits still ---------- */
+const STKCSS = `.stk{display:grid;gap:18px}.stk .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.stk h2{margin:4px 0 2px;font-size:28px}.stk .k{font-size:12px;letter-spacing:.08em;opacity:.7}.stk .s{opacity:.72;font-size:14px;line-height:1.7}
+.stk .per{display:flex;gap:6px;background:rgba(255,255,255,.05);padding:5px;border-radius:999px}.stk .per button{border:0;background:none;color:inherit;padding:8px 14px;border-radius:999px;font:inherit;font-weight:700;cursor:pointer}.stk .per button.on{background:#ffd600;color:#111}
+.stk .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stk .cd{border-radius:20px;padding:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}.stk .cd b{display:block;font-size:30px;margin-top:6px}.stk .cd.y{background:#ffd600;color:#111;border:0}.stk .cd small{opacity:.75}
+.stk .sec{border-radius:22px;padding:18px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08);display:grid;gap:10px}.stk .sec h3{margin:0;font-size:18px}.stk .row{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.06)}
+.stk .row img,.stk .row .ph{width:52px;height:52px;border-radius:12px;object-fit:cover;background:rgba(255,255,255,.06)}.stk .t{font-weight:700}.stk .m{font-size:13px;opacity:.7}.stk .bar{height:6px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:6px}.stk .bar i{display:block;height:100%;background:#ffd600}
+.stk .tag{font-weight:800;font-size:13px;padding:6px 12px;border-radius:999px;background:#ffd600;color:#111;white-space:nowrap}.stk .tag.g{background:rgba(255,255,255,.08);color:inherit}.stk .tag.r{background:#111;color:#ffd600;border:1px solid #ffd600}.stk .empty{opacity:.6;font-size:14px;padding:6px 0}`;
+const STK = { days: 30 };
+function viewStock() { $('#main').innerHTML = '<div id="stkBox" class="stk" data-noi18n><div class="s">…</div></div>'; stkLoad(); }
+async function stkLoad(fresh) {
+  const box = $('#stkBox'); if (!box) return;
+  if (!$('#stkCss')) { const st = document.createElement('style'); st.id = 'stkCss'; st.textContent = STKCSS; document.head.appendChild(st); }
+  let j; try { j = await api('/hub/api/stock?days=' + STK.days + (fresh ? '&fresh=1' : '')); } catch (e) { box.innerHTML = `<div class="sec">${SX('مقدرناش نجيب المخزون دلوقتي — جرّب كمان شوية.', "Couldn't load your stock right now — try again shortly.")}</div>`; return; }
+  const N = n => Number(n || 0).toLocaleString('en-US');
+  const head = `<div class="hd"><div><div class="k">GPA · STOCK</div><h2>${SX('المخزون', 'Stock')}</h2><div class="s">${SX('من أوردرات متجرك ومخزونه: إيه هيخلص، إيه خلص وبيتطلب، وإيه واقف.', 'From your own orders and stock: what runs out, what sold out, what sits still.')}</div></div>
+    <div class="per">${[14, 30, 60, 90].map(d => `<button type="button" data-stkd="${d}" class="${STK.days === d ? 'on' : ''}">${d} ${SX('يوم', 'days')}</button>`).join('')}</div></div>`;
+  if (j.connected === false) { box.innerHTML = head + `<div class="sec">${SX('محتاجين المتجر يكون متوصّل بـ GPA System علشان نقرا الأوردرات والمخزون.', 'Your store needs to be connected to GPA System so we can read orders and stock.')}</div>`; stkBind(); return; }
+  const T = j.totals || {};
+  const img = r => r.img ? `<img src="${esc(r.img)}" alt="" loading="lazy">` : '<div class="ph"></div>';
+  const name = r => `<div class="t">${esc(r.product)}${r.variant ? ' · ' + esc(r.variant) : ''}</div>`;
+  const rowSoon = r => `<div class="row">${img(r)}<div>${name(r)}<div class="m">${SX('فاضل', 'Left')} ${N(r.qty)} · ${SX('بيتباع', 'Sells')} ${r.perWeek} ${SX('في الأسبوع', '/ week')}</div><div class="bar"><i style="width:${Math.max(6, Math.min(100, (r.daysLeft / 14) * 100))}%"></i></div></div><div style="text-align:end;display:grid;gap:6px;justify-items:end"><span class="tag">${r.daysLeft <= 1 ? SX('بيخلص النهارده/بكرة', 'Out in a day') : SX('هيخلص خلال ', 'Out in ') + r.daysLeft + SX(' يوم', ' days')}</span>${r.make ? `<span class="m">${SX('اعمل', 'Make')} ~${N(r.make)} ${SX('قطعة', 'pcs')}</span>` : ''}</div></div>`;
+  const rowOut = r => `<div class="row">${img(r)}<div>${name(r)}<div class="m">${SX('اتباع', 'Sold')} ${N(r.sold)} ${SX('في آخر', 'in the last')} ${j.days} ${SX('يوم — وخلص', 'days — now sold out')}</div></div><div style="display:grid;gap:6px;justify-items:end"><span class="tag r">${SX('خلص', 'Sold out')}</span>${r.make ? `<span class="m">${SX('اعمل', 'Make')} ~${N(r.make)} ${SX('قطعة', 'pcs')}</span>` : ''}</div></div>`;
+  const rowStill = r => `<div class="row">${img(r)}<div>${name(r)}<div class="m">${N(r.qty)} ${SX('قطعة · مفيش بيع في آخر', 'pcs · no sales in the last')} ${j.days} ${SX('يوم', 'days')}</div></div><span class="tag g">${LE(r.stuck)}</span></div>`;
+  const sec = (title, sub, list, fn, empty) => `<div class="sec"><h3>${title}</h3><div class="s">${sub}</div>${list.length ? list.map(fn).join('') : `<div class="empty">${empty}</div>`}</div>`;
+  box.innerHTML = head + `<div class="cards">
+    <div class="cd y"><small>${SX('هيخلص خلال 14 يوم', 'Runs out within 14 days')}</small><b>${N(T.soon)}</b></div>
+    <div class="cd"><small>${SX('خلص وبيتطلب', 'Sold out, still wanted')}</small><b>${N(T.out)}</b></div>
+    <div class="cd"><small>${SX('واقف من غير بيع', 'Sitting still')}</small><b>${N(T.still)}</b></div>
+    <div class="cd"><small>${SX('فلوس واقفة في المخزون الواقف', 'Money stuck in still stock')}</small><b style="font-size:22px">${LE(T.stuck)}</b></div></div>
+    ${sec(SX('⏳ هيخلص قريب', '⏳ Runs out soon'), SX('بالمعدل اللي بيتباع بيه دلوقتي. الرقم المقترح بيغطي 45 يوم بيع.', 'At today’s selling pace. The suggested number covers 45 days of sales.'), j.soon || [], rowSoon, SX('مفيش حاجة هتخلص خلال أسبوعين 👌', 'Nothing runs out in the next two weeks 👌'))}
+    ${sec(SX('🚫 خلص وبيتطلب', '🚫 Sold out, still wanted'), SX('اتباع في الفترة دي وخلص — كل يوم من غيره بيع ضايع.', 'Sold in this period and now gone — every day without it is a lost sale.'), j.out || [], rowOut, SX('مفيش مقاس بيتباع وخلص 👌', 'No selling size is sold out 👌'))}
+    ${sec(SX('🧊 واقف', '🧊 Sitting still'), SX('مخزون موجود ومتباعش ولا قطعة في الفترة دي — جرّب عليه عرض أو كومبو مع حاجة بتتباع.', 'In stock with zero sales in this period — try an offer or a bundle with a best seller.'), j.still || [], rowStill, SX('كل المخزون بيتحرك 👌', 'All your stock is moving 👌'))}
+    <div class="s">${SX('آخر تحديث', 'Updated')} ${new Date(j.at).toLocaleTimeString(isEn() ? 'en-GB' : 'ar-EG', { hour: 'numeric', minute: '2-digit' })} · ${N(j.orders)} ${SX('أوردر', 'orders')} · ${N(T.variants)} ${SX('مقاس/لون', 'variants')}${T.untracked ? ' · ' + N(T.untracked) + SX(' من غير تتبع مخزون في Shopify', ' without inventory tracking in Shopify') : ''}${j.capped ? ' · ' + SX('أول 2,500 أوردر بس', 'first 2,500 orders only') : ''} · <a href="#" data-stkf style="color:inherit">${SX('حدّث', 'Refresh')}</a></div>`;
+  stkBind();
+}
+function stkBind() {
+  document.querySelectorAll('[data-stkd]').forEach(b => b.onclick = () => { STK.days = Number(b.dataset.stkd); stkLoad(); });
+  const f = document.querySelector('[data-stkf]'); if (f) f.onclick = e => { e.preventDefault(); stkLoad(true); };
 }
 function viewDrops() { $('#main').innerHTML = '<div id="dropBox"></div>'; dropLoad(); }
 async function dropLoad() {
