@@ -72,9 +72,9 @@ h3{font:400 28px/1.25 Lalezar,sans-serif}
 .watop{text-align:center}
 .wa h2{font-size:clamp(38px,5.4vw,68px);line-height:1.06;max-width:15ch;margin-inline:auto;text-wrap:balance}
 .walead{font-size:19px;line-height:1.65;max-width:52ch;margin:16px auto 0;color:#c9d8d2;text-wrap:pretty}
-.seats{position:relative;list-style:none;padding:0;margin:36px auto 0;max-width:680px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(6px,2.4vw,28px)}
+.seats{position:relative;list-style:none;padding:0;margin:36px auto 0;max-width:680px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px,1.6vw,20px)}
 .seats::before{content:"";position:absolute;inset:-34px -14% 0;background:radial-gradient(50% 50% at 50% 50%,rgba(244,226,184,.19),transparent)}
-.seats svg{position:relative;display:block;width:100%;height:auto;opacity:.62}
+.seats img{position:relative;display:block;width:112%;max-width:none;margin:0 -6%;height:auto;opacity:.84}
 .seats li{text-align:center}.seats span{position:relative;display:block;margin-top:4px;color:var(--m);font-size:15px}
 .wacount{margin-top:20px;text-align:center;color:#c9d8d2;font-size:18px;line-height:1.6;text-wrap:balance}.wacount b{display:block;color:var(--t);font:400 26px/1.3 Lalezar,sans-serif}
 .waget{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;margin:36px auto 0;max-width:680px;padding:22px 0;border:solid #b99a5f;border-width:1px 0}
@@ -149,7 +149,7 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
 .wa{padding:48px 24px 52px;margin-top:44px;background:radial-gradient(120% 300px at 50% 250px,#17403b,transparent),linear-gradient(#050d0d,#0b1e1c 30%,#0a1a19 80%,#050d0d)}
 .wa h2{font-size:clamp(32px,9.4vw,40px)}
 .walead{font-size:16px;line-height:1.6;margin-top:12px}
-.seats{margin-top:26px;max-width:330px}
+.seats{margin-top:22px;max-width:350px}
 .wacount{font-size:16px;margin-top:14px}.wacount b{font-size:22px}
 .waget{margin-top:24px;padding:16px 0;gap:12px}.wapay b{font-size:clamp(28px,8.2vw,33px);white-space:nowrap}.wapay span{font-size:15px}.waget .btn{font-size:15px;padding:11px 16px}
 .wacols{gap:0;margin-top:20px}.wacols details{border-bottom:1px solid #24443f}.wacols summary{display:flex;justify-content:space-between;align-items:center;font-size:21px;padding:13px 0;cursor:pointer}.wacols summary::after{content:"+";color:#e3cd9d;font:400 24px/1 "IBM Plex Sans",Arial}.wacols details[open] summary::after{content:"\2212"}
@@ -233,28 +233,13 @@ dialog button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Ar
       <details><summary>The right people</summary><ul><li>Tell me what your brand is missing, and I send you the contacts of people who can help.</li></ul></details>
     </div>
     <div class="wa" id="private-whatsapp">
-      <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-        <linearGradient id="vp"><stop offset="0" stop-color="#6d8880"/><stop offset=".42" stop-color="#b9cbc4"/><stop offset="1" stop-color="#718c84"/></linearGradient>
-        <linearGradient id="va" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c3d3cd"/><stop offset=".45" stop-color="#93aaa2"/><stop offset="1" stop-color="#5f7a72"/></linearGradient>
-        <linearGradient id="vs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d3e0db"/><stop offset="1" stop-color="#879f97"/></linearGradient>
-        <linearGradient id="br" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a6c36"/><stop offset=".45" stop-color="#f0dcab"/><stop offset="1" stop-color="#9c7c42"/></linearGradient>
-        <radialGradient id="sh"><stop offset="0" stop-color="#000" stop-opacity=".6"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>
-        <symbol id="chair" viewBox="0 0 200 200"><ellipse cx="100" cy="188" rx="86" ry="9" fill="url(#sh)"/>
-          <path d="M50 160h7l-6 27h-3zM150 160h-7l6 27h3z" fill="url(#br)"/>
-          <path d="M50 128Q35.5 103.0 27 70A21.1 21.1 0 0 1 49 36Q56.5 86.0 70 128z" fill="url(#vp)" stroke="#4a635c" stroke-width="1" stroke-opacity=".55"/><path d="M70 128Q56.5 86.0 49 36A19.5 19.5 0 0 1 82 18Q86.0 77.0 90 128z" fill="url(#vp)" stroke="#4a635c" stroke-width="1" stroke-opacity=".55"/><path d="M90 128Q86.0 77.0 82 18A18.7 18.7 0 0 1 118 18Q117.0 77.0 110 128z" fill="url(#vp)" stroke="#4a635c" stroke-width="1" stroke-opacity=".55"/><path d="M110 128Q117.0 77.0 118 18A19.5 19.5 0 0 1 151 36Q143.5 86.0 130 128z" fill="url(#vp)" stroke="#4a635c" stroke-width="1" stroke-opacity=".55"/><path d="M130 128Q143.5 86.0 151 36A21.1 21.1 0 0 1 173 70Q164.5 103.0 150 128z" fill="url(#vp)" stroke="#4a635c" stroke-width="1" stroke-opacity=".55"/>
-          <path d="M46 126h108v32q-54 9-108 0z" fill="#5f7a72"/>
-          <path d="M44 122q0-13 14-14 42-5 84 0 14 1 14 14t-14 14q-42 5-84 0-14-1-14-14z" fill="url(#vs)"/>
-          <path d="M47 129q8 7 53 8t53-8" fill="none" stroke="#e6efea" stroke-width="1.3" stroke-opacity=".6"/>
-          <path d="M12 112c-2-16 8-26 20-26 13 0 20 9 20 22 0 18-4 34-4 52-9 4-20 2-25-3-7-8-9-28-11-45zM188 112c2-16-8-26-20-26-13 0-20 9-20 22 0 18 4 34 4 52 9 4 20 2 25-3 7-8 9-28 11-45z" fill="url(#va)" stroke="#4a635c" stroke-width="1" stroke-opacity=".5"/>
-          <path d="M15 104c2-10 9-15 17-15 9 0 15 5 17 14M185 104c-2-10-9-15-17-15-9 0-15 5-17 14" fill="none" stroke="#f2f7f4" stroke-width="1.5" stroke-opacity=".6"/>
-          <path d="M44 160q56 9 112 0" fill="none" stroke="url(#br)" stroke-width="2.2"/></symbol></svg>
       <div class="wain">
         <div class="watop">
           <h2>A month with me on your WhatsApp.</h2>
           <p class="walead">You message me while you work on your brand, and I answer you myself for the whole month.</p>
         </div>
         <!-- one chair per person in the monthly WhatsApp. Update the line under them too. -->
-        <ul class="seats" aria-hidden="true"><li><svg viewBox="0 0 200 196" aria-hidden="true"><use href="#chair"/></svg><span>Taken</span></li><li><svg viewBox="0 0 200 196" aria-hidden="true"><use href="#chair"/></svg><span>Taken</span></li><li><svg viewBox="0 0 200 196" aria-hidden="true"><use href="#chair"/></svg><span>Taken</span></li></ul>
+        <ul class="seats" aria-hidden="true"><li><img src="/img/seat-left.webp" alt="" width="560" height="550" loading="lazy"><span>Taken</span></li><li><img src="/img/seat-mid.webp" alt="" width="560" height="550" loading="lazy"><span>Taken</span></li><li><img src="/img/seat-right.webp" alt="" width="560" height="550" loading="lazy"><span>Taken</span></li></ul>
         <p class="wacount"><b>All 3 seats are taken this month.</b> The people in them can continue when their month ends. If one leaves, I message the waiting list.</p>
         <div class="waget">
           <p class="wapay"><b>9,900 EGP</b><span>for one month</span></p>
