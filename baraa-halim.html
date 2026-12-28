@@ -89,11 +89,22 @@ html{scroll-padding-top:64px}
 main{padding-bottom:40px}
 .band{margin:0 calc(50% - 50vw)!important;padding:88px 24px}
 .in{max-width:1072px;margin:auto}
-.light{margin-top:72px!important;background:#d5d0c9;color:#14110f}
-.light .pains li{border-color:#a59e95}.light .pains p{color:#3b3631}
-.deep{background:#0b1918}.green{background:var(--sofa)}
-.green dl div{border-color:#3a5f5b}.green .in>p,.green .note{color:#c9d8d2}.gpa .in>p{max-width:56ch;margin-top:8px}
-.wa{background:linear-gradient(#b8b3ae,#b8b3ae 20%,#aea9a2 45%);color:#14110f;padding:0 0 88px;overflow:hidden}
+.wa{background:#d5d0c9;color:#14110f;padding:0 0 88px;overflow:hidden}
+.light{background:#d5d0c9;color:#14110f}
+#problems{margin-top:72px!important}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px 72px;align-items:start}
+.side{position:sticky;top:96px}.side h2{font-size:clamp(32px,3.5vw,44px);line-height:1.1;text-wrap:balance}
+.side p{margin-top:14px;color:var(--m);font-size:18px;line-height:1.6}.side .btn{margin-top:22px}
+.side #away,.side #left{color:var(--lamp);font-weight:600}
+.light .side p{color:#3b3631}.light .link{text-decoration-color:#14110f}.light .link:hover{color:#14110f}
+.split .pains,.split .sess,.split dl,.split .acc{margin-top:0!important}
+.pains{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
+.pains li{border-top:1px solid #a59e95;padding:18px 0 20px}
+.pains summary{list-style:none;font:400 24px/1.25 Lalezar,sans-serif;text-wrap:balance}.pains summary::-webkit-details-marker{display:none}
+.pains summary:focus-visible{outline:3px solid #14110f;outline-offset:4px;border-radius:6px}
+.pains p{color:#3b3631;margin-top:6px;line-height:1.6;font-size:17px}
+.light .acc details{border-color:#a59e95}.light .acc summary::after,.light .acc summary:hover{color:#14110f}.light .acc details p{color:#3b3631}.light .acc summary:focus-visible{outline-color:#14110f}
+.foot{border-top:1px solid #1d3532;padding-top:28px;display:flex;justify-content:space-between;gap:20px 56px;font-size:16px;line-height:1.7;color:var(--m)}.foot strong{color:var(--t)}.foot p:first-child{max-width:62ch}.foot p:last-child{display:flex;gap:24px;flex:none}
 .dust{position:relative;padding:0;overflow:hidden;background:#0a0d0c;min-height:min(50vw,640px);display:flex;align-items:center}
 .dust picture,.dust img{position:absolute;inset:0;width:100%;height:100%}.dust img{object-fit:cover;object-position:100% 45%}
 .dust::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(6,9,8,.72),transparent 48%)}.dust .in{position:relative;z-index:2;width:100%;max-width:1120px;padding:56px 24px}.dust h2,.dust p{max-width:11.5ch;text-wrap:balance}.dust h2{font-size:clamp(34px,4vw,52px);line-height:1.1}.dust p{max-width:30ch;margin:14px 0 26px;color:#d8d3ca}
@@ -134,20 +145,16 @@ html.pop{overflow:hidden}
 @media(max-width:560px){#pop{width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;border-width:1px 0 0;max-height:94dvh}}
 @media(prefers-reduced-motion:no-preference){#pop[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}@keyframes up{from{transform:translateY(40px);opacity:0}}}
 /* selling sections */
-.pains{list-style:none;padding:0;margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:0 56px}
-.pains li{border-top:1px solid #2a4a48;padding:20px 0 22px}
-.pains b{display:block;font:400 25px/1.25 Lalezar,sans-serif;text-wrap:balance}
-.pains p{color:var(--m);margin-top:6px;line-height:1.65}
 .ask{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
-.sess{list-style:none;padding:8px 32px;margin-top:28px;background:var(--sofa);border-radius:20px}
-.sess li{display:grid;grid-template-columns:190px 1fr 130px 196px;gap:8px 28px;align-items:center;padding:24px 0}.sess li+li{border-top:1px solid #3a5f5b}
-.sess h3{font-size:32px;line-height:1.1}.sess p{color:#c9d8d2;line-height:1.6}.sess strong{color:var(--lamp);font-weight:600}
-.sess .p{font:400 30px/1 Lalezar,sans-serif;white-space:nowrap;text-align:right}.sess .btn{text-align:center;padding-inline:12px}
-.steps{margin-top:24px;padding:0;list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 40px}
+.sess{list-style:none;padding:6px 28px;margin-top:28px;background:var(--sofa);border-radius:20px}
+.sess li{display:grid;grid-template-columns:1fr auto 176px;gap:4px 28px;align-items:center;padding:24px 0}.sess li+li{border-top:1px solid #3a5f5b}
+.sess h3{font-size:28px;line-height:1.1}.sess p{color:#c9d8d2;line-height:1.55;grid-column:1;grid-row:2}.sess .p,.sess .btn{grid-row:1/3}.sess strong{color:var(--lamp);font-weight:600}
+.sess .p{font:400 27px/1 Lalezar,sans-serif;white-space:nowrap;text-align:right}.sess .btn{text-align:center;padding-inline:8px;font-size:17px}
+.steps{margin-top:24px;padding:0;list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 28px;font-size:17px}
 .steps li{counter-increment:n;color:var(--m);line-height:1.6}.steps b{display:block;color:var(--t)}.steps b::before{content:counter(n) ". ";color:var(--lamp)}
 #away,#left{margin-top:16px;font-weight:600;color:var(--lamp)}
 .link{font-weight:600;text-underline-offset:5px;text-decoration-color:var(--btn);text-decoration-thickness:2px}.link:hover{color:var(--lamp)}
-@media(max-width:760px){.pains,.steps{grid-template-columns:1fr}.pains{margin-top:18px}.pains li{padding:16px 0 18px}.pains b{font-size:22px}.sess{padding:4px 20px;margin-inline:-6px}.sess li{grid-template-columns:1fr auto;gap:4px 16px;padding:20px 0}.sess h3{font-size:26px}.sess .p{font-size:25px}.sess p{grid-column:1/-1;grid-row:2}.sess .btn{grid-column:1/-1;text-align:center;margin-top:10px}.btns .btn.on{width:100%;text-align:center}}
+@media(max-width:760px){.pains,.steps,.split{grid-template-columns:1fr}.split{gap:24px}.side{position:static}.side p{font-size:17px}.pains li{padding:0}.pains li:last-child{border-bottom:1px solid #a59e95}.pains summary{display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:21px;padding:14px 0;cursor:pointer}.pains summary::after{content:"+";font:400 24px/1 "IBM Plex Sans",Arial}.pains details[open] summary::after{content:"\2212"}.pains p{margin:0;padding:0 0 16px}.foot{flex-direction:column}.sess{padding:4px 20px;margin-inline:-6px}.sess li{grid-template-columns:1fr auto;gap:4px 16px;padding:20px 0}.sess h3{font-size:26px}.sess .p{font-size:25px}.sess p{grid-column:1/-1;grid-row:2}.sess .p{grid-row:1}.sess .btn{grid-column:1/-1;grid-row:3;text-align:center;margin-top:10px}.btns{flex-wrap:nowrap;gap:10px}.btns .btn{flex:1;text-align:center;padding-inline:10px;white-space:nowrap}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .acc{margin-top:40px}
 #faq .acc{margin-top:20px}
@@ -165,10 +172,6 @@ html.pop{overflow:hidden}
 .note{color:var(--m);font-size:16px}
 html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.more{background:var(--sofa);border-radius:20px;padding:28px 32px}
-.more a{color:var(--lamp)}
-.en{max-width:62ch;color:var(--m)}
-.en strong{color:var(--t)}
 .annc{background:var(--btn);color:#fff;text-align:center;padding:10px 20px;font-size:16px;font-weight:600}
 .annc a{text-decoration:none}
 dialog{margin:auto;max-width:460px;background:var(--sofa);color:var(--t);border:1px solid #3a5f5b;border-radius:20px;padding:32px}
@@ -178,7 +181,7 @@ dialog .btns{margin:0}
 #bye button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Arial;cursor:pointer}
 @media(max-width:760px){.brands li{height:84px;padding:0 22px}.brands img{zoom:.8}.wacols{grid-template-columns:1fr}.offer.main{flex-direction:column}.opr{width:100%}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
 @media(max-width:760px){
-.band{padding:56px 24px}.light{margin-top:48px!important}.wa{padding:0 0 52px}.watop{padding-top:52px}
+.band{padding:56px 24px}#problems{margin-top:48px!important}.wa{padding:0 0 52px}.watop{padding-top:52px}
 .top>div{padding:8px 20px}.top nav{display:none}.name{font-size:23px}.top .btn{padding:4px 18px;font-size:16px}
 .wa h2{font-size:clamp(32px,9.4vw,40px)}.walead{font-size:16px;line-height:1.6;margin-top:12px}
 .room{margin-top:-14vw}.seats li{top:55.5%;font-size:clamp(14px,4.1vw,24px)}.seats li:nth-child(1){left:19.5%}.seats li:nth-child(3){left:80.5%}
@@ -194,7 +197,7 @@ dialog .btns{margin:0}
 <body>
 <header class="top" id="top"><div>
   <a class="name" href="#home">Baraa Halim</a>
-  <nav aria-label="Sections"><a href="#problems">Your problem</a><a href="#book">Prices</a><a href="#private-whatsapp">WhatsApp month</a><a href="#faq">Questions</a></nav>
+  <nav aria-label="Sections"><a href="#problems">Your problem</a><a href="#book">Prices</a><a href="#private-whatsapp">WhatsApp month</a><a href="#about">GPA</a><a href="#faq">Questions</a></nav>
   <a class="btn on" href="#book-form" data-t="sticky" data-plan="60">Book 1:1</a>
 </div></header>
 <main>
@@ -204,7 +207,7 @@ dialog .btns{margin:0}
       <p class="role">Marketer. Developer. Founder of GPA System.</p>
       <p class="lead">Your ads bring people and your store loses them? I find out why, and tell you what to fix first.</p>
       <div class="btns">
-        <a class="btn on" href="#book-form" data-t="hero" data-plan="60">Book a 1:1 with me</a>
+        <a class="btn on" href="#book-form" data-t="hero" data-plan="60">Book a 1:1</a>
         <a class="btn" href="#sessions">See prices</a>
       </div>
       <p class="ask"><a class="link" href="https://www.instagram.com/baraahalim_/" rel="me">@baraahalim_</a><a class="link" href="/">GPA System</a></p>
@@ -242,15 +245,15 @@ dialog .btns{margin:0}
     </ul>
     </div></div>
   </section>
-  <section class="band light" id="problems"><div class="in">
-    <h2>Which one is your brand?</h2>
+  <section class="band light" id="problems"><div class="in split">
+    <div class="side"><h2>Which one is your brand?</h2><p>Pick the sentence you say most. That's where we start.</p></div>
     <ul class="pains">
-      <li><b>"People visit, but they don't buy."</b><p>We open your store the way a customer does and find where they leave: the product page, the menu, the speed or the offer.</p></li>
-      <li><b>"I pay for ads and don't know if they work."</b><p>We look at where your money goes now. I tell you what to stop, and what to try first.</p></li>
-      <li><b>"Orders go out, then come back."</b><p>We work on how you confirm an order before you ship it, and how you exchange without losing the customer.</p></li>
-      <li><b>"They buy once and disappear."</b><p>We plan the reason they come back: points, offers and the right message at the right time.</p></li>
-      <li><b>"Nobody finds me on Google."</b><p>I check how your brand's name shows up in search and tell you what's missing.</p></li>
-      <li><b>"I need someone good, and I don't know who."</b><p>Tell me what you're missing, and I send you the contacts of people who can do it.</p></li>
+      <li><details><summary>"People visit, but they don't buy."</summary><p>We open your store the way a customer does and find where they leave: the product page, the menu, the speed or the offer.</p></details></li>
+      <li><details><summary>"I pay for ads and don't know if they work."</summary><p>We look at where your money goes now. I tell you what to stop, and what to try first.</p></details></li>
+      <li><details><summary>"Orders go out, then come back."</summary><p>We work on how you confirm an order before you ship it, and how you exchange without losing the customer.</p></details></li>
+      <li><details><summary>"They buy once and disappear."</summary><p>We plan the reason they come back: points, offers and the right message at the right time.</p></details></li>
+      <li><details><summary>"Nobody finds me on Google."</summary><p>I check how your brand's name shows up in search and tell you what's missing.</p></details></li>
+      <li><details><summary>"I need someone good, and I don't know who."</summary><p>Tell me what you're missing, and I send you the contacts of people who can do it.</p></details></li>
     </ul>
   </div></section>
   <section class="band dust">
@@ -259,21 +262,20 @@ dialog .btns{margin:0}
     <p>What you got used to, they notice in seconds. Let's open it together.</p>
     <a class="btn on" href="#book-form" data-t="pain" data-plan="30">Let's talk</a></div>
   </section>
-  <section class="band deep" id="book"><div class="in">
-    <h2>An hour now can save you a month of guessing.</h2>
-    <p class="intro">It's you and me, going through your brand. You leave knowing what to fix first and what can wait.</p>
+  <section class="band" id="book"><div class="in split">
+    <div class="side"><h2>An hour now can save you a month of guessing.</h2><p>It's you and me, going through your brand. You leave knowing what to fix first and what can wait.</p><p id="away" hidden></p><p id="left" hidden></p></div>
+    <div>
     <ul class="sess" id="sessions">
       <li><h3>15 minutes</h3><p>One clear question: an ad, a page or a decision you're stuck on.</p><span class="p">500 EGP</span><a class="btn" href="#book-form" data-plan="15">Book 15 minutes</a></li>
       <li><h3>30 minutes</h3><p>One part of your brand: your store, or your marketing.</p><span class="p">1,000 EGP</span><a class="btn" href="#book-form" data-plan="30">Book 30 minutes</a></li>
       <li><h3>1 hour</h3><p>The whole brand, from the ad to the second order. <strong>Not sure which? Take this one.</strong></p><span class="p">1,500 EGP</span><a class="btn on" href="#book-form" data-plan="60">Book 1 hour</a></li>
     </ul>
-    <p id="away" hidden></p>
-    <p id="left" hidden></p>
     <ol class="steps">
       <li><b>You pick a time.</b> It takes a minute, and you don't pay here.</li>
       <li><b>I message you on WhatsApp.</b> We confirm the time and the payment.</li>
       <li><b>We go through your brand.</b> You bring your link and your biggest problem.</li>
     </ol>
+    </div>
   </div></section>
   <section class="wa band" id="private-whatsapp">
       <div class="watop">
@@ -281,7 +283,7 @@ dialog .btns{margin:0}
         <p class="walead">You message me while you work on your brand, and I answer you myself for the whole month.</p>
       </div>
       <!-- the room: one TAKEN sign per seat. A free seat: remove its li. Update the line under it too. -->
-      <div class="room"><picture><source media="(max-width:760px)" srcset="/img/room-m.webp"><img src="/img/room.webp" width="2000" height="1000" alt="Three black velvet armchairs in a quiet room, all taken" loading="lazy"></picture>
+      <div class="room"><picture><source media="(max-width:760px)" srcset="/img/room-m.webp?v=2"><img src="/img/room.webp?v=2" width="2000" height="1000" alt="Three black velvet armchairs in a quiet room, all taken" loading="lazy"></picture>
         <ul class="seats" aria-hidden="true"><li>TAKEN</li><li>TAKEN</li><li>TAKEN</li></ul></div>
       <div class="wain">
         <p class="wacount"><b>Full: 3 of 3 seats taken.</b> The people in them can continue when their month ends. If one leaves, I message the waiting list.</p>
@@ -311,10 +313,20 @@ dialog .btns{margin:0}
         </div>
         <p class="wanote">This is advice and follow-up. Building your store or running your ads for you is not included. Startups are welcome.</p>
       </div>
-      <script>if(innerWidth>760)document.querySelectorAll('.wacols details').forEach(function(d){d.open=true})</script>
+      <script>if(innerWidth>760)document.querySelectorAll('.wacols details,.pains details').forEach(function(d){d.open=true})</script>
   </section>
-  <section class="band" id="faq"><div class="in">
-    <h2>Questions before you book</h2>
+  <section class="band" id="about"><div class="in split">
+    <div class="side"><h2>I also build what brands need.</h2>
+    <p>I founded GPA System, the system Shopify brands use for what happens after a customer presses "Buy".</p><p>I also founded <a class="link" href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a> and <a class="link" href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a>.</p><a class="btn" href="/">See GPA System</a></div>
+    <dl>
+      <div><dt>Order confirmation</dt><dd>Customers confirm on WhatsApp.</dd></div>
+      <div><dt>Refunds and exchanges</dt><dd>Organized requests instead of lost messages.</dd></div>
+      <div><dt>Customer loyalty</dt><dd>A real reason to come back and buy again.</dd></div>
+      <div><dt>Tia</dt><dd>The AI assistant that answers store visitors.</dd></div>
+    </dl>
+  </div></section>
+  <section class="band light" id="faq"><div class="in split">
+    <div class="side"><h2>Questions before you book</h2><p>Not here? <a class="link" href="https://ig.me/m/baraahalim_">Ask me on Instagram</a>.</p></div>
     <div class="acc">
       <details><summary>I'm still a startup. Can I book?</summary><p>Yes, that's fine. You don't need a big brand or a finished store. We'll work out what you need first, so you don't spend money on things that can wait.</p></details>
       <details><summary>Which session should I choose?</summary><p>15 minutes for one clear question. 30 minutes for one area, like your store or your marketing. 1 hour to go through the whole brand.</p></details>
@@ -324,25 +336,13 @@ dialog .btns{margin:0}
       <details><summary>Do you guarantee more sales?</summary><p>No, and be careful with anyone who does. I tell you what your brand needs and what to do first. Results also depend on your product, your budget and how you apply it.</p></details>
     </div>
   </div></section>
-  <section class="band green gpa"><div class="in">
-    <h2>I also build what brands need.</h2>
-    <p>I founded GPA System, the system Shopify brands use for what happens after a customer presses "Buy":</p>
-    <dl>
-      <div><dt>Order confirmation</dt><dd>Customers confirm on WhatsApp.</dd></div>
-      <div><dt>Refunds and exchanges</dt><dd>Organized requests instead of lost messages.</dd></div>
-      <div><dt>Customer loyalty</dt><dd>A real reason to come back and buy again.</dd></div>
-      <div><dt>Tia</dt><dd>The AI assistant that answers store visitors.</dd></div>
-    </dl>
-    <p class="ask"><a class="btn" href="/">See GPA System</a></p>
-  </div></section>
   <section class="band last"><div class="in">
     <h2>Bring me your biggest problem.</h2>
     <p>One conversation, and you know what to do next.</p>
     <a class="btn on" href="#book-form" data-t="last" data-plan="60">Book your 1:1</a>
   </div></section>
-  <section class="more"><p>I also founded <a href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a> and <a href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a>.</p></section>
-  <section class="en"><p><strong>Baraa Halim</strong> is a 20-year-old Egyptian marketer and developer, and the founder of GPA System, which handles order confirmation, refunds and exchanges, and customer loyalty for Shopify brands.</p></section>
-</main>
+  <footer class="foot"><p><strong>Baraa Halim</strong> is a 20-year-old Egyptian marketer and developer, and the founder of GPA System, which handles order confirmation, refunds and exchanges, and customer loyalty for Shopify brands.</p><p><a class="link" href="https://www.instagram.com/baraahalim_/">@baraahalim_</a><a class="link" href="/">GPA System</a></p></footer>
+  </main>
 
 <dialog id="pop" aria-labelledby="pop-h">
   <form class="form" id="book-form" novalidate>
