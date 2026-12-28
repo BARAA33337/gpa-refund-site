@@ -1004,6 +1004,34 @@ async function voiceCard(box) {
     VOICE_AUD.play().catch(() => {});
   };
 }
+/* one order, every piaster: what it sold for → what's not the brand's → every cost → what it left */
+function pfParts(o) { const p = o.parts || {}, L = [], m = v => `<span class="en" dir="ltr">${Number(v) < 0 ? '−' : ''}${Math.abs(Number(v) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>`, /* to the piaster */ add = (t, v, x) => { if (Number(v)) L.push(`${t} ${v > 0 ? '−' : ''}${m(Math.abs(v))}${x || ''}`); };
+  if (p.booked != null) L.push(`${SX('اتباع بـ', 'Sold for')} ${m(p.booked)}`);
+  add(SX('ضريبة جوه السعر', 'VAT inside the price'), p.tax); add(SX('فلوس رجعت للعميل', 'Refunded'), p.refund);
+  if (o.state === 'returned') { if (Number(p.revenue)) L.push(`${SX('فضل معاك', 'Kept')} ${m(p.revenue)}`); }
+  else add(SX('البضاعة', 'Goods'), p.cogs, Number(p.uncosted) ? ` <span style="color:#b45309">⚠ ${SX('منتج من غير تكلفة', 'a product has no cost')}</span>` : '');
+  add(SX('الشحن', 'Shipping') + (o.zone ? ' (' + esc(o.zone) + ')' : '') + (p.shipSrc === 'courier' ? ' · ' + SX('سعر شركة الشحن', "courier's price") : p.shipSrc === 'none' ? ' · ' + SX('مفيش سعر شحن', 'no shipping price') : ''), p.ship);
+  add(SX('الرجوع', 'Return trip'), p.rto); add(SX('رسوم التحصيل', 'COD fee'), p.cod);
+  add(SX('رسوم الدفع أونلاين', 'Card fee') + (p.cardSrc === 'paymob' ? ' · Paymob' : ''), p.card); add(SX('التغليف', 'Packaging'), p.pack);
+  if (p.booked == null && Number(p.fees)) add(SX('الرسوم', 'Fees'), p.fees);
+  L.push(`<b>= ${m(o.net)}</b>`); return L.join(' · ');
+}
+/* ad money: Meta bills in the ad account's currency + VAT (+ the bank's card fee) — what really left the account, in pounds */
+async function pfAdMoney() {
+  const box = $('#pfAdM'); if (!box) return; let A; try { A = await api('/hub/api/profit/ad-money'); } catch (e) { return; }
+  const same = A.currency === A.store, src = A.fxSrc === 'brand' ? SX('سعرك إنت', 'your rate') : A.fxSrc === 'market' ? SX('سعر السوق النهارده — حط سعر البنك بتاعك لو مختلف', "today's market rate — put your bank's rate if it differs") : A.fxSrc === 'missing' ? SX('مش لاقي سعر — اكتبه', 'no rate found — type it') : '';
+  const ex = 100 * A.fx * (1 + A.taxPct / 100) * (1 + A.bankPct / 100);
+  box.innerHTML = `<div class="card"><b>💵 ${SX('فلوس الإعلانات بالظبط', 'Ad money, exactly')}</b>
+    <p class="muted" style="margin:6px 0 10px;font-size:13px">${SX(`فيسبوك بيوريك الصرف بعملة حساب الإعلانات (${esc(A.currency)}) ومن غير الضريبة. GPA بيحسب اللي خرج من حسابك فعلًا بالجنيه.`, `Meta shows spend in the ad account's currency (${esc(A.currency)}) without VAT. GPA counts what really left your account, in your store's currency.`)}</p>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:start">
+      ${same ? '' : `<label style="display:grid;gap:4px;align-content:start"><small>${SX(`سعر الـ ${esc(A.currency)} بالجنيه`, `1 ${esc(A.currency)} in ${esc(A.store)}`)}</small><input class="i en" type="number" step="0.01" data-adm="adFx" value="${A.fxSrc === 'brand' ? A.fx : ''}" placeholder="${A.fx}"><small class="muted">${src}</small></label>`}
+      <label style="display:grid;gap:4px;align-content:start"><small>${SX('ضريبة فيسبوك على فاتورتك %', 'Meta VAT on your invoice %')}</small><input class="i en" type="number" step="0.1" data-adm="adTaxPct" value="${A.taxSet ? A.taxPct : ''}" placeholder="${A.taxPct}"><small class="muted">${SX('شوفها في فاتورة Meta', 'check your Meta invoice')}</small></label>
+      ${same ? '' : `<label style="display:grid;gap:4px;align-content:start"><small>${SX('رسوم البنك على الكارت %', "Bank's card fee %")}</small><input class="i en" type="number" step="0.1" data-adm="adBankPct" value="${A.bankPct || ''}" placeholder="0"><small class="muted">${SX('رسوم الدفع بالدولار', 'foreign-currency fee')}</small></label>`}
+      </div><button class="btn btn-y" id="pfAdSave" style="margin-top:12px">${SX('احفظ', 'Save')}</button>
+    <p style="margin:10px 0 0;font-size:13px">${SX('يعني كل', 'So every')} <b class="en">100 ${esc(A.currency)}</b> ${SX('في فيسبوك =', 'on Meta =')} <b>${PFM(ex)}</b> ${SX('من حسابك.', 'from your account.')}</p></div>`;
+  $('#pfAdSave').onclick = async () => { const b = {}; box.querySelectorAll('[data-adm]').forEach(i => { b[i.dataset.adm] = i.value; }); $('#pfAdSave').disabled = true;
+    try { await api('/hub/api/profit/ad-money', { method: 'PUT', body: JSON.stringify(b) }); toast(SX('✓ اتحفظ — الأرقام اتحسبت من جديد', '✓ Saved — figures recalculated')); pfAdMoney(); } catch (e) { toast(e.message); $('#pfAdSave').disabled = false; } };
+}
 const pfOpen27 = () => { const st = (ME && ME.settings) || {}; return !!(st.profitOpen || st.setupMeeting); };
 async function h27Data() {
   const m = MONTH, last = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString().slice(0, 10), today = new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
@@ -1918,7 +1946,7 @@ async function pfOrders() {
   $('#pfBody').innerHTML = `<div class="row" style="gap:10px;flex-wrap:wrap;margin-bottom:12px">${pfRanges()}${pfChips('pfpay', PF.pay, [['', SX('الكل', 'All')], ['cod', 'COD'], ['prepaid', SX('مدفوع', 'Prepaid')]])}${pfChips('pfst', PF.status, [['', SX('كل الحالات', 'Any status')], ['delivered', PFS.delivered], ['returned', PFS.returned], ['shipped', PFS.shipped]])}</div>
     <div class="card" style="padding:0;overflow:auto"><table class="mem"><thead><tr><th>${SX('الأوردر', 'Order')}</th><th>${SX('اليوم', 'Day')}</th><th>${SX('المدينة', 'City')}</th><th>${SX('الإجمالي', 'Total')}</th><th>${SX('الدفع', 'Payment')}</th><th>${SX('الحالة', 'Status')}</th><th>${SX('الصافي', 'Net profit')}</th></tr></thead><tbody>
     ${r.orders.map(o => `<tr style="cursor:pointer" data-pfo="${esc(o.oid)}"><td><b class="en">${esc(o.name)}</b>${o.campaign ? `<br><small class="muted">${esc(o.campaign)}</small>` : ''}</td><td class="en">${o.day.slice(5)}</td><td>${esc(o.city || '—')}</td><td>${PFM(o.total)}</td><td>${o.pay === 'cod' ? 'COD' : SX('مدفوع', 'Prepaid')}</td><td>${PFS[o.status] || esc(o.status)}</td><td><b style="${o.net < 0 ? 'background:#111;color:#FFDE59;border-radius:6px;padding:1px 6px' : ''}">${o.state === 'pending' ? `<span class="muted">${SX('متوقع', 'exp.')} </span>` : ''}${PFM(o.net)}</b></td></tr>
-      <tr hidden data-pfd="${esc(o.oid)}"><td colspan="7" style="white-space:normal"><small>${SX('الإيراد', 'Revenue')} ${PFM(o.parts.revenue)} · ${SX('البضاعة', 'Goods')} −${PFM(o.parts.cogs)} · ${SX('الشحن', 'Shipping')}${o.zone ? ' (' + esc(o.zone) + ')' : ''} −${PFM(o.parts.ship)}${o.parts.rto ? ` · ${SX('الرجوع', 'Return trip')} −${PFM(o.parts.rto)}` : ''} · ${SX('الرسوم', 'Fees')} −${PFM(o.parts.fees)} · ${SX('التغليف', 'Packaging')} −${PFM(o.parts.pack)}${o.tracking ? ` · <span class="en">${esc(o.tracking)}</span>` : ''}<br>${o.items.map(i => esc(i.q + '× ' + i.t)).join('، ')}</small></td></tr>`).join('') || `<tr><td colspan="7" class="muted">${SX('مفيش أوردرات.', 'No orders.')}</td></tr>`}
+      <tr hidden data-pfd="${esc(o.oid)}"><td colspan="7" style="white-space:normal"><small>${pfParts(o)}${o.tracking ? ` · <span class="en">${esc(o.tracking)}</span>` : ''}<br>${o.items.map(i => esc(i.q + '× ' + i.t)).join('، ')}</small></td></tr>`).join('') || `<tr><td colspan="7" class="muted">${SX('مفيش أوردرات.', 'No orders.')}</td></tr>`}
     </tbody></table></div>${r.count > r.orders.length ? `<p class="muted">${SX('بنعرض أول 500 من ', 'Showing 500 of ')}${PFN(r.count)}</p>` : ''}`;
   document.querySelectorAll('[data-pfo]').forEach(tr => tr.onclick = () => { const d = document.querySelector(`[data-pfd="${tr.dataset.pfo}"]`); d.hidden = !d.hidden; });
 }
@@ -2198,7 +2226,7 @@ async function pfCosts() {
     <td><input class="i en" data-f="from" type="date" value="${esc(x.from || '')}"></td><td><input class="i en" data-f="to" type="date" value="${esc(x.to || '')}"></td><td><button class="btn btn-ghost btn-sm" data-pfdel="${i}">×</button></td></tr>`;
   const paint = () => { $('#pfBody').innerHTML = shipNote + (PM ? pmCard(PM) : '') + `<div class="card" style="margin-bottom:12px"><p style="margin:0">${SX('شركة الشحن مش بتقولك الصافي، فـ GPA بيحسب تكلفة كل شحنة بنفسه من الأسعار دي. ولما السعر يتغيّر ضيف سطر جديد بتاريخ البداية: الأوردرات القديمة بتفضل على السعر القديم.', 'Couriers never show the net, so GPA works out each parcel itself from these prices. When a price changes, add a new line with its start date: older orders keep the old price.')}</p>${r.zones.length ? `<p class="muted" style="margin:8px 0 0;font-size:12px">${SX('المحافظات اللي في أوردراتك: ', 'Governorates in your orders: ')}${r.zones.map(esc).join('، ')}</p>` : ''}</div>
     <div class="card" style="padding:0;overflow:auto"><table class="mem"><thead><tr><th>${SX('البند', 'Item')}</th><th>${SX('القيمة', 'Value')}</th><th>${SX('من', 'From')}</th><th>${SX('لحد', 'Until')}</th><th></th></tr></thead><tbody>${L.map(row).join('')}</tbody></table></div>
-    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${Object.keys(PFK).map(k => `<button class="btn btn-ghost btn-sm" data-pfadd="${k}">+ ${PFK[k]}</button>`).join('')}<span class="sp"></span><button class="btn btn-y" id="pfSaveR">${SX('احفظ', 'Save')}</button></div>`;
+    <div class="row" style="gap:8px;margin-top:12px;flex-wrap:wrap">${Object.keys(PFK).map(k => `<button class="btn btn-ghost btn-sm" data-pfadd="${k}">+ ${PFK[k]}</button>`).join('')}<span class="sp"></span><button class="btn btn-y" id="pfSaveR">${SX('احفظ', 'Save')}</button></div><div id="pfAdM" style="margin-top:16px"></div>`; pfAdMoney();
     document.querySelectorAll('[data-pfi]').forEach(tr => tr.querySelectorAll('[data-f]').forEach(inp => inp.onchange = () => { L[+tr.dataset.pfi][inp.dataset.f] = inp.value; if (inp.dataset.f === 'mode') paint(); }));
     document.querySelectorAll('[data-pfdel]').forEach(b => b.onclick = () => { L.splice(+b.dataset.pfdel, 1); paint(); }); pmBind();
     document.querySelectorAll('[data-pfadd]').forEach(b => b.onclick = () => { L.push({ kind: b.dataset.pfadd, from: today, mode: b.dataset.pfadd === 'rto' ? 'again' : '' }); paint(); });
