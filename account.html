@@ -981,6 +981,29 @@ async function growPaint(box, max) {
     ${L.length > 1 ? `<div class="dots">${L.map((c, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}</section>`;
   const gl = box.querySelector('.gl'), dots = box.querySelectorAll('.dots i'); if (gl && dots.length) gl.addEventListener('scroll', () => { const w = gl.firstElementChild.getBoundingClientRect().width + 12, i = Math.round(Math.abs(gl.scrollLeft) / w); dots.forEach((d, k) => d.classList.toggle('on', k === i)); }, { passive: true });
 }
+/* GPA Voice: the 48-hour spoken summary (only for the brands GPA turned it on for) */
+const VOICE_CSS = `.vc27{display:flex;gap:12px;align-items:center;background:linear-gradient(135deg,#111 0%,#1c1a0e 100%);color:#fff;border-radius:20px;padding:14px 16px;margin:0 0 14px;border:1px solid #2c2a18}
+.vc27 .vb{flex:none;width:48px;height:48px;border-radius:50%;border:0;background:#FFD600;color:#111;font-size:19px;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 18px rgba(255,214,0,.25)}
+.vc27 .vb:disabled{opacity:.6}.vc27 .vt{flex:1;min-width:0}.vc27 b{display:block;font-size:15px}.vc27 small{display:block;opacity:.7;font-size:12.5px;margin-top:2px;line-height:1.6}
+.vc27 .vw{display:flex;gap:3px;align-items:flex-end;height:18px;margin-top:6px}.vc27 .vw i{width:3px;border-radius:2px;background:#FFD600;opacity:.35;height:30%}.vc27.on .vw i{opacity:1;animation:vw27 .9s ease-in-out infinite alternate}
+.vc27 .vw i:nth-child(2n){animation-delay:.15s}.vc27 .vw i:nth-child(3n){animation-delay:.3s}@keyframes vw27{from{height:20%}to{height:100%}}`;
+let VOICE_AUD = null;
+async function voiceCard(box) {
+  if (!box || !ME || ME.status === 'pending') return;
+  let j; try { j = await api('/hub/api/summary-voice'); } catch (e) { return; } if (!j || !j.on) { box.innerHTML = ''; return; }
+  if (VOICE_AUD) { VOICE_AUD.pause(); VOICE_AUD = null; }
+  if (!$('#voiceCss')) { const s = document.createElement('style'); s.id = 'voiceCss'; s.textContent = VOICE_CSS; document.head.appendChild(s); }
+  box.innerHTML = `<section class="vc27" style="padding:14px 16px!important" data-noi18n><button type="button" class="vb" aria-label="${SX('اسمع', 'Play')}">▶</button><div class="vt"><b>🎧 ${SX('ملخص آخر يومين بصوت تيا', 'Your last 2 days, by Tia')}</b><small>${SX('أقل من 20 ثانية · بيتجدد كل 48 ساعة، وبيوصلك على الواتساب كمان', 'Under 20 seconds · new every 48 hours, also on WhatsApp')}</small><div class="vw">${'<i></i>'.repeat(18)}</div></div></section>`;
+  const sec = box.firstElementChild, b = sec.querySelector('.vb');
+  b.onclick = async () => {
+    if (VOICE_AUD && !VOICE_AUD.paused) { VOICE_AUD.pause(); return; }
+    if (!VOICE_AUD) { b.disabled = true; b.textContent = '…';
+      try { const r = await fetch(API + '/hub/api/summary-voice/audio', { headers: { Authorization: 'Bearer ' + TOKEN } }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || SX('مش جاهز دلوقتي', 'Not ready yet'));
+        VOICE_AUD = new Audio(URL.createObjectURL(await r.blob())); VOICE_AUD.onplay = () => { sec.classList.add('on'); b.textContent = '❚❚'; }; VOICE_AUD.onpause = VOICE_AUD.onended = () => { sec.classList.remove('on'); b.textContent = '▶'; }; }
+      catch (e) { toast(e.message); b.disabled = false; b.textContent = '▶'; return; } b.disabled = false; }
+    VOICE_AUD.play().catch(() => {});
+  };
+}
 const pfOpen27 = () => { const st = (ME && ME.settings) || {}; return !!(st.profitOpen || st.setupMeeting); };
 async function h27Data() {
   const m = MONTH, last = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString().slice(0, 10), today = new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
@@ -1047,6 +1070,7 @@ async function viewHome27() {
     ${ME.appUpdate && !asGPA() ? `<button type="button" class="card updc" data-selfinst="system" style="display:flex;gap:14px;align-items:center;width:100%;text-align:start;cursor:pointer;background:#FFDE59;color:#0B0B0C;border:0;font:inherit"><span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;background:#0B0B0C;color:#FFDE59;display:grid;place-items:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span style="flex:1;display:grid;gap:2px"><b style="font-size:16px">${SX('فيه نسخة جديدة من تطبيق GPA', 'A new version of the GPA app is ready')}</b><span style="font-size:13px">${SX('دوس هنا ووافق في Shopify — دقيقة واحدة وكل حاجة تشتغل بالنسخة الجديدة.', 'Tap here and approve in Shopify — one minute and everything runs on the new version.')}</span></span><b style="background:#0B0B0C;color:#FFDE59;border-radius:12px;padding:10px 16px;white-space:nowrap">${SX('حدّث', 'Update')}</b></button>` : ''}
     <section class="hx" aria-label="${SX('GPA جابلك كام', 'What GPA brought you')}"><div style="flex:1 1 300px;display:grid;gap:6px"><b style="font-size:14px">${SX('GPA جابلك', 'GPA brought you')} · ${mL27(MONTH)}</b><div style="display:flex;align-items:baseline;gap:8px"><span class="big num">${PFN(S.total)}</span><b>${SX('ج.م', 'EGP')}</b></div><span style="font-size:14px">${SX('مبيعات رجعت بسبب GPA — من الـ Flows والتأكيد والنادي وباقي التطبيقات.', 'Sales that came back because of GPA — Flows, confirmation, the club and your other apps.')}</span></div>
       <div class="chips"><button type="button" class="chip" data-brk style="cursor:pointer;border:0;font:inherit;text-align:start;background:#0B0B0C;color:#F4F4F2"><small>${SX('كل تطبيق جاب كام', 'Every app')}</small><b style="color:#FFDE59;font-size:16px">${SX('التفاصيل', 'Details')} ${isEn() ? '›' : '‹'}</b></button><div class="chip"><small>Mail Flow</small><b>${PFN(mailRev)}</b></div>${WAON ? `<div class="chip"><small>WhatsApp Flow</small><b>${PFN(F.whatsapp.revenue || 0)}</b></div>` : ''}${C ? `<div class="chip"><small>${SX('أوردرات اتأكدت', 'Orders confirmed')}</small><b>${PFN(C.confirmed)}</b></div>` : ''}</div></section>
+    <div id="h27Voice"></div>
     <div id="h27Grow"></div>
     <button class="card setup" type="button" data-guide><span class="ring" style="background:conic-gradient(#FFDE59 0 ${pct}%,#2A2A2E ${pct}% 100%)"><span>${pct}%</span></span><span style="flex:1 1 220px;display:grid;gap:2px"><b style="font-size:15px">${SX('الإعداد', 'Setup')} <span class="num">${pct}%</span> · <span class="num">${done} / ${steps.length}</span></b><span class="muted2">${left.length ? SX('فاضل: ', 'Left: ') + left.map(s => s.t).join(' · ') : SX('كل حاجة جاهزة ✓', 'Everything is ready ✓')}</span></span>${left.filter(s => s.steps).slice(0, 3).map((s, k) => `<span class="pill ${k === 0 ? 'y' : ''}">${s.t}</span>`).join('')}</button>
     <div class="g2">
@@ -1068,6 +1092,7 @@ ${WAON ? `      <section class="card"><div class="ttl"><span class="ic">${ic27('
   const bk = $('#main').querySelector('[data-brk]'); if (bk) bk.onclick = () => h27Brk(S);
   const t = $('#main').querySelector('[data-topup]'); if (t) t.onclick = () => h27TopUp(K);
   growPaint($('#h27Grow'));
+  voiceCard($('#h27Voice'));
   setTimeout(() => h27Tour(D), 600);
 }
 const BRK27 = { flow: ['bolt', '#flows', () => SX('رسايل الإيميل والواتساب الأوتوماتيك', 'Automatic email & WhatsApp messages')], mail: ['mail', '#campaigns', () => SX('الحملات اللي بعتها', 'Campaigns you sent')], confirm: ['cfm', '#whatsapp', () => SX('Upsell + شحن وفّرته على الأوردرات الملغية', 'Upsell + shipping saved on cancelled orders')], loyalty: ['card', '#members', () => SX('أعضاء رجعوا يشتروا تاني', 'Members who came back to buy')], refund: ['bag', '#requests', () => SX('فلوس فضلت بالاستبدال بدل الاسترجاع', 'Money kept by exchanges instead of refunds')], assistant: ['tia', '#assistant', () => SX('أوردرات اتعملت عن طريق تيا', 'Orders made through Tia')], size: ['up', '#apps', () => SX('عملاء اشتروا بعد ما عرفوا مقاسهم', 'Customers who bought after finding their size')], shield: ['ok', '#shield', () => SX('شحن وفّرته على أوردرات خطرة', 'Shipping saved on risky orders')], reviews: ['star', '#reviews', () => SX('تقييمات جديدة', 'New reviews')], stock: ['bag', '#apps', () => SX('اشتروا لما المقاس رجع', 'Bought when the size came back')], boost: ['up', '#boost', () => SX('مبيعات من عروض المتجر', 'Sales from store offers')], upsell: ['bag', '#apps', () => SX('قطع زيادة في الأوردر', 'Extra items in the order')], profit: ['money', '#profit', () => SX('ربحك الصافي', 'Your net profit')] };
