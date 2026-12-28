@@ -16,12 +16,14 @@
 <meta property="og:image" content="https://www.gpa-marketing.store/baraa-halim.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index,follow,max-image-preview:large">
+<meta name="theme-color" content="#081211">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 
-:root{--bg:#0c0d0c;--ink:#14110f;--paper:#b8cbc2;--btn:#b8cbc2;--t:#efebe5;--m:#aaa59d;--line:#33322e;--pline:#8aa398;--pm:#33413b}
+:root{--bg:#081211;--ink:#0a1614;--paper:#ece5d8;--btn:#ece5d8;--t:#ece5d8;--m:#9fafa7;--line:#1f3531;--pline:#35564f;--pm:#b4c2ba}
+.wa,.light,.sess,dialog{--ink:#ece5d8;--paper:#12302b;--line:#35564f}
 *{box-sizing:border-box;margin:0}
 body{font-variation-settings:"opsz" 20;overflow-x:clip;background:var(--bg);color:var(--t);font:400 18px/1.8 "IBM Plex Sans",Arial,sans-serif}
 main{max-width:1120px;margin:auto;padding:40px 24px 0}
@@ -35,9 +37,9 @@ h1 span{display:block;text-align:start}
 .lead{max-width:32ch;font-size:20px;color:var(--m);margin-top:8px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 a{color:inherit}
-.btn{display:inline-block;border:1px solid #77766f;padding:11px 26px;border-radius:2px;font-weight:500;font-size:16px;line-height:1.6;letter-spacing:.01em;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
+.btn{display:inline-block;border:1px solid #4d6962;padding:11px 26px;border-radius:2px;font-weight:500;font-size:16px;line-height:1.6;letter-spacing:.01em;text-decoration:none;transition:background .2s,color .2s,border-color .2s}
 .btn.on{background:var(--btn);border-color:var(--btn);color:var(--ink)}
-.btn:hover,.btn:focus-visible{background:var(--t);border-color:var(--t);color:var(--ink)}.sess .btn:hover,.form .btn:hover,#bye .btn:hover,.sess .btn:focus-visible,.form .btn:focus-visible,#bye .btn:focus-visible{background:#f6f9f7;border-color:var(--ink);color:var(--ink)}
+.btn:hover,.btn:focus-visible{background:#fffaf0;border-color:#fffaf0;color:#0a1614}.sess .btn:hover,.form .btn:hover,#bye .btn:hover,.sess .btn:focus-visible,.form .btn:focus-visible,#bye .btn:focus-visible{background:none;border-color:var(--ink);color:var(--ink)}
 section+section{margin-top:72px}
 h2{font-size:clamp(34px,4.5vw,54px);line-height:1.2}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:24px}
@@ -64,53 +66,53 @@ h3{font:500 28px/1.25 "Bodoni Moda",Georgia,serif}
 .room{position:relative;margin-top:-5vw}
 .room img{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 30%,#000 84%,transparent);mask:linear-gradient(transparent,#000 30%,#000 84%,transparent)}
 .seats{position:absolute;inset:0;list-style:none;padding:0;margin:0}
-.seats li{position:absolute;top:47.5%;transform:translate(-50%,-50%) rotate(0);background:var(--paper);color:var(--ink);font:500 clamp(13px,1.5vw,20px)/1 "IBM Plex Sans",Arial;letter-spacing:.14em;text-indent:.14em;padding:.7em 1.1em;border-radius:1px;box-shadow:0 .5em 1.2em rgba(0,0,0,.55);white-space:nowrap}
+.seats li{position:absolute;top:47.5%;transform:translate(-50%,-50%) rotate(0);background:var(--ink);color:#0a1614;font:500 clamp(13px,1.5vw,20px)/1 "IBM Plex Sans",Arial;letter-spacing:.14em;text-indent:.14em;padding:.7em 1.1em;border-radius:1px;box-shadow:0 .5em 1.2em rgba(0,0,0,.55);white-space:nowrap}
 .seats li:nth-child(1){left:19.3%}.seats li:nth-child(2){left:50%}.seats li:nth-child(3){left:80.7%}
 .wain{position:relative;max-width:988px;margin:-3vw auto 0;padding:0 24px}
-.wacount{text-align:center;color:var(--pm);font-size:18px;line-height:1.6;text-wrap:balance}.wacount b{display:block;color:#14110f;font:500 28px/1.3 "Bodoni Moda",Georgia,serif}
-.waget{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;margin:32px auto 0;max-width:680px;padding:22px 0;border:solid #14110f;border-width:1px 0}
+.wacount{text-align:center;color:var(--pm);font-size:18px;line-height:1.6;text-wrap:balance}.wacount b{display:block;color:var(--ink);font:500 28px/1.3 "Bodoni Moda",Georgia,serif}
+.waget{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;margin:32px auto 0;max-width:680px;padding:22px 0;border:solid var(--ink);border-width:1px 0}
 .wapay b{display:block;font:500 clamp(40px,5vw,56px)/1 "Bodoni Moda",Georgia,serif}.wapay span{font-size:17px;color:var(--pm)}
 .waget .btn{background:var(--ink);border-color:var(--ink);color:var(--paper);padding:12px 28px;white-space:nowrap}
-.waget .btn:hover,.waget .btn:focus-visible{background:#f6f9f7;border-color:var(--ink);color:var(--ink)}
+.waget .btn:hover,.waget .btn:focus-visible{background:none;border-color:var(--ink);color:var(--ink)}
 .wacols{display:grid;grid-template-columns:1fr 1fr;gap:40px 64px;margin-top:60px}
 .wacols summary{list-style:none;font:500 28px/1.3 "Bodoni Moda",Georgia,serif}.wacols summary::-webkit-details-marker{display:none}
-.wacols summary:focus-visible{outline:3px solid #14110f;outline-offset:4px;border-radius:6px}
-.wacols dl{display:block;margin-top:10px}.wacols dl div{border-color:var(--pline);padding:13px 0}.wacols dt{color:#14110f}.wacols dd,.wacols li{color:var(--pm);font-size:17px;line-height:1.6}
-.wacols ol{padding-inline-start:24px;margin-top:10px}.wacols li{padding:12px 0 12px 6px}.wacols li::marker{font:500 20px "Bodoni Moda",Georgia,serif}.wacols li b{color:#14110f;display:block;font-weight:600}
+.wacols summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
+.wacols dl{display:block;margin-top:10px}.wacols dl div{border-color:var(--pline);padding:13px 0}.wacols dt{color:var(--ink)}.wacols dd,.wacols li{color:var(--pm);font-size:17px;line-height:1.6}
+.wacols ol{padding-inline-start:24px;margin-top:10px}.wacols li{padding:12px 0 12px 6px}.wacols li::marker{font:500 20px "Bodoni Moda",Georgia,serif}.wacols li b{color:var(--ink);display:block;font-weight:600}
 .wanote{margin-top:28px;color:var(--pm);font-size:16px;text-align:center}
 /* page bands and header */
 html{scroll-padding-top:64px}
-.top{position:sticky;top:0;z-index:20;background:#0c0d0c;border-bottom:1px solid #26251f}
+.top{position:sticky;top:0;z-index:20;background:#081211;border-bottom:1px solid #1a2d2a}
 .top>div{max-width:1120px;margin:auto;padding:9px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
 .top.free{position:static}
 .name{font:500 23px/1 "Bodoni Moda",Georgia,serif;text-decoration:none;padding:8px 0 4px;white-space:nowrap}
-.top nav{display:flex;gap:28px;margin-left:auto;font-size:16px}.top nav a{text-decoration:none;color:#c9c4bc;padding:8px 0}.top nav a:hover,.name:hover{color:var(--paper)}
+.top nav{display:flex;gap:28px;margin-left:auto;font-size:16px}.top nav a{text-decoration:none;color:#c3ccc5;padding:8px 0}.top nav a:hover,.name:hover{color:var(--paper)}
 .top .btn{padding:7px 20px;font-size:15px;white-space:nowrap}
 main{padding-bottom:40px}
 .band{margin:0 calc(50% - 50vw)!important;padding:88px 24px}
 .in{max-width:1072px;margin:auto}
-.wa{background:var(--paper);color:#14110f;padding:0 0 88px;overflow:hidden}
-.light{background:var(--paper);color:#14110f}
+.wa{background:var(--paper);color:var(--ink);padding:0 0 88px;overflow:hidden}
+.light{background:var(--paper);color:var(--ink)}
 #problems{margin-top:72px!important}
 .split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:32px 72px;align-items:start}
 .side{position:sticky;top:96px}.side h2{font-size:clamp(32px,3.5vw,44px);line-height:1.1;text-wrap:balance}
 .side p{margin-top:18px;color:var(--m);font-size:18px;line-height:1.6}.side .btn{margin-top:22px}
 .side #away,.side #left{color:var(--btn);font-weight:600}
-.light .side p{color:var(--pm)}.light .link{text-decoration-color:#14110f}.light .link:hover{color:#14110f}
+.light .side p{color:var(--pm)}.light .link{text-decoration-color:var(--ink);color:var(--ink)}.light .link:hover{color:var(--ink)}
 .split .pains,.split .sess,.split dl,.split .acc{margin-top:0!important}
 .pains{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:0 44px}
 .pains li{border-top:1px solid var(--pline);padding:18px 0 20px}
 .pains summary{list-style:none;font:500 24px/1.25 "Bodoni Moda",Georgia,serif;text-wrap:balance}.pains summary::-webkit-details-marker{display:none}
-.pains summary:focus-visible{outline:3px solid #14110f;outline-offset:4px;border-radius:6px}
+.pains summary:focus-visible{outline:3px solid var(--ink);outline-offset:4px;border-radius:6px}
 .pains p{color:var(--pm);margin-top:10px;line-height:1.6;font-size:17px}
-.light .acc details{border-color:var(--pline)}.light .acc summary::after,.light .acc summary:hover{color:#14110f}.light .acc details p{color:var(--pm)}.light .acc summary:focus-visible{outline-color:#14110f}
-.foot{border-top:1px solid #26251f;padding-top:28px;display:flex;justify-content:space-between;gap:20px 56px;font-size:16px;line-height:1.7;color:var(--m)}.foot strong{color:var(--t)}.foot p:first-child{max-width:62ch}.foot p:last-child{display:flex;gap:24px;flex:none}
-.dust{position:relative;padding:0;overflow:hidden;background:#0c0d0c;min-height:min(50vw,640px);display:flex;align-items:center}
+.light .acc details{border-color:var(--pline)}.light .acc summary::after,.light .acc summary:hover{color:var(--ink)}.light .acc details p{color:var(--pm)}.light .acc summary:focus-visible{outline-color:var(--ink)}
+.foot{border-top:1px solid #1a2d2a;padding-top:28px;display:flex;justify-content:space-between;gap:20px 56px;font-size:16px;line-height:1.7;color:var(--m)}.foot strong{color:var(--t)}.foot p:first-child{max-width:62ch}.foot p:last-child{display:flex;gap:24px;flex:none}
+.dust{position:relative;padding:0;overflow:hidden;background:#081211;min-height:min(50vw,640px);display:flex;align-items:center}
 .dust picture,.dust img{position:absolute;inset:0;width:100%;height:100%}.dust img{object-fit:cover;object-position:100% 45%}
-.dust::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(12,13,12,.7),transparent 48%)}.dust .in{position:relative;z-index:2;width:100%;max-width:1120px;padding:56px 24px}.dust h2,.dust p{max-width:11.5ch;text-wrap:balance}.dust h2{font-size:clamp(34px,4vw,52px);line-height:1.1}.dust p{max-width:30ch;margin:18px 0 28px;color:#d8d3ca}
-.last{text-align:center}.last h2{font-size:clamp(38px,6vw,76px);line-height:1.05}.last p{color:#c9c4bc;max-width:46ch;margin:14px auto 26px}
+.dust::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(8,18,17,.75),transparent 48%)}.dust .in{position:relative;z-index:2;width:100%;max-width:1120px;padding:56px 24px}.dust h2,.dust p{max-width:11.5ch;text-wrap:balance}.dust h2{font-size:clamp(34px,4vw,52px);line-height:1.1}.dust p{max-width:30ch;margin:18px 0 28px;color:#cfd6cf}
+.last{text-align:center}.last h2{font-size:clamp(38px,6vw,76px);line-height:1.05}.last p{color:#c3ccc5;max-width:46ch;margin:14px auto 26px}
 .form [hidden],.form .hp{display:none!important}
-#pop{width:min(560px,100%);max-width:none;max-height:min(760px,94dvh);padding:0;border-radius:4px;background:#e3ebe7;color:var(--ink);border-color:#e3ebe7;overflow:hidden}
+#pop{width:min(560px,100%);max-width:none;max-height:min(760px,94dvh);padding:0;border-radius:4px;background:var(--paper);color:var(--ink);border-color:var(--paper);overflow:hidden}
 #pop[open]{display:flex}
 .form{display:flex;flex-direction:column;width:100%;min-height:0}
 .ptop{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 24px 12px}
@@ -124,7 +126,7 @@ main{padding-bottom:40px}
 .pick span{display:flex;justify-content:space-between;align-items:center;gap:14px;border:1px solid var(--pline);border-radius:2px;padding:11px 16px;line-height:1.4}
 .pick small{display:block;color:var(--pm);font-size:15px}.pick em{font:500 20px/1 "Bodoni Moda",Georgia,serif;white-space:nowrap}
 .pick+.pick{margin-top:8px}legend+.pick{margin-top:10px}
-.pick input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}.pick input:checked+span small{color:#cfdad4}
+.pick input:checked+span{background:var(--ink);border-color:var(--ink);color:var(--paper)}.pick input:checked+span small{color:#41605a}
 .pick input:focus-visible+span{outline:3px solid var(--ink);outline-offset:2px}
 .days,.times{display:flex;gap:8px;margin-top:10px}
 .days{overflow-x:auto;margin-inline:-24px;padding:2px 24px 8px;scrollbar-width:none}.days::-webkit-scrollbar{display:none}
@@ -132,12 +134,12 @@ main{padding-bottom:40px}
 .days span{flex-direction:column;justify-content:center;gap:0;width:74px;min-height:78px;padding:8px 4px;text-align:center;font-size:15px}.days b{font:500 25px/1.1 "Bodoni Moda",Georgia,serif}
 @media(min-width:561px){#plans{display:grid;grid-template-columns:repeat(3,1fr);gap:0 8px}#plans legend{margin-bottom:0}#plans .pick{margin:10px 0 0}#plans .pick span{flex-direction:column;align-items:flex-start;gap:8px;height:100%;padding:12px 14px}#plans .pick em{margin-top:auto}.days{flex-wrap:wrap;overflow:visible}.days span{min-height:66px;padding:5px 4px}}.times{flex-wrap:wrap}.times span{min-width:74px;min-height:44px;justify-content:center;padding:6px 14px;font-size:16px}
 .form label.f{display:block;margin-bottom:16px}.form .f small{font-weight:400;color:var(--pm);font-size:15px}
-.form .f input,.form .f textarea{display:block;width:100%;margin-top:6px;background:#f6f9f7;color:var(--ink);border:1px solid var(--pline);border-radius:2px;padding:12px 14px;font:400 17px/1.5 "IBM Plex Sans",Arial;color-scheme:light}
+.form .f input,.form .f textarea{display:block;width:100%;margin-top:6px;background:#0b1f1c;color:var(--ink);border:1px solid var(--pline);border-radius:2px;padding:12px 14px;font:400 17px/1.5 "IBM Plex Sans",Arial;color-scheme:dark}
 .form .f input{height:50px}.form .f :focus{outline:3px solid var(--ink);outline-offset:1px}
-.pfoot{border-top:1px solid #9db3a9;padding:14px 24px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--paper)}
+.pfoot{border-top:1px solid #25463f;padding:14px 24px calc(14px + env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;gap:16px;background:#0d2521}
 .psum{font-size:15px;line-height:1.4;color:var(--pm);min-width:0}.psum b{display:block;color:var(--ink);font:500 23px/1.2 "Bodoni Moda",Georgia,serif}
 .pfoot .btn{flex:none;font:500 16px/1.6 "IBM Plex Sans",Arial;cursor:pointer;padding:9px 24px}.form button:disabled{opacity:.6;cursor:wait}
-#msg{font-weight:600;padding:0 24px 12px;color:#8a2b16;font-size:16px;line-height:1.5}
+#msg{font-weight:600;padding:0 24px 12px;color:#f1b995;font-size:16px;line-height:1.5}
 #msg:empty{display:none}
 .back{background:none;border:0;padding:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px;font:600 16px/2 "IBM Plex Sans",Arial;cursor:pointer;margin-bottom:8px}
 .pdone{padding:8px 0 20px}.pdone h3{font-size:34px}.pdone p{margin:12px 0 0;color:var(--pm)}
@@ -174,7 +176,7 @@ html{scroll-behavior:smooth}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .annc{background:var(--btn);color:var(--ink);text-align:center;padding:10px 20px;font-size:16px;font-weight:600}
 .annc a{text-decoration:none}
-dialog{margin:auto;max-width:460px;background:#e3ebe7;color:var(--ink);border:1px solid #e3ebe7;border-radius:3px;padding:32px}
+dialog{margin:auto;max-width:460px;background:var(--paper);color:var(--ink);border:1px solid var(--paper);border-radius:3px;padding:32px}
 dialog::backdrop{background:rgba(0,0,0,.7)}
 dialog p{margin:10px 0 22px;color:var(--pm)}
 dialog .btns{margin:0}
@@ -258,7 +260,7 @@ h2{font-size:clamp(28px,8vw,34px)}
     </ul>
   </div></section>
   <section class="band dust">
-    <picture><source media="(max-width:760px)" srcset="/img/dust-m.webp"><img src="/img/dust.webp" width="2000" height="1000" alt="A closed laptop covered in dust, with LET'S TALK written in it by finger" loading="lazy"></picture>
+    <picture><source media="(max-width:760px)" srcset="/img/dust-m.webp?v=2"><img src="/img/dust.webp?v=2" width="2000" height="1000" alt="A closed laptop covered in dust, with LET'S TALK written in it by finger" loading="lazy"></picture>
     <div class="in"><h2>How long since you looked at your store as a customer?</h2>
     <p>What you got used to, they notice in seconds. Let's open it together.</p>
     <a class="btn on" href="#book-form" data-t="pain" data-plan="30">Let's talk</a></div>
@@ -284,7 +286,7 @@ h2{font-size:clamp(28px,8vw,34px)}
         <p class="walead">You message me while you work on your brand, and I answer you myself for the whole month.</p>
       </div>
       <!-- the room: one TAKEN sign per seat. A free seat: remove its li. Update the line under it too. -->
-      <div class="room"><picture><source media="(max-width:760px)" srcset="/img/room-m.webp?v=4"><img src="/img/room.webp?v=4" width="2000" height="1000" alt="Three black velvet armchairs in a quiet room, all taken" loading="lazy"></picture>
+      <div class="room"><picture><source media="(max-width:760px)" srcset="/img/room-m.webp?v=5"><img src="/img/room.webp?v=5" width="2000" height="1000" alt="Three black velvet armchairs in a quiet room, all taken" loading="lazy"></picture>
         <ul class="seats" aria-hidden="true"><li>TAKEN</li><li>TAKEN</li><li>TAKEN</li></ul></div>
       <div class="wain">
         <p class="wacount"><b>Full: 3 of 3 seats taken.</b> The people in them can continue when their month ends. If one leaves, I message the waiting list.</p>
