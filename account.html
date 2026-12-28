@@ -2768,7 +2768,7 @@ async function cxOpen(phone) {
 // ---------- Which courier where (on the Shipping page) ----------
 async function couriersCard() {
   const main = $('#main'); if (!main) return; let j; const from = new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-  try { j = await api('/hub/api/profit/couriers?from=' + from); } catch (e) { return; } if (!j || !j.zones || !j.zones.length) return;
+  try { j = await api('/hub/api/profit/couriers?from=' + from); } catch (e) { return; } if (!j || !j.zones || !j.zones.length || !(j.couriers || []).some(c => c.courier !== 'غير معروف' && c.delivered + c.returned > 0)) return;
   const d = document.createElement('div'); d.className = 'card'; d.style.cssText = 'display:grid;gap:12px;margin-top:16px';
   const pct = v => v == null ? '—' : v + '%', cls = v => v == null ? '' : v >= 80 ? 'color:#2ecc71' : v < 65 ? 'color:#ff8a7a' : '';
   const tips = j.zones.filter(z => z.tip).slice(0, 8);
