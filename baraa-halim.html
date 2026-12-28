@@ -24,7 +24,7 @@
 :root{--bg:#050d0d;--sofa:#17302f;--lamp:#8cc4b4;--btn:#2f6a60;--t:#eaf0ec;--m:#a3b5b0}
 *{box-sizing:border-box;margin:0}
 body{overflow-x:clip;background:var(--bg);color:var(--t);font:400 18px/1.8 "IBM Plex Sans",Arial,sans-serif}
-main{max-width:1120px;margin:auto;padding:40px 24px 64px}
+main{max-width:1120px;margin:auto;padding:40px 24px 0}
 h1,h2{font-family:Lalezar,"IBM Plex Sans",sans-serif;font-weight:400}
 .hero{display:grid;grid-template-columns:1.2fr 1fr;gap:56px;align-items:center}
 .photo img{display:block;width:100%;height:auto;max-width:460px;margin-inline-start:auto;border-radius:20px}
@@ -35,12 +35,11 @@ h1 span{display:block;text-align:start}
 .lead{max-width:32ch;font-size:20px;color:var(--m);margin-top:8px}
 .btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
 a{color:inherit}
-.btn{border:2px solid var(--btn);padding:9px 24px;border-radius:999px;font-weight:600;text-decoration:none}
+.btn{display:inline-block;border:2px solid var(--btn);padding:9px 24px;border-radius:999px;font-weight:600;text-decoration:none}
 .btn.on{background:var(--lamp);border-color:var(--lamp);color:#06110f}
 .btn:hover,.btn:focus-visible{background:var(--t);border-color:var(--t);color:var(--bg)}
 section+section{margin-top:72px}
 h2{font-size:clamp(34px,4.5vw,54px);line-height:1.2}
-.gpa>p{max-width:56ch;color:var(--m);margin-top:8px}
 dl{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:24px}
 dl div{border-top:1px solid #2a4a48;padding:16px 0}
 dt{font-weight:600;color:var(--lamp)}
@@ -58,26 +57,47 @@ dt{font-weight:600;color:var(--lamp)}
 .intro{max-width:56ch;color:var(--m);margin-top:10px;font-size:20px}
 #book{scroll-margin-top:24px}
 h3{font:400 28px/1.25 Lalezar,sans-serif}
-.wa{position:relative;overflow:hidden;margin:80px calc(50% - 50vw) 0;padding:84px 24px 88px;background:radial-gradient(60% 420px at 50% 300px,#17403b,transparent),linear-gradient(#050d0d,#0b1e1c 30%,#0a1a19 80%,#050d0d)}
-.wain{max-width:940px;margin:auto}
-.watop{text-align:center}
+
+.watop{position:relative;z-index:1;text-align:center;padding:84px 24px 0}
 .wa h2{font-size:clamp(38px,5.4vw,68px);line-height:1.06;max-width:15ch;margin-inline:auto;text-wrap:balance}
-.walead{font-size:19px;line-height:1.65;max-width:52ch;margin:16px auto 0;color:#c9d8d2;text-wrap:pretty}
-.seats{position:relative;list-style:none;padding:0;margin:36px auto 0;max-width:680px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px,1.6vw,20px)}
-.seats::before{content:"";position:absolute;inset:-34px -14% 0;background:radial-gradient(50% 50% at 50% 50%,rgba(244,226,184,.19),transparent)}
-.seats img{position:relative;display:block;width:112%;max-width:none;margin:0 -6%;height:auto;filter:grayscale(.2) brightness(.48)}
-.seats li{position:relative;text-align:center}.seats span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-7deg);background:#e3cd9d;color:#14110a;font:400 clamp(17px,2.6vw,27px)/1 Lalezar,sans-serif;letter-spacing:.04em;padding:.42em .7em .36em;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap}
-.wacount{margin-top:20px;text-align:center;color:#c9d8d2;font-size:18px;line-height:1.6;text-wrap:balance}.wacount b{display:block;color:var(--t);font:400 26px/1.3 Lalezar,sans-serif}
-.waget{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;margin:36px auto 0;max-width:680px;padding:22px 0;border:solid #b99a5f;border-width:1px 0}
-.wapay b{display:block;font:400 clamp(40px,5vw,56px)/1 Lalezar,sans-serif}.wapay span{font-size:17px;color:#c9d8d2}
-.waget .btn{background:none;border-color:#e3cd9d;color:#e3cd9d;font-size:18px;padding:12px 30px;white-space:nowrap}
-.waget .btn:hover,.waget .btn:focus-visible{background:#e3cd9d;border-color:#e3cd9d;color:#14110a}
+.walead{font-size:19px;line-height:1.65;max-width:52ch;margin:14px auto 0;color:#2b2724;text-wrap:pretty}
+.room{position:relative;margin-top:-5vw}
+.room img{display:block;width:100%;height:auto;-webkit-mask:linear-gradient(transparent,#000 30%,#000 84%,transparent);mask:linear-gradient(transparent,#000 30%,#000 84%,transparent)}
+.seats{position:absolute;inset:0;list-style:none;padding:0;margin:0}
+.seats li{position:absolute;top:47.5%;transform:translate(-50%,-50%) rotate(-5deg);background:#f3efe9;color:#14110f;font:400 clamp(15px,2.3vw,34px)/1 Lalezar,sans-serif;letter-spacing:.05em;padding:.42em .7em .34em;border-radius:4px;box-shadow:0 .5em 1.2em rgba(0,0,0,.55);white-space:nowrap}
+.seats li:nth-child(1){left:19.3%}.seats li:nth-child(2){left:50%}.seats li:nth-child(3){left:80.7%}
+.wain{position:relative;max-width:988px;margin:-3vw auto 0;padding:0 24px}
+.wacount{text-align:center;color:#2b2724;font-size:18px;line-height:1.6;text-wrap:balance}.wacount b{display:block;color:#14110f;font:400 28px/1.3 Lalezar,sans-serif}
+.waget{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;margin:32px auto 0;max-width:680px;padding:22px 0;border:solid #14110f;border-width:1px 0}
+.wapay b{display:block;font:400 clamp(40px,5vw,56px)/1 Lalezar,sans-serif}.wapay span{font-size:17px;color:#2b2724}
+.waget .btn{background:#14110f;border-color:#14110f;color:#f3efe9;font-size:18px;padding:12px 30px;white-space:nowrap}
+.waget .btn:hover,.waget .btn:focus-visible{background:#f3efe9;border-color:#f3efe9;color:#14110f}
 .wacols{display:grid;grid-template-columns:1fr 1fr;gap:40px 64px;margin-top:60px}
-.wacols summary{list-style:none;font:400 28px/1.3 Lalezar,sans-serif;color:var(--t)}.wacols summary::-webkit-details-marker{display:none}
-.wacols summary:focus-visible{outline:3px solid var(--lamp);outline-offset:4px;border-radius:6px}
-.wacols dl{display:block;margin-top:10px}.wacols dl div{border-color:#24443f;padding:13px 0}.wacols dd,.wacols li{color:#c9d8d2;font-size:17px;line-height:1.6}
-.wacols ol{padding-inline-start:24px;margin-top:10px}.wacols li{padding:12px 0 12px 6px}.wacols li::marker{color:#e3cd9d;font:400 20px Lalezar,sans-serif}.wacols li b{color:var(--t);display:block;font-weight:600}
-.wanote{margin-top:28px;color:var(--m);font-size:16px;text-align:center}
+.wacols summary{list-style:none;font:400 28px/1.3 Lalezar,sans-serif}.wacols summary::-webkit-details-marker{display:none}
+.wacols summary:focus-visible{outline:3px solid #14110f;outline-offset:4px;border-radius:6px}
+.wacols dl{display:block;margin-top:10px}.wacols dl div{border-color:#867f77;padding:13px 0}.wacols dt{color:#14110f}.wacols dd,.wacols li{color:#2b2724;font-size:17px;line-height:1.6}
+.wacols ol{padding-inline-start:24px;margin-top:10px}.wacols li{padding:12px 0 12px 6px}.wacols li::marker{font:400 20px Lalezar,sans-serif}.wacols li b{color:#14110f;display:block;font-weight:600}
+.wanote{margin-top:28px;color:#2b2724;font-size:16px;text-align:center}
+/* page bands and header */
+html{scroll-padding-top:64px}
+.top{position:sticky;top:0;z-index:20;background:#050d0d;border-bottom:1px solid #1d3532}
+.top>div{max-width:1120px;margin:auto;padding:9px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.top.free{position:static}
+.name{font:400 25px/1 Lalezar,sans-serif;text-decoration:none;padding:8px 0 4px;white-space:nowrap}
+.top nav{display:flex;gap:28px;margin-left:auto;font-size:16px}.top nav a{text-decoration:none;color:#c9d8d2;padding:8px 0}.top nav a:hover,.name:hover{color:var(--lamp)}
+.top .btn{padding:5px 20px;font-size:17px;white-space:nowrap}
+main{padding-bottom:40px}
+.band{margin:0 calc(50% - 50vw)!important;padding:88px 24px}
+.in{max-width:1072px;margin:auto}
+.light{margin-top:72px!important;background:#d5d0c9;color:#14110f}
+.light .pains li{border-color:#a59e95}.light .pains p{color:#3b3631}
+.deep{background:#0b1918}.green{background:var(--sofa)}
+.green dl div{border-color:#3a5f5b}.green .in>p,.green .note{color:#c9d8d2}.gpa .in>p{max-width:56ch;margin-top:8px}
+.wa{background:linear-gradient(#b8b3ae,#b8b3ae 20%,#aea9a2 45%);color:#14110f;padding:0 0 88px;overflow:hidden}
+.dust{position:relative;padding:0;overflow:hidden;background:#0a0d0c;min-height:min(50vw,640px);display:flex;align-items:center}
+.dust picture,.dust img{position:absolute;inset:0;width:100%;height:100%}.dust img{object-fit:cover;object-position:100% 45%}
+.dust::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(6,9,8,.72),transparent 48%)}.dust .in{position:relative;z-index:2;width:100%;max-width:1120px;padding:56px 24px}.dust h2,.dust p{max-width:11.5ch;text-wrap:balance}.dust h2{font-size:clamp(34px,4vw,52px);line-height:1.1}.dust p{max-width:30ch;margin:14px 0 26px;color:#d8d3ca}
+.last{text-align:center}.last h2{font-size:clamp(38px,6vw,76px);line-height:1.05}.last p{color:#c9d8d2;max-width:46ch;margin:14px auto 26px}
 .form [hidden],.form .hp{display:none!important}
 #pop{width:min(560px,100%);max-width:none;max-height:min(760px,94dvh);padding:0;border-radius:24px;background:#0c1d1b;overflow:hidden}
 #pop[open]{display:flex}
@@ -126,10 +146,8 @@ html.pop{overflow:hidden}
 .steps{margin-top:24px;padding:0;list-style:none;counter-reset:n;display:grid;grid-template-columns:repeat(3,1fr);gap:16px 40px}
 .steps li{counter-increment:n;color:var(--m);line-height:1.6}.steps b{display:block;color:var(--t)}.steps b::before{content:counter(n) ". ";color:var(--lamp)}
 #away,#left{margin-top:16px;font-weight:600;color:var(--lamp)}
-.last{background:var(--sofa);border-radius:20px;padding:48px 32px;text-align:center}
-.last p{color:#c9d8d2;max-width:46ch;margin:10px auto 24px}
 .link{font-weight:600;text-underline-offset:5px;text-decoration-color:var(--btn);text-decoration-thickness:2px}.link:hover{color:var(--lamp)}
-@media(max-width:760px){.pains,.steps{grid-template-columns:1fr}.pains{margin-top:18px}.pains li{padding:16px 0 18px}.pains b{font-size:22px}.sess{padding:4px 20px;margin-inline:-6px}.sess li{grid-template-columns:1fr auto;gap:4px 16px;padding:20px 0}.sess h3{font-size:26px}.sess .p{font-size:25px}.sess p{grid-column:1/-1;grid-row:2}.sess .btn{grid-column:1/-1;text-align:center;margin-top:10px}.last{padding:36px 22px}.btns .btn.on{width:100%;text-align:center}}
+@media(max-width:760px){.pains,.steps{grid-template-columns:1fr}.pains{margin-top:18px}.pains li{padding:16px 0 18px}.pains b{font-size:22px}.sess{padding:4px 20px;margin-inline:-6px}.sess li{grid-template-columns:1fr auto;gap:4px 16px;padding:20px 0}.sess h3{font-size:26px}.sess .p{font-size:25px}.sess p{grid-column:1/-1;grid-row:2}.sess .btn{grid-column:1/-1;text-align:center;margin-top:10px}.btns .btn.on{width:100%;text-align:center}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .acc{margin-top:40px}
 #faq .acc{margin-top:20px}
@@ -153,32 +171,34 @@ html{scroll-behavior:smooth}
 .en strong{color:var(--t)}
 .annc{background:var(--btn);color:#fff;text-align:center;padding:10px 20px;font-size:16px;font-weight:600}
 .annc a{text-decoration:none}
-.stick{position:fixed;inset:auto 0 0;z-index:20;background:#0b1918;border-top:1px solid #2a4a48;padding:10px 24px calc(10px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:20px;font-size:17px;line-height:1.4;transform:translateY(110%);visibility:hidden;transition:transform .25s,visibility .25s}
-.stick.show{transform:none;visibility:visible}
-.stick .btn{padding:8px 22px;white-space:nowrap}
 dialog{margin:auto;max-width:460px;background:var(--sofa);color:var(--t);border:1px solid #3a5f5b;border-radius:20px;padding:32px}
 dialog::backdrop{background:rgba(0,0,0,.7)}
 dialog p{margin:10px 0 22px;color:var(--m)}
 dialog .btns{margin:0}
 #bye button{background:none;color:inherit;font:600 18px/1.8 "IBM Plex Sans",Arial;cursor:pointer}
-@media(prefers-reduced-motion:reduce){.stick{transition:none}}
-@media(max-width:760px){.stick{justify-content:space-between;font-size:16px}.brands li{height:84px;padding:0 22px}.brands img{zoom:.8}.wacols{grid-template-columns:1fr}.offer.main{flex-direction:column}.opr{width:100%}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
+@media(max-width:760px){.brands li{height:84px;padding:0 22px}.brands img{zoom:.8}.wacols{grid-template-columns:1fr}.offer.main{flex-direction:column}.opr{width:100%}.hero,dl{grid-template-columns:1fr}.hero{gap:28px}.photo{order:-1}.photo img{max-width:none;aspect-ratio:4/5;object-fit:cover;object-position:0 80%}section+section{margin-top:52px}}
 @media(max-width:760px){
-.wa{padding:48px 24px 52px;margin-top:44px;background:radial-gradient(120% 300px at 50% 250px,#17403b,transparent),linear-gradient(#050d0d,#0b1e1c 30%,#0a1a19 80%,#050d0d)}
-.wa h2{font-size:clamp(32px,9.4vw,40px)}
-.walead{font-size:16px;line-height:1.6;margin-top:12px}
-.seats{margin-top:22px;max-width:350px}
-.wacount{font-size:16px;margin-top:14px}.wacount b{font-size:22px}
-.waget{margin-top:24px;padding:16px 0;gap:12px}.wapay b{font-size:clamp(28px,8.2vw,33px);white-space:nowrap}.wapay span{font-size:15px}.waget .btn{font-size:15px;padding:11px 16px}
-.wacols{gap:0;margin-top:20px}.wacols details{border-bottom:1px solid #24443f}.wacols summary{display:flex;justify-content:space-between;align-items:center;font-size:21px;padding:13px 0;cursor:pointer}.wacols summary::after{content:"+";color:#e3cd9d;font:400 24px/1 "IBM Plex Sans",Arial}.wacols details[open] summary::after{content:"\2212"}
+.band{padding:56px 24px}.light{margin-top:48px!important}.wa{padding:0 0 52px}.watop{padding-top:52px}
+.top>div{padding:8px 20px}.top nav{display:none}.name{font-size:23px}.top .btn{padding:4px 18px;font-size:16px}
+.wa h2{font-size:clamp(32px,9.4vw,40px)}.walead{font-size:16px;line-height:1.6;margin-top:12px}
+.room{margin-top:-14vw}.seats li{top:55.5%;font-size:clamp(14px,4.1vw,24px)}.seats li:nth-child(1){left:19.5%}.seats li:nth-child(3){left:80.5%}
+.wain{margin-top:-5vw}.wacount{font-size:16px}.wacount b{font-size:24px}
+.waget{margin-top:22px;padding:16px 0;gap:12px}.wapay b{font-size:clamp(28px,8.2vw,33px);white-space:nowrap}.wapay span{font-size:15px}.waget .btn{font-size:15px;padding:11px 16px}
+.dust{display:block;padding:0}.dust::before{display:none}.dust picture{position:static;display:block}.dust img{position:static;height:auto;display:block}.dust img{-webkit-mask:linear-gradient(#000 82%,transparent);mask:linear-gradient(#000 82%,transparent)}.dust .in{padding:4px 24px 52px}.dust h2,.dust p{max-width:none}
+.wacols{gap:0;margin-top:20px}.wacols details{border-bottom:1px solid #867f77}.wacols summary{display:flex;justify-content:space-between;align-items:center;font-size:21px;padding:13px 0;cursor:pointer}.wacols summary::after{content:"+";font:400 24px/1 "IBM Plex Sans",Arial}.wacols details[open] summary::after{content:"\2212"}
 .wacols dl,.wacols ol{margin:0 0 10px}.wacols dl div{padding:10px 0}.wacols dd,.wacols li{font-size:16px}.wacols li{padding:9px 0 9px 6px}
 .wanote{font-size:15px;margin-top:20px}
 }
 </style>
 </head>
 <body>
+<header class="top" id="top"><div>
+  <a class="name" href="#home">Baraa Halim</a>
+  <nav aria-label="Sections"><a href="#problems">Your problem</a><a href="#book">Prices</a><a href="#private-whatsapp">WhatsApp month</a><a href="#faq">Questions</a></nav>
+  <a class="btn on" href="#book-form" data-t="sticky" data-plan="60">Book 1:1</a>
+</div></header>
 <main>
-  <section class="hero">
+  <section class="hero" id="home">
     <div>
       <h1 class="enname">Baraa Halim</h1>
       <p class="role">Marketer. Developer. Founder of GPA System.</p>
@@ -222,7 +242,7 @@ dialog .btns{margin:0}
     </ul>
     </div></div>
   </section>
-  <section>
+  <section class="band light" id="problems"><div class="in">
     <h2>Which one is your brand?</h2>
     <ul class="pains">
       <li><b>"People visit, but they don't buy."</b><p>We open your store the way a customer does and find where they leave: the product page, the menu, the speed or the offer.</p></li>
@@ -232,9 +252,14 @@ dialog .btns{margin:0}
       <li><b>"Nobody finds me on Google."</b><p>I check how your brand's name shows up in search and tell you what's missing.</p></li>
       <li><b>"I need someone good, and I don't know who."</b><p>Tell me what you're missing, and I send you the contacts of people who can do it.</p></li>
     </ul>
-    <p class="ask"><a class="btn on" href="#book-form" data-t="pain" data-plan="30">Let's fix it together</a></p>
+  </div></section>
+  <section class="band dust">
+    <picture><source media="(max-width:760px)" srcset="/img/dust-m.webp"><img src="/img/dust.webp" width="2000" height="1000" alt="A closed laptop covered in dust, with LET'S TALK written in it by finger" loading="lazy"></picture>
+    <div class="in"><h2>How long since you looked at your store as a customer?</h2>
+    <p>What you got used to, they notice in seconds. Let's open it together.</p>
+    <a class="btn on" href="#book-form" data-t="pain" data-plan="30">Let's talk</a></div>
   </section>
-  <section id="book">
+  <section class="band deep" id="book"><div class="in">
     <h2>An hour now can save you a month of guessing.</h2>
     <p class="intro">It's you and me, going through your brand. You leave knowing what to fix first and what can wait.</p>
     <ul class="sess" id="sessions">
@@ -249,14 +274,16 @@ dialog .btns{margin:0}
       <li><b>I message you on WhatsApp.</b> We confirm the time and the payment.</li>
       <li><b>We go through your brand.</b> You bring your link and your biggest problem.</li>
     </ol>
-    <div class="wa" id="private-whatsapp">
+  </div></section>
+  <section class="wa band" id="private-whatsapp">
+      <div class="watop">
+        <h2>A month with me on your WhatsApp.</h2>
+        <p class="walead">You message me while you work on your brand, and I answer you myself for the whole month.</p>
+      </div>
+      <!-- the room: one TAKEN sign per seat. A free seat: remove its li. Update the line under it too. -->
+      <div class="room"><picture><source media="(max-width:760px)" srcset="/img/room-m.webp"><img src="/img/room.webp" width="2000" height="1000" alt="Three black velvet armchairs in a quiet room, all taken" loading="lazy"></picture>
+        <ul class="seats" aria-hidden="true"><li>TAKEN</li><li>TAKEN</li><li>TAKEN</li></ul></div>
       <div class="wain">
-        <div class="watop">
-          <h2>A month with me on your WhatsApp.</h2>
-          <p class="walead">You message me while you work on your brand, and I answer you myself for the whole month.</p>
-        </div>
-        <!-- one chair per person in the monthly WhatsApp. Update the line under them too. -->
-        <ul class="seats" aria-hidden="true"><li><img src="/img/seat-left.webp" alt="" width="560" height="550" loading="lazy"><span>TAKEN</span></li><li><img src="/img/seat-mid.webp" alt="" width="560" height="550" loading="lazy"><span>TAKEN</span></li><li><img src="/img/seat-right.webp" alt="" width="560" height="550" loading="lazy"><span>TAKEN</span></li></ul>
         <p class="wacount"><b>Full: 3 of 3 seats taken.</b> The people in them can continue when their month ends. If one leaves, I message the waiting list.</p>
         <div class="waget">
           <p class="wapay"><b>9,900 EGP</b><span>for one month</span></p>
@@ -285,10 +312,8 @@ dialog .btns{margin:0}
         <p class="wanote">This is advice and follow-up. Building your store or running your ads for you is not included. Startups are welcome.</p>
       </div>
       <script>if(innerWidth>760)document.querySelectorAll('.wacols details').forEach(function(d){d.open=true})</script>
-    </div>
-    
   </section>
-  <section id="faq">
+  <section class="band" id="faq"><div class="in">
     <h2>Questions before you book</h2>
     <div class="acc">
       <details><summary>I'm still a startup. Can I book?</summary><p>Yes, that's fine. You don't need a big brand or a finished store. We'll work out what you need first, so you don't spend money on things that can wait.</p></details>
@@ -298,8 +323,8 @@ dialog .btns{margin:0}
       <details><summary>What do I get with Private WhatsApp?</summary><p>A full month with me on WhatsApp. You send me your ads, your pages and your questions, I answer you myself, and I follow up on what we agreed. It's advice, so building the store or running the ads for you is not included.</p></details>
       <details><summary>Do you guarantee more sales?</summary><p>No, and be careful with anyone who does. I tell you what your brand needs and what to do first. Results also depend on your product, your budget and how you apply it.</p></details>
     </div>
-  </section>
-  <section class="gpa">
+  </div></section>
+  <section class="band green gpa"><div class="in">
     <h2>I also build what brands need.</h2>
     <p>I founded GPA System, the system Shopify brands use for what happens after a customer presses "Buy":</p>
     <dl>
@@ -309,16 +334,16 @@ dialog .btns{margin:0}
       <div><dt>Tia</dt><dd>The AI assistant that answers store visitors.</dd></div>
     </dl>
     <p class="ask"><a class="btn" href="/">See GPA System</a></p>
-  </section>
-  <section class="last">
+  </div></section>
+  <section class="band last"><div class="in">
     <h2>Bring me your biggest problem.</h2>
     <p>One conversation, and you know what to do next.</p>
-    <a class="btn on" href="#book-form" data-t="last" data-plan="60">Book a time</a>
-  </section>
+    <a class="btn on" href="#book-form" data-t="last" data-plan="60">Book your 1:1</a>
+  </div></section>
   <section class="more"><p>I also founded <a href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a> and <a href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a>.</p></section>
   <section class="en"><p><strong>Baraa Halim</strong> is a 20-year-old Egyptian marketer and developer, and the founder of GPA System, which handles order confirmation, refunds and exchanges, and customer loyalty for Shopify brands.</p></section>
 </main>
-<div class="stick" id="stick"><span>1:1 consultation from 500 EGP</span><a class="btn on" href="#book-form" data-t="sticky" data-plan="60">Book now</a></div>
+
 <dialog id="pop" aria-labelledby="pop-h">
   <form class="form" id="book-form" novalidate>
     <div class="ptop"><h3 id="pop-h">Book your time</h3><button class="x" type="button" aria-label="Close">&times;</button></div>
@@ -415,9 +440,9 @@ dialog .btns{margin:0}
   var once={};window.bhT=function(t,l){if(me||(t!=='brand'&&once[t]))return;once[t]=1;var b=JSON.stringify({t:t,l:l||'',v:id('localStorage','bh_v'),s:id('sessionStorage','bh_s'),r:src,d:matchMedia('(max-width:760px)').matches?'m':'d'});try{navigator.sendBeacon(API+'/t',b)||fetch(API+'/t',{method:'POST',body:b,keepalive:true})}catch(e){}};
   bhT('view');
   document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a');if(!a)return;if(a.dataset.t&&!/^(hero|pain|last)$/.test(a.dataset.t))bhT(a.dataset.t);else if(a.closest('.brands')){var i=a.querySelector('img');bhT('brand',(i&&i.alt)||a.textContent.trim())}else if(/instagram\.com\/baraahalim_/.test(a.href))bhT('insta');else if(a.getAttribute('href')==='/')bhT('gpa')});
-  var f=$('book-form'),book=$('sessions'),st=$('stick'),hero=document.querySelector('.hero'),on=true,exit=false,started=false,seen={};
+  var f=$('book-form'),book=$('sessions'),st=$('top'),hero=document.querySelector('.hero'),on=true,exit=false,started=false,seen={};
   f.addEventListener('input',function(){started=true;bhT('form')});
-  function bar(){st.classList.toggle('show',on&&!seen.hero&&!seen.book)}
+  function bar(){st.classList.toggle('free',!on)}
   if(window.IntersectionObserver){seen={hero:true,book:false};var o=new IntersectionObserver(function(L){L.forEach(function(x){var b=x.target===book;seen[b?'book':'hero']=x.isIntersecting;if(b&&x.isIntersecting)bhT('book')});bar()},{rootMargin:'0px 0px -25% 0px'});o.observe(hero);o.observe(book)}
   var bye=$('bye'),close=function(){bye.close()};bye.querySelector('button').onclick=close;bye.querySelector('a').addEventListener('click',close);bye.addEventListener('click',function(e){if(e.target===bye)close()});
   document.documentElement.addEventListener('mouseleave',function(e){if(e.clientY>5||!exit||started||document.querySelector('dialog[open]')||!bye.showModal||!matchMedia('(hover:hover) and (min-width:761px)').matches)return;try{if(sessionStorage.bh_bye)return;sessionStorage.bh_bye=1}catch(x){}exit=false;bye.showModal()});
