@@ -3832,7 +3832,7 @@ const APPHELP = {
   plus: ['➕ GPA Plus', 'Shield والتقييمات وBack in stock مع بعض.'],
   profit: ['📈 GPA Profit', 'ربحك الصافي بعد الشحن والمرتجعات والتكاليف.']
 };
-const meetLink = () => ME && ME.meet ? ME.meet : 'https://wa.me/201038383141?text=' + encodeURIComponent('أهلًا GPA، عايز أحجز ميتنج تشرحولي' + (ME ? ' — ' + ME.brand : ''));
+const meetLink = () => ME && ME.meet ? ME.meet : 'mailto:gpa.egy@gmail.com?subject=GPA&body=' + encodeURIComponent('أهلًا GPA، عايز أحجز ميتنج تشرحولي' + (ME ? ' — ' + ME.brand : ''));
 const meetBtn = () => `<a class="btn btn-y btn-sm" href="${esc(meetLink())}" target="_blank" rel="noopener">📅 احجز ميتنج</a>`;
 document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-help]'); if (!b) return; e.preventDefault(); e.stopPropagation(); const h = APPHELP[b.dataset.help]; if (!h) return; $('#helpPop') && $('#helpPop').remove();
   document.body.insertAdjacentHTML('beforeend', `<div class="hpop" id="helpPop" role="dialog" aria-modal="true" data-noi18n><div class="card hpop__c"><button class="hpop__x" aria-label="اقفل" data-hclose>×</button><b style="font-size:18px">${h[0]}</b><p style="margin:10px 0 16px;line-height:1.8">${h[1]}</p><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><small class="muted" style="flex:1">لسه في حاجة مش واضحة؟ نشرحهالك في ميتنج.</small>${meetBtn()}</div></div></div>`); });
