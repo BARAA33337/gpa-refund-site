@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GPA">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@500;600&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;600;700;800&family=Playfair+Display:wght@500;600&display=swap"></noscript>
 <link rel="stylesheet" href="/site.css">
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("gpa-theme")||"dark")}catch(e){document.documentElement.setAttribute("data-theme","dark")}</script>
 <script>try{localStorage.removeItem("gpa-icon");var dn=new Date(Date.now()+72e5),gm=dn.getUTCMonth(),gd=dn.getUTCDate(),gi=(gm===11||(gm===0&&gd<=7))?"13":"10";document.querySelector('link[rel="manifest"]').href="/icons/manifest-"+gi+".json";document.querySelector('link[rel="apple-touch-icon"]').href="/icons/app-"+gi+"-180.png"}catch(e){}</script>
@@ -586,10 +586,19 @@ let TOKEN = ''; try { TOKEN = localStorage.getItem('gpaHubToken') || ''; } catch
 let ME = null, CAT = null, MONTH = new Date().toISOString().slice(0, 7);
 const LE = n => Number(n || 0).toLocaleString('en-US') + (document.documentElement.lang === 'en' ? ' EGP' : ' ج.م');
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
+/* reads that screens use: kept 60 s in memory (going back to a tab is instant), the same read in flight is shared, any change (POST/PUT/DELETE) clears it */
+const APIC = new Map(), APIC_RE = /^\/hub\/api\/(summary|ai\/credit|profit\/(report|alerts|ads-products|zones|payments|margins|pnl|campaigns|delivery|customers|stock|product|orders|rules|expenses|ad-money)|invoices|journey|plus|boost|logo|summary-voice|stock|returns\/why|benchmark)(\?|$)/;
+const apiClone = v => { try { return structuredClone(v); } catch (e) { return JSON.parse(JSON.stringify(v)); } };
 async function api(path, opt = {}) {
+  const get = !opt.method || String(opt.method).toUpperCase() === 'GET';
+  if (get && !opt.fresh && APIC_RE.test(path)) { const c = APIC.get(path); if (c && Date.now() - c.at < 60e3) return apiClone(await c.p);
+    const p = apiRaw(path, opt); APIC.set(path, { at: Date.now(), p }); p.catch(() => APIC.delete(path)); return apiClone(await p); }
+  const v = await apiRaw(path, opt); if (!get) APIC.clear(); return v;
+}
+async function apiRaw(path, opt = {}) {
   const r = await fetch(API + path, Object.assign({}, opt, { headers: Object.assign({ 'Content-Type': 'application/json' }, TOKEN ? { Authorization: 'Bearer ' + TOKEN } : {}, opt.headers || {}) }));
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && TOKEN) { logout(); throw new Error(j.error || 'سجّل دخول تاني'); }
+  if (r.status === 401 && TOKEN && !opt.prefetch) { logout(); throw new Error(j.error || 'سجّل دخول تاني'); }
   if (!r.ok) { const e = new Error(j.error || 'حصلت مشكلة، جرّب تاني'); e.data = j; throw e; }
   return j;
 }
@@ -669,6 +678,9 @@ $('#authForm').addEventListener('submit', async e => {
 
 // ---------------- shell ----------------
 async function boot() {
+  const home = !location.hash.slice(1).split('/')[0] || /^#(overview|home)$/.test(location.hash);
+  if (home && TOKEN) { const m = MONTH, last = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString().slice(0, 10), today = new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
+    ['/hub/api/summary?month=' + m, '/hub/api/ai/credit', '/hub/api/profit/report?from=' + m + '-01&to=' + (last < today ? last : today), '/hub/api/invoices', '/hub/api/journey', '/hub/api/plus', '/hub/api/boost', '/hub/api/summary-voice'].forEach(p => api(p, { prefetch: true }).catch(() => {})); }
   try { const j = await api('/hub/api/me'); ME = j.account; ME.igReady = !!j.igReady; CAT = j.catalog; SUP = j.support || null; } catch (e) { return showAuth(); }
   try { if (ME && (ME.settings || {}).lang === 'ar' && !localStorage.getItem('gpaLang')) { localStorage.setItem('gpaLang', 'ar'); location.reload(); return; } } catch (e) {} // the brand's language (GPA Control) is the portal's first language // the 2027 test: English first
   if (H27()) { document.documentElement.classList.add('h27on'); h27Css(); h27Skin(); const pl = document.querySelector('#ptsBar .pl'); if (pl) { pl.setAttribute('data-noi18n', ''); pl.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>' + SX('اكسب خصم 50%', 'Earn 50% off'); } }
@@ -2339,7 +2351,7 @@ function shrink(file) { return new Promise((res, rej) => { const img = new Image
 window.__gpaWaitPaid = () => waitPaid();
 async function waitPaid() {
   const w = document.createElement('div'); w.className = 'payw'; w.innerHTML = '<div class="card" style="text-align:center"><b style="font-size:20px">⏳ بنأكد الدفع…</b><p class="muted">ثواني والفاتورة تتعلم مدفوعة لوحدها.</p></div>'; document.body.appendChild(w);
-  for (let i = 0; i < 25; i++) { await new Promise(r => setTimeout(r, i ? 2500 : 600)); try { const j = await api('/hub/api/invoices'); if (!j.invoices.some(x => x.status === 'due')) { w.querySelector('.card').innerHTML = '<b style="font-size:22px">✓ الدفع وصل</b><p class="muted">شكرًا! باقتك شغالة.</p><button class="btn btn-y" data-close-pay>تمام</button>'; await refreshMe(); pollNotes(); viewBilling(); return; } } catch (e) {} }
+  for (let i = 0; i < 25; i++) { await new Promise(r => setTimeout(r, i ? 2500 : 600)); try { const j = await api('/hub/api/invoices', { fresh: true }); if (!j.invoices.some(x => x.status === 'due')) { w.querySelector('.card').innerHTML = '<b style="font-size:22px">✓ الدفع وصل</b><p class="muted">شكرًا! باقتك شغالة.</p><button class="btn btn-y" data-close-pay>تمام</button>'; await refreshMe(); pollNotes(); viewBilling(); return; } } catch (e) {} }
   w.querySelector('.card').innerHTML = '<b>لسه مستنيين تأكيد البنك</b><p class="muted">أول ما يوصل هيجيلك تنبيه. لو الفلوس اتخصمت ومتأكدتش خلال ساعة كلّمنا.</p><button class="btn btn-ghost" data-close-pay>تمام</button>';
 }
 // ---------------- monthly report (print / PDF / CSV) ----------------
@@ -2689,7 +2701,8 @@ function sysNotify(n) {
     else new Notification(n.title, o);
   } catch (e) {}
 }
-if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__gpaPreview) navigator.serviceWorker.register('/account-sw.js', { updateViaCache: 'none' }).then(r => { setInterval(() => r.update().catch(() => {}), 60e3); }).catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !window.__gpaPreview) { navigator.serviceWorker.register('/account-sw.js', { updateViaCache: 'none' }).then(r => { setInterval(() => r.update().catch(() => {}), 60e3); }).catch(() => {});
+  navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'gpa-updated') { NEWVER = true; try { verApply(); } catch (x) {} } }); }
 // ---- updates reach every brand: when GPA ships a new version, the open app picks it up ----
 (function () {
   if (location.protocol !== 'https:' || window.__gpaPreview) return;
