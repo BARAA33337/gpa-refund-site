@@ -65,8 +65,8 @@ h3{font:400 28px/1.25 Lalezar,sans-serif}
 .walead{font-size:19px;line-height:1.65;max-width:52ch;margin:16px auto 0;color:#c9d8d2;text-wrap:pretty}
 .seats{position:relative;list-style:none;padding:0;margin:36px auto 0;max-width:680px;display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(4px,1.6vw,20px)}
 .seats::before{content:"";position:absolute;inset:-34px -14% 0;background:radial-gradient(50% 50% at 50% 50%,rgba(244,226,184,.19),transparent)}
-.seats img{position:relative;display:block;width:112%;max-width:none;margin:0 -6%;height:auto;opacity:.84}
-.seats li{text-align:center}.seats span{position:relative;display:block;margin-top:4px;color:var(--m);font-size:15px}
+.seats img{position:relative;display:block;width:112%;max-width:none;margin:0 -6%;height:auto;filter:grayscale(.2) brightness(.48)}
+.seats li{position:relative;text-align:center}.seats span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-7deg);background:#e3cd9d;color:#14110a;font:400 clamp(17px,2.6vw,27px)/1 Lalezar,sans-serif;letter-spacing:.04em;padding:.42em .7em .36em;border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.55);white-space:nowrap}
 .wacount{margin-top:20px;text-align:center;color:#c9d8d2;font-size:18px;line-height:1.6;text-wrap:balance}.wacount b{display:block;color:var(--t);font:400 26px/1.3 Lalezar,sans-serif}
 .waget{display:flex;align-items:center;justify-content:space-between;gap:16px 32px;margin:36px auto 0;max-width:680px;padding:22px 0;border:solid #b99a5f;border-width:1px 0}
 .wapay b{display:block;font:400 clamp(40px,5vw,56px)/1 Lalezar,sans-serif}.wapay span{font-size:17px;color:#c9d8d2}
@@ -256,8 +256,8 @@ dialog .btns{margin:0}
           <p class="walead">You message me while you work on your brand, and I answer you myself for the whole month.</p>
         </div>
         <!-- one chair per person in the monthly WhatsApp. Update the line under them too. -->
-        <ul class="seats" aria-hidden="true"><li><img src="/img/seat-left.webp" alt="" width="560" height="550" loading="lazy"><span>Taken</span></li><li><img src="/img/seat-mid.webp" alt="" width="560" height="550" loading="lazy"><span>Taken</span></li><li><img src="/img/seat-right.webp" alt="" width="560" height="550" loading="lazy"><span>Taken</span></li></ul>
-        <p class="wacount"><b>All 3 seats are taken this month.</b> The people in them can continue when their month ends. If one leaves, I message the waiting list.</p>
+        <ul class="seats" aria-hidden="true"><li><img src="/img/seat-left.webp" alt="" width="560" height="550" loading="lazy"><span>TAKEN</span></li><li><img src="/img/seat-mid.webp" alt="" width="560" height="550" loading="lazy"><span>TAKEN</span></li><li><img src="/img/seat-right.webp" alt="" width="560" height="550" loading="lazy"><span>TAKEN</span></li></ul>
+        <p class="wacount"><b>Full: 3 of 3 seats taken.</b> The people in them can continue when their month ends. If one leaves, I message the waiting list.</p>
         <div class="waget">
           <p class="wapay"><b>9,900 EGP</b><span>for one month</span></p>
           <a class="btn" href="#book-form" data-plan="wl">Join the waiting list</a>
