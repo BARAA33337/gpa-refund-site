@@ -89,6 +89,13 @@ summary::after{content:"";flex:none;width:9px;height:9px;margin-inline-end:5px;b
 #about dl{display:grid;grid-template-columns:1fr 1fr;gap:28px 40px}dt{font-weight:500}dd{margin:0;color:var(--m);line-height:1.65}
 .last{text-align:center}.last p{margin:8px 0 24px;color:var(--m)}
 .foot{border-top:1px solid var(--line);padding-top:28px;display:flex;justify-content:space-between;gap:20px 56px;font-size:16px;color:var(--m)}.foot strong{color:var(--t);font-weight:500}.foot p:first-child{max-width:60ch}.foot p:last-child{display:flex;gap:24px;flex:none}
+/* booking on the first screen */
+.bk{margin-top:28px;padding:22px;background:var(--card);border:1px solid var(--line);border-radius:16px;max-width:440px}
+.bkh b{display:block;font-size:20px;font-weight:700;line-height:1.5}.bkh span{color:var(--m);font-size:16px}
+.bko{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 12px}.bko a{display:block;text-align:center;text-decoration:none;padding:12px 4px 8px;border:1px solid #cfd8d2;border-radius:10px;line-height:1.45;transition:background .15s,border-color .15s}.bko a:hover{border-color:var(--g);background:#eef3f0}
+.bko b{display:block;font-weight:500}.bko span{display:block;color:var(--g);font-size:16px;font-weight:500;white-space:nowrap}
+.bk .btn{width:100%}.bkn{margin-top:10px;font-size:16px;line-height:1.6;color:var(--m);text-align:center;text-wrap:balance}
+.bar{display:none}
 /* booking */
 dialog{margin:auto;max-width:440px;padding:32px;background:var(--bg);color:var(--t);border:0;border-radius:18px;box-shadow:0 24px 70px rgba(38,48,44,.22)}dialog::backdrop{background:rgba(38,48,44,.38)}
 #bye p{margin:8px 0 24px;color:var(--m)}#bye .btns{margin:0}
@@ -112,7 +119,7 @@ fieldset{border:0;padding:0;min-width:0;margin-bottom:28px}legend,.form label.f{
 .psum{font-size:16px;line-height:1.5;color:var(--m);min-width:0}.psum b{display:block;color:var(--t);font-size:20px;font-weight:500}.pfoot .btn{flex:none}.form button:disabled{opacity:.6;cursor:wait}
 #msg{padding:0 28px 12px;color:#9a4326;font-size:16px}#msg:empty{display:none}
 .back{background:none;border:0;padding:8px 0;color:var(--g);cursor:pointer;margin-bottom:8px}.pdone{padding:12px 0 24px}.pdone p{margin-top:8px;color:var(--m)}
-@media(max-width:900px){:root{--gap:104px}.hero{grid-template-columns:1fr 300px;gap:44px}.split{grid-template-columns:1fr;gap:28px}.brands{grid-template-columns:repeat(4,1fr)}.dust{gap:36px}.top nav{gap:18px}.top>div{gap:18px}}
+@media(max-width:900px){:root{--gap:104px}.hero{grid-template-columns:1fr 300px;gap:44px}.split{grid-template-columns:1fr;gap:28px}.brands{grid-template-columns:repeat(4,1fr)}.dust{gap:36px}.top nav{gap:18px}.top>div{gap:18px}.top nav a:nth-child(n+4){display:none}}
 @media(max-width:760px){
 :root{--gap:88px;--in:28px}main,.top>div{padding-inline:24px}main{padding-top:24px}
 .top>div{min-height:64px;gap:16px}.top nav{display:none}.lang{margin-inline-start:auto}
@@ -124,6 +131,9 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
 .steps{grid-template-columns:1fr;gap:16px}#about dl{grid-template-columns:1fr;gap:20px}
 .seats li{top:44%;font-size:14px;padding:3px 10px}.waget{flex-direction:column;align-items:stretch;padding:20px;gap:16px}.wapay{display:flex;align-items:baseline;justify-content:space-between}.wapay b{font-size:27px}
 .foot{flex-direction:column}.seats li:nth-child(1){left:19.5%}.seats li:nth-child(3){left:80.5%}}
+@media(max-width:760px){.top .btn{display:none}.photo img{height:min(23svh,200px);object-position:0 57%}.hero{gap:20px}.enname{font-size:38px}.lead{margin-top:6px;line-height:1.65}.bk{margin-top:18px;padding:18px;max-width:none}
+.bar{position:fixed;inset:auto 0 0;z-index:30;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);transform:translateY(110%);visibility:hidden;transition:transform .2s,visibility .2s}.bar.up{transform:none;visibility:visible}
+.bar .btn{white-space:nowrap;padding-inline:22px}.bar p,.bar span{white-space:nowrap}.bar b{display:block;font-weight:700;line-height:1.4}.bar span{display:block;color:var(--m);font-size:16px;line-height:1.4}main{padding-bottom:96px}}
 @media(max-width:560px){#pop{width:100%;margin:auto 0 0;border-radius:18px 18px 0 0}.ptop,.pbody,.pfoot,#msg{padding-inline:24px}.days{margin-inline:-24px;padding-inline:24px}}
 @media(max-width:350px){main,.top>div{padding-inline:18px}.name{font-size:18px}.top>div{gap:12px}.top .btn{padding-inline:14px}.enname{font-size:38px}.seats li{font-size:13px;padding:2px 8px}.pfoot .btn{padding-inline:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -134,9 +144,9 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
 <body>
 <header class="top" id="top"><div>
   <a class="name" href="#home">براء حليم</a>
-  <nav aria-label="أقسام الصفحة"><a href="#problems">مشكلتك</a><a href="#book">الأسعار</a><a href="#private-whatsapp">شهر واتساب</a><a href="#about">GPA</a><a href="#faq">أسئلة</a></nav>
+  <nav aria-label="أقسام الصفحة"><a href="#book">الحجز والأسعار</a><a href="#problems">مشكلتك</a><a href="#private-whatsapp">شهر واتساب</a><a href="#about">GPA</a><a href="#faq">أسئلة</a></nav>
   <a class="lang" href="/baraa-halim" hreflang="en" lang="en">English</a>
-  <a class="btn on" href="#book-form" data-t="sticky" data-plan="60">احجز 1:1</a>
+  <a class="btn on" href="#book-form" data-t="sticky" data-plan="60">احجز استشارة</a>
 </div></header>
 <main>
   <section class="hero" id="home">
@@ -144,9 +154,15 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
       <h1 class="enname">براء حليم</h1>
       <p class="role">ماركتير. ديفلوبر. <span class="nb">مؤسس GPA System.</span></p>
       <p class="lead">إعلاناتك بتجيب ناس ومتجرك بيضيّعهم؟ بعرف ليه، وبقولك تصلّح إيه الأول.</p>
-      <div class="btns">
-        <a class="btn on" href="#book-form" data-t="hero" data-plan="60">احجز 1:1</a>
-        <a class="btn" href="#sessions">شوف الأسعار</a>
+      <div class="bk" id="bk">
+        <p class="bkh"><b>احجز استشارة 1:1 معايا</b><span>اختار محتاج وقت قد إيه</span></p>
+        <div class="bko">
+          <a href="#book-form" data-plan="15"><b>15 دقيقة</b><span>500 ج.م</span></a>
+          <a href="#book-form" data-plan="30"><b>30 دقيقة</b><span>1,000 ج.م</span></a>
+          <a href="#book-form" data-plan="60"><b>ساعة</b><span>1,500 ج.م</span></a>
+        </div>
+        <a class="btn on" href="#book-form" data-t="hero" data-plan="60">احجز معادك</a>
+        <p class="bkn">اختار اليوم والساعة دلوقتي. الدفع بعد ما نأكد على الواتساب.</p>
       </div>
       <p class="ask"><a class="link" href="https://www.instagram.com/baraahalim_/" rel="me">@baraahalim_</a><a class="link" href="/">GPA System</a></p>
     </div>
@@ -183,6 +199,21 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
     </ul>
     </div></div>
   </section>
+  <section class="band" id="book"><div class="in split">
+    <div class="side"><h2>احجز استشارتك 1:1</h2><p>ساعة دلوقتي توفّر عليك شهر تجارب. أنا وإنت بنعدّي على براندك. بتخرج عارف تصلّح إيه الأول وإيه اللي يستنى.</p><p id="away" hidden></p><p id="left" hidden></p></div>
+    <div>
+    <ul class="sess" id="sessions">
+      <li><h3>15 دقيقة</h3><p>سؤال واحد واضح: إعلان، صفحة أو قرار واقف عنده.</p><span class="p">500 ج.م</span><a class="btn" href="#book-form" data-plan="15">احجز 15 دقيقة</a></li>
+      <li><h3>30 دقيقة</h3><p>جزء واحد من براندك: المتجر أو التسويق.</p><span class="p">1,000 ج.م</span><a class="btn" href="#book-form" data-plan="30">احجز 30 دقيقة</a></li>
+      <li><h3>ساعة</h3><p>البراند كله، من الإعلان لتاني أوردر. <strong class="nb">محتار؟ خد دي.</strong></p><span class="p">1,500 ج.م</span><a class="btn on" href="#book-form" data-plan="60">احجز ساعة</a></li>
+    </ul>
+    <ol class="steps">
+      <li><b>بتختار الوقت.</b> بياخد دقيقة، ومش بتدفع هنا.</li>
+      <li><b>بكلمك على الواتساب.</b> بنأكد المعاد والدفع.</li>
+      <li><b>بنعدّي على براندك.</b> هات لينك المتجر وأكبر مشكلة عندك.</li>
+    </ol>
+    </div>
+  </div></section>
   <section class="band light" id="problems"><div class="in split">
     <div class="side"><h2>أنهي واحدة براندك؟</h2><p>اختار الجملة اللي بتقولها أكتر. هنبدأ منها.</p></div>
     <ul class="pains">
@@ -198,23 +229,8 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
     <picture><source media="(max-width:760px)" srcset="/img/dust-m.webp?v=2"><img src="/img/dust.webp?v=2" width="2000" height="1000" alt="لابتوب مقفول عليه تراب، ومكتوب عليه بالصباع LET'S TALK" loading="lazy"></picture>
     <div class="in"><h2>بقالك قد إيه مفتحتش متجرك كأنك عميل؟</h2>
     <p>اللي إنت اتعودت عليه، العميل بياخد باله منه في ثواني. تعالى نفتحه سوا.</p>
-    <a class="btn on" href="#book-form" data-t="pain" data-plan="30">يلا نتكلم</a></div>
+    <a class="btn on" href="#book-form" data-t="pain" data-plan="60">احجز استشارة</a></div>
   </section>
-  <section class="band" id="book"><div class="in split">
-    <div class="side"><h2>ساعة دلوقتي توفّر عليك شهر تجارب.</h2><p>أنا وإنت بنعدّي على براندك. بتخرج عارف تصلّح إيه الأول وإيه اللي يستنى.</p><p id="away" hidden></p><p id="left" hidden></p></div>
-    <div>
-    <ul class="sess" id="sessions">
-      <li><h3>15 دقيقة</h3><p>سؤال واحد واضح: إعلان، صفحة أو قرار واقف عنده.</p><span class="p">500 ج.م</span><a class="btn" href="#book-form" data-plan="15">احجز 15 دقيقة</a></li>
-      <li><h3>30 دقيقة</h3><p>جزء واحد من براندك: المتجر أو التسويق.</p><span class="p">1,000 ج.م</span><a class="btn" href="#book-form" data-plan="30">احجز 30 دقيقة</a></li>
-      <li><h3>ساعة</h3><p>البراند كله، من الإعلان لتاني أوردر. <strong class="nb">محتار؟ خد دي.</strong></p><span class="p">1,500 ج.م</span><a class="btn on" href="#book-form" data-plan="60">احجز ساعة</a></li>
-    </ul>
-    <ol class="steps">
-      <li><b>بتختار الوقت.</b> بياخد دقيقة، ومش بتدفع هنا.</li>
-      <li><b>بكلمك على الواتساب.</b> بنأكد المعاد والدفع.</li>
-      <li><b>بنعدّي على براندك.</b> هات لينك المتجر وأكبر مشكلة عندك.</li>
-    </ol>
-    </div>
-  </div></section>
   <section class="wa band" id="private-whatsapp">
       <div class="watop">
         <h2>شهر معايا على الواتساب.</h2>
@@ -277,11 +293,12 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
   <section class="band last"><div class="in">
     <h2>هاتلي أكبر مشكلة عندك.</h2>
     <p>مكالمة واحدة، وتعرف تعمل إيه بعد كده.</p>
-    <a class="btn on" href="#book-form" data-t="last" data-plan="60">احجز الـ 1:1</a>
+    <a class="btn on" href="#book-form" data-t="last" data-plan="60">احجز معادك</a>
   </div></section>
   <footer class="foot"><p><strong>براء حليم</strong> (Baraa Halim) ماركتير وديفلوبر مصري عنده 20 سنة، ومؤسس GPA System اللي بيشغّل تأكيد الأوردرات والاسترجاع والاستبدال ونادي العملاء لبراندات Shopify.</p><p><a class="link" href="https://www.instagram.com/baraahalim_/">@baraahalim_</a><a class="link" href="/ar/">GPA System</a></p></footer>
   </main>
 
+<div class="bar" id="bar"><p><b>استشارة 1:1</b><span>من 500 ج.م</span></p><a class="btn on" href="#book-form" data-t="sticky" data-plan="60">احجز معادك</a></div>
 <dialog id="pop" aria-labelledby="pop-h">
   <form class="form" id="book-form" novalidate>
     <div class="ptop"><h3 id="pop-h">احجز معادك</h3><button class="x" type="button" aria-label="اقفل">&times;</button></div>
@@ -377,6 +394,8 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
   var f=$('book-form'),book=$('sessions'),st=$('top'),hero=document.querySelector('.hero'),on=true,exit=false,started=false,seen={};
   f.addEventListener('input',function(){started=true;bhT('form')});
   function bar(){st.classList.toggle('free',!on)}
+  // phones: the booking bar shows whenever no booking buttons are on screen
+  (function(){var B=$('bar'),v={},k=[$('bk'),book,document.querySelector('.last')];if(!window.IntersectionObserver)return B.classList.add('up');var w=new IntersectionObserver(function(L){L.forEach(function(x){v[k.indexOf(x.target)]=x.isIntersecting});B.classList.toggle('up',!v[0]&&!v[1]&&!v[2])});k.forEach(function(e){w.observe(e)})})();
   if(window.IntersectionObserver){seen={hero:true,book:false};var o=new IntersectionObserver(function(L){L.forEach(function(x){var b=x.target===book;seen[b?'book':'hero']=x.isIntersecting;if(b&&x.isIntersecting)bhT('book')});bar()},{rootMargin:'0px 0px -25% 0px'});o.observe(hero);o.observe(book)}
   var bye=$('bye'),close=function(){bye.close()};bye.querySelector('button').onclick=close;bye.querySelector('a').addEventListener('click',close);bye.addEventListener('click',function(e){if(e.target===bye)close()});
   document.documentElement.addEventListener('mouseleave',function(e){if(e.clientY>5||!exit||started||document.querySelector('dialog[open]')||!bye.showModal||!matchMedia('(hover:hover) and (min-width:761px)').matches)return;try{if(sessionStorage.bh_bye)return;sessionStorage.bh_bye=1}catch(x){}exit=false;bye.showModal()});
