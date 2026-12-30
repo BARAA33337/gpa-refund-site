@@ -87,6 +87,7 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
       <section class="card"><h2>What they pressed</h2><ul class="rows" id="clicks"></ul></section>
     </div>
     <section class="card full"><h2>Bookings</h2><p class="mute">All bookings, newest first. Set one to Paid when the money arrives.</p><div id="books"></div></section>
+    <section class="card full"><h2>Reviews</h2><p class="mute">Send this link to your clients. A review is on your page only after you press Show.</p><p style="margin-top:12px;display:flex;flex-wrap:wrap;gap:10px"><button class="btn" type="button" id="rvcopy">Copy the message</button> <a class="btn ghost" id="rvwa" target="_blank" rel="noopener">Send on WhatsApp</a></p><div id="revs" style="margin-top:10px"></div></section>
     <form class="card full" id="aw">
       <h2>Not available</h2>
       <p class="mute" id="awnow"></p>
@@ -152,10 +153,16 @@ summary{cursor:pointer;color:var(--m);margin-top:12px}
       var a=el('div','act'),w=el('a','btn ghost','WhatsApp');w.href='https://wa.me/'+x.phone.replace(/\D/g,'').replace(/^00/,'').replace(/^0(?=1\d{9}$)/,'20');w.target='_blank';w.rel='noopener';a.appendChild(w);
       var s=el('select');s.setAttribute('aria-label','Status of '+x.name);['new','confirmed','paid','done','cancelled'].forEach(function(o){var op=el('option','',o[0].toUpperCase()+o.slice(1));op.value=o;op.selected=o===x.status;s.appendChild(op)});s.onchange=function(){call('/dash/booking/'+x.id,{status:s.value}).then(load).catch(function(){s.value=x.status})};a.appendChild(s);
       var d=el('button','del','Delete');d.type='button';d.onclick=function(){if(d.dataset.sure){call('/dash/booking/'+x.id,{delete:true}).then(load)}else{d.dataset.sure=1;d.textContent='Delete for good?';setTimeout(function(){delete d.dataset.sure;d.textContent='Delete'},4000)}};a.appendChild(d);r.appendChild(a);B.appendChild(r)});
+    var V=$('revs'),RL=j.reviews||[];V.textContent='';if(!RL.length)V.appendChild(el('p','mute','No reviews yet.'));
+    RL.forEach(function(x){var r=el('article','bk'),l=el('div'),n=el('p');n.appendChild(el('b','',x.brand));n.appendChild(document.createTextNode(' · '+x.name+' · '+x.stars+'/5'));l.appendChild(n);var t=el('p','',x.text);t.dir='auto';l.appendChild(t);l.appendChild(el('p','mute',(x.status==='shown'?'On your page':x.status==='hidden'?'Hidden':'New, not on your page yet')+' · '+x.phone));r.appendChild(l);
+      var a=el('div','act'),b=el('button',x.status==='shown'?'btn ghost':'btn',x.status==='shown'?'Hide':'Show');b.type='button';b.onclick=function(){b.disabled=true;call('/dash/review/'+x.id,{status:x.status==='shown'?'hidden':'shown'}).then(load).catch(function(){b.disabled=false})};a.appendChild(b);
+      var d=el('button','del','Delete');d.type='button';d.onclick=function(){if(d.dataset.sure){call('/dash/review/'+x.id,{delete:true}).then(load)}else{d.dataset.sure=1;d.textContent='Delete for good?';setTimeout(function(){delete d.dataset.sure;d.textContent='Delete'},4000)}};a.appendChild(d);r.appendChild(a);V.appendChild(r)});
     if(!$('boost').contains(document.activeElement)&&!$('boost').dataset.dirty){var o=j.boost;$('b1').checked=o.sticky;$('b2').checked=o.exit;$('b3').checked=o.bar.on;$('b3t').value=o.bar.text;$('b4').checked=o.places.on;$('b4n').value=o.places.n}
     if(!$('aw').contains(document.activeElement))awDraw(j.away||'');
     passkeys(j.passkeys||[]);$('leftn').textContent=j.left+' left now.';$('since').textContent=j.since?'Counting visits since '+fmt(j.since)+'. Your own visits in this browser are not counted.':'Counting starts with the first visit. Your own visits in this browser are not counted.';
   }
+  var RM='أهلاً، عامل إيه؟ بجمع آراء البراندات اللي اشتغلت معاها. ممكن تكتبلي رأيك بصراحة في سطرين؟ بياخد دقيقة:\nhttps://www.gpa-marketing.store/baraa-review';
+  $('rvwa').href='https://wa.me/?text='+encodeURIComponent(RM);$('rvcopy').onclick=function(){var b=this;navigator.clipboard.writeText(RM).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy the message'},2000)}).catch(function(){prompt('Copy this',RM)})};
   var enc=function(b){return btoa(String.fromCharCode.apply(null,new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},dec=function(s){return Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),function(c){return c.charCodeAt(0)})};
   var RP='gpa-marketing.store',can=!!(window.PublicKeyCredential&&navigator.credentials);
   // the laptop asks for a finger, the iPhone for Face ID; before it is turned on here the email link comes first, so no QR code shows up
