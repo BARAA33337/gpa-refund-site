@@ -1102,6 +1102,62 @@ async function pfCostProducts() {
   };
   paint();
 }
+/* the accountant's month as an Excel file (downloaded with the brand's sign-in) */
+document.addEventListener('click', async e => { const b = e.target.closest && e.target.closest('#pfXd'); if (!b) return; const m = ($('#pfXm') && $('#pfXm').value) || MONTH; b.disabled = true; const t0 = b.textContent; b.textContent = '…';
+  try { const r = await fetch(API + '/hub/api/profit/export.xlsx?month=' + encodeURIComponent(m), { headers: { Authorization: 'Bearer ' + TOKEN } }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || SX('ماقدرناش نعمل الملف', "Couldn't make the file"));
+    const u = URL.createObjectURL(await r.blob()), a = document.createElement('a'); a.href = u; a.download = 'GPA-Profit-' + ((ME && ME.brand) || 'brand').replace(/[^\w\u0600-\u06FF-]+/g, '-') + '-' + m + '.xlsx'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); toast(SX('✓ الملف نزل', '✓ Downloaded')); }
+  catch (x) { toast(x.message); } b.disabled = false; b.textContent = t0; });
+/* «add one more»: right after the customer confirms a COD order on WhatsApp, one product at a special price — yes → it joins the same order and the same parcel */
+async function upPaint(box) {
+  let U; try { U = await api('/hub/api/confirm/upsell'); } catch (e) { return; } if (!U.linked) return;
+  let d = $('#upCard'); if (!d) { d = document.createElement('div'); d.id = 'upCard'; d.className = 'card'; d.style.cssText = 'display:grid;gap:10px;margin-top:12px'; box.appendChild(d); }
+  const rate = U.month.offered ? Math.round(U.month.added / U.month.offered * 100) : 0;
+  d.innerHTML = `<div class="row" style="gap:10px"><button class="toggle ${U.enabled ? 'on' : ''}" id="upOn" aria-pressed="${U.enabled}" aria-label="${SX('عرض زيادة', 'Add-one offer')}"></button><b style="flex:1">🛍️ ${SX('عرض «زوّد حاجة» بعد التأكيد', '«Add one more» after confirming')}</b></div>
+    <p class="muted" style="margin:0;font-size:13px">${SX('أول ما العميل يأكد أوردر الكاش، بيوصله عرض على منتج تاني بخصم. لو وافق، المنتج بيتزوّد على نفس الأوردر ونفس الشحنة — فلوس أكتر من غير شحن زيادة.', 'Right after a customer confirms a COD order, they get one more product at a discount. Yes → it joins the same order and parcel — more money, no extra shipping.')}</p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center">${[[U.month.offered, SX('عرض الشهر ده', 'offered this month')], [U.month.added + (U.month.offered ? ' <small class="muted">(' + rate + '%)</small>' : ''), SX('وافقوا', 'said yes')], [PFM(U.month.amount), SX('زيادة في المبيعات', 'extra sales')]].map(x => `<div style="border:1px solid var(--line);border-radius:12px;padding:8px"><b style="font-size:17px">${x[0]}</b><small class="muted" style="display:block">${x[1]}</small></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end">
+      <label style="display:grid;gap:4px"><small>${SX('المنتج اللي يتعرض', 'Product offered')}</small><select class="i" id="upMode"><option value="auto" ${U.mode === 'auto' ? 'selected' : ''}>${SX('GPA يختار', 'GPA picks')}</option><option value="list" ${U.mode === 'list' ? 'selected' : ''}>${SX('أنا أختار', 'I choose')}</option></select></label>
+      <label style="display:grid;gap:4px"><small>${SX('الخصم على العرض %', 'Offer discount %')}</small><input class="i en" type="number" min="0" max="70" id="upDisc" value="${U.discount}"></label></div>
+    <div id="upList" ${U.mode === 'list' ? '' : 'hidden'}></div>
+    <button class="btn btn-y" id="upSave">${SX('احفظ', 'Save')}</button>`;
+  const pick = new Set(U.products || []);
+  const loadList = async () => { const L = $('#upList'); if (L.dataset.ok) return; L.innerHTML = `<small class="muted">${SX('بنجيب منتجاتك…', 'Loading products…')}</small>`; let P = []; try { P = (await api('/hub/api/confirm/upsell/products')).products || []; } catch (e) { L.innerHTML = `<small class="err">${SX('ماقدرناش نجيب المنتجات من المتجر', "Couldn't load the store's products")}</small>`; return; }
+    L.dataset.ok = '1'; L.innerHTML = `<small class="muted">${SX('اختار لحد 12 منتج — بيتعرض أول واحد متاح ومش في الأوردر', 'Pick up to 12 — the first available one not in the order is offered')}</small><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:6px;max-height:320px;overflow:auto">${P.map(p => `<label style="display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:10px;padding:6px;cursor:pointer;font-size:12px"><input type="checkbox" data-uph="${esc(p.handle)}" ${pick.has(p.handle) ? 'checked' : ''} style="accent-color:#FFD600">${p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" style="width:32px;height:32px;border-radius:6px;object-fit:cover">` : ''}<span>${esc(p.title)}<br><span class="en muted">${p.price}</span></span></label>`).join('')}</div>`;
+    L.querySelectorAll('[data-uph]').forEach(c => { c.onchange = () => { if (c.checked) { if (pick.size >= 12) { c.checked = false; return toast(SX('12 منتج بالكتير', '12 products at most')); } pick.add(c.dataset.uph); } else pick.delete(c.dataset.uph); }; }); };
+  if (U.mode === 'list') loadList();
+  $('#upMode').onchange = e => { $('#upList').hidden = e.target.value !== 'list'; if (e.target.value === 'list') loadList(); };
+  $('#upOn').onclick = async e => { const b = e.currentTarget, on = !b.classList.contains('on'); b.disabled = true; try { await api('/hub/api/confirm/upsell', { method: 'PUT', body: JSON.stringify({ enabled: on }) }); toast(on ? SX('✓ العرض شغّال', '✓ Offer on') : SX('العرض اتقفل', 'Offer off')); } catch (x) { toast(x.message); } upPaint(box); };
+  $('#upSave').onclick = async () => { const mode = $('#upMode').value; if (mode === 'list' && !pick.size) return toast(SX('اختار منتج واحد على الأقل', 'Pick at least one product'));
+    try { await api('/hub/api/confirm/upsell', { method: 'PUT', body: JSON.stringify({ mode, discount: $('#upDisc').value, products: [...pick] }) }); toast(SX('✓ اتحفظ', '✓ Saved')); upPaint(box); } catch (x) { toast(x.message); } };
+}
+/* GPA in Claude / ChatGPT: the brand's private connector link */
+async function mcpPaint() {
+  const box = $('#mcpCard'); if (!box) return; let M; try { M = await api('/hub/api/mcp'); } catch (e) { box.remove(); return; }
+  const steps = `<ol style="margin:0;padding-inline-start:18px;font-size:13px;line-height:1.9">
+      <li><b>Claude:</b> ${SX('الإعدادات ← Connectors ← Add custom connector ← الصق اللينك', 'Settings → Connectors → Add custom connector → paste the link')}</li>
+      <li><b>ChatGPT:</b> ${SX('الإعدادات ← Apps & Connectors ← Developer mode ← Create ← الصق اللينك', 'Settings → Apps & Connectors → Developer mode → Create → paste the link')}</li>
+      <li>${SX('اسأله: «كسبت كام الشهر ده؟» أو «إيه اللي قرب يخلص؟» أو «ليه الأوردرات بترجع؟»', 'Ask: “How much did I make this month?”, “What is running out?”, “Why do orders come back?”')}</li></ol>`;
+  box.innerHTML = `<div class="row" style="justify-content:space-between;align-items:baseline"><b>🤖 ${SX('GPA جوه Claude و ChatGPT', 'GPA in Claude & ChatGPT')}</b>${M.connected ? `<span style="color:#1a8f3a;font-weight:700;font-size:13px">● ${SX('متوصّل', 'Connected')}</span>` : ''}</div>
+    <p class="muted" style="margin:0;font-size:13px">${SX('اسأل Claude أو ChatGPT عن متجرك بالعربي، ويرد من أرقامك الحقيقية في GPA: الربح، المنتجات، المخزون، المرتجع، الأوردرات. وممكن يعملك كود خصم للمنتجات الواقفة بعد ما تأكد.', 'Ask Claude or ChatGPT about your store and get answers from your real GPA numbers: profit, products, stock, returns, orders. It can also make a discount code for still stock once you confirm.')}</p>
+    ${M.connected ? `<small class="muted">${SX('اتعمل', 'Made')} <span class="en">${esc(String(M.at || '').slice(0, 10))}</span>${M.last ? ' · ' + SX('آخر استخدام', 'last used') + ' <span class="en">' + esc(String(M.last).slice(0, 16).replace('T', ' ')) + '</span>' : ''} · ${M.calls || 0} ${SX('سؤال', 'calls')}</small>` : ''}
+    <div id="mcpUrl"></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn btn-y" id="mcpNew">${M.connected ? SX('اعمل لينك جديد', 'Make a new link') : SX('اعمل اللينك بتاعي', 'Make my link')}</button>${M.connected ? `<button class="btn btn-ghost" id="mcpOff">${SX('اقفل اللينك', 'Switch the link off')}</button>` : ''}</div>
+    <details><summary style="cursor:pointer;font-size:13px">${SX('أوصّله إزاي؟', 'How do I connect it?')}</summary>${steps}</details>`;
+  $('#mcpNew').onclick = async () => { if (M.connected && !confirm(SX('اللينك القديم هيتقفل، ولازم تحط الجديد في Claude / ChatGPT. تمام؟', 'The old link stops working; you will paste the new one in Claude / ChatGPT. OK?'))) return;
+    try { const r = await api('/hub/api/mcp/key', { method: 'POST', body: '{}' }); $('#mcpUrl').innerHTML = `<div style="border:1px dashed #FFD600;border-radius:12px;padding:10px;display:grid;gap:8px"><small>${SX('ده لينكك الخاص — زي الباسورد، ماتبعتهوش لحد. هيظهر مرة واحدة بس.', 'Your private link — like a password, share it with no one. Shown only once.')}</small><code class="en" style="word-break:break-all;font-size:12px">${esc(r.url)}</code><button class="btn btn-y" id="mcpCopy">${SX('انسخ اللينك', 'Copy the link')}</button></div>` + steps;
+      $('#mcpCopy').onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(r.url) : Promise.reject()).then(() => toast(SX('✓ اتنسخ', '✓ Copied'))).catch(() => prompt(SX('انسخ:', 'Copy:'), r.url)); }; M.connected = true; } catch (e) { toast(e.message === 'owner_only' ? SX('صاحب الحساب بس اللي يعمل اللينك', 'Only the account owner can make the link') : e.message); } };
+  if ($('#mcpOff')) $('#mcpOff').onclick = async () => { if (!confirm(SX('Claude و ChatGPT مش هيقدروا يوصلوا لأرقامك تاني. تمام؟', 'Claude and ChatGPT will no longer reach your numbers. OK?'))) return; await api('/hub/api/mcp/key', { method: 'DELETE' }).catch(e => toast(e.message)); mcpPaint(); };
+}
+/* SMS for customers who aren't on WhatsApp / never answer: one SMS with a confirm link, per order */
+async function smsPaint(box) {
+  let S; try { S = await api('/hub/api/confirm/sms'); } catch (e) { return; } if (!S.linked) return;
+  let d = $('#smsCard'); if (!d) { d = document.createElement('div'); d.id = 'smsCard'; d.className = 'card'; d.style.cssText = 'display:grid;gap:8px;margin-top:12px'; box.appendChild(d); }
+  d.innerHTML = `<div class="row" style="gap:10px"><button class="toggle ${S.on ? 'on' : ''}" id="smsOn" aria-pressed="${S.on}" aria-label="SMS"></button><b style="flex:1">💬 ${SX('SMS للعميل اللي مش على واتساب', 'SMS for customers not on WhatsApp')}</b></div>
+    <p class="muted" style="margin:0;font-size:13px">${SX('لو رقم العميل مش على واتساب، أو ماردّش بعد التذكير، بتوصله رسالة SMS واحدة فيها لينك يأكد منه الأوردر أو يلغيه بضغطة.', "If the customer's number isn't on WhatsApp, or they don't answer after the reminder, they get one SMS with a link to confirm or cancel in one tap.")}</p>
+    ${S.on && !S.ready ? `<small style="color:#b45309">${SX('الخدمة بتتجهّز من GPA — هتشتغل لوحدها أول ما تبقى جاهزة.', 'GPA is setting up the SMS service — it starts by itself once ready.')}</small>` : ''}
+    ${S.month.sent || S.month.failed ? `<small class="muted">${SX('الشهر ده', 'This month')}: ${S.month.sent} SMS · ${S.month.confirmed} ${SX('أكدوا من اللينك', 'confirmed through the link')}</small>` : ''}`;
+  $('#smsOn').onclick = async e => { const b = e.currentTarget, on = !b.classList.contains('on'); b.disabled = true; try { await api('/hub/api/confirm/sms', { method: 'PUT', body: JSON.stringify({ on }) }); toast(on ? SX('✓ SMS شغّال', '✓ SMS on') : SX('SMS اتقفل', 'SMS off')); } catch (x) { toast(x.message); } smsPaint(box); };
+}
 const pfOpen27 = () => { const st = (ME && ME.settings) || {}; return !!(st.profitOpen || st.setupMeeting); };
 async function h27Data() {
   const m = MONTH, last = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString().slice(0, 10), today = new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
@@ -2002,7 +2058,7 @@ async function pfOverview() {
     </div>
     ${r.days.some(d => d.orders || d.ads) ? `<div class="card" style="margin-bottom:12px"><div class="row" style="align-items:baseline"><h3 style="margin:0 0 8px">${SX('صافي كل يوم', 'Net per day')}</h3><span class="sp"></span>${pfVs(PV)}</div>${pfBars(r.days, PV && PV.days)}</div>` : ''}
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start">
-      <div class="card"><h3 style="margin:0 0 10px">${SX('الفلوس راحت فين', 'Where the money went')}</h3>${lines.map((l, i) => { const gap = (i === 1 && noCost) || (i === 2 && noShip) || (l[0] === SX('الإعلانات', 'Ads') && noMeta && !Object.keys(t.adsBy || {}).some(k => k !== 'meta')); return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${l[0]}</span><b>${gap ? `<span style="background:#FFDE59;color:#111;border-radius:6px;padding:1px 6px;font-size:12px">${SX('مش محسوب', 'not counted')}</span>` : PFM(l[1])}</b></div>`; }).join('')}<div style="display:flex;justify-content:space-between;padding:10px 0 0;font-size:17px"><b>${SX('صافي الربح', 'Net profit')}</b><b style="background:#FFDE59;color:#111;border-radius:8px;padding:2px 8px">${PFM(t.net)}</b></div></div>
+      <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px"><span><b>📥 ${SX('ملف المحاسب', "Accountant's file")}</b><small class="muted" style="display:block">${SX('Excel: الملخص، وكل أوردر بالقرش، والإعلانات، والمصاريف', 'Excel: summary, every order to the piaster, ads, expenses')}</small></span><span class="row" style="gap:6px"><input class="i en" type="month" id="pfXm" value="${(r.from || '').slice(0, 7)}" style="width:150px"><button class="btn btn-y" id="pfXd">${SX('نزّل', 'Download')}</button></span></div><div class="card"><h3 style="margin:0 0 10px">${SX('الفلوس راحت فين', 'Where the money went')}</h3>${lines.map((l, i) => { const gap = (i === 1 && noCost) || (i === 2 && noShip) || (l[0] === SX('الإعلانات', 'Ads') && noMeta && !Object.keys(t.adsBy || {}).some(k => k !== 'meta')); return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${l[0]}</span><b>${gap ? `<span style="background:#FFDE59;color:#111;border-radius:6px;padding:1px 6px;font-size:12px">${SX('مش محسوب', 'not counted')}</span>` : PFM(l[1])}</b></div>`; }).join('')}<div style="display:flex;justify-content:space-between;padding:10px 0 0;font-size:17px"><b>${SX('صافي الربح', 'Net profit')}</b><b style="background:#FFDE59;color:#111;border-radius:8px;padding:2px 8px">${PFM(t.net)}</b></div></div>
       <div class="card" style="padding:0;overflow:auto"><table class="mem"><thead><tr><th>${SX('اليوم', 'Day')}</th><th>${SX('أوردرات', 'Orders')}</th><th>${SX('اتسلّم', 'Delivered')}</th><th>${SX('الإعلانات', 'Ads')}</th><th>${SX('الشحن', 'Shipping')}</th><th>${SX('المرتجع', 'Returns')}</th><th>${SX('الصافي', 'Net')}</th></tr></thead><tbody>
         ${r.days.slice().reverse().filter(d => d.orders || d.ads).map(d => `<tr><td class="en">${d.day.slice(5)}</td><td class="en">${d.orders}</td><td>${PFM(d.revenue)}</td><td>${PFM(d.ads)}</td><td>${PFM(d.ship)}</td><td class="en">${d.returned}</td><td><b style="${d.net < 0 ? 'background:#111;color:#FFDE59;border-radius:6px;padding:1px 6px' : ''}">${PFM(d.net)}</b></td></tr>`).join('') || `<tr><td colspan="7" class="muted">${SX('مفيش أوردرات في الفترة دي لسه.', 'No orders in this period yet.')}</td></tr>`}
       </tbody></table></div></div>`;
@@ -3963,7 +4019,7 @@ async function cfPaint() {
     ${all ? '' : `<div class="row"><button class="btn btn-ghost btn-sm" id="cfSetup">${t === 'NONE' || !j.store ? SX('جهّز التأكيد', 'Set up confirmation') : SX('حدّث الحالة', 'Refresh status')}</button></div>`}</div>`;
   box.querySelectorAll('[data-gpalang]').forEach(x => x.onclick = async () => { x.disabled = true; try { await api('/hub/api/wa/gpa-lang', { method: 'PUT', body: JSON.stringify({ lang: x.dataset.gpalang }) }); toast(x.dataset.gpalang === 'en' ? SX('✓ الرسايل هتتبعت إنجليزي', '✓ Messages will go in English') : SX('✓ الرسايل هتتبعت عربي', '✓ Messages will go in Arabic')); } catch (err) { toast(err.message); } cfPaint(); });
   if ($('#cfSetup')) $('#cfSetup').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { await api('/hub/api/wa/confirm/setup', { method: 'POST', body: '{}' }); } catch (err) { toast(err.message); } cfPaint(); };
-  if (j.on || j.paid) adPaint(box);
+  if (j.on || j.paid) { adPaint(box); upPaint(box); smsPaint(box); }
   $('#cfOn').onclick = async e => { const b = e.currentTarget, on = !b.classList.contains('on'); b.disabled = true; try { await api('/hub/api/wa/confirm', { method: 'PUT', body: JSON.stringify({ on }) }); toast(on ? SX('✓ التأكيد شغّال — كل أوردر كاش جديد هيوصله رسالة', '✓ Confirmation on — every new cash order gets a message') : SX('التأكيد اتقفل', 'Confirmation off')); } catch (err) { toast(err.message); } cfPaint(); };
 }
 // «WhatsApp — what's left»: each step the number still needs, ✓ / ✗ (hidden once everything is done)
@@ -4345,7 +4401,7 @@ function openPanel(id) {
   }
   P.classList.add('on'); P.querySelector('input,select,textarea,button:not([data-close])')?.focus();
 }
-function closePanel() { $('#panel').classList.remove('on'); if (SEL) { SEL = null; if (location.hash.startsWith('#flows/') && ED) drawEditor(); } }
+function closePanel() { const P0 = $('#panel'); if (P0) P0.classList.remove('on'); /* some screens have no panel: leaving them must not break the next screen */ if (SEL) { SEL = null; if (location.hash.startsWith('#flows/') && ED) drawEditor(); } }
 function addMenu(btn) {
   document.querySelector('.menu')?.remove(); const r = btn.getBoundingClientRect(), m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', 'menu');
   m.innerHTML = Object.keys(STP).filter(k => k !== 'shopify_email').map(k => k === 'whatsapp' && !FLWA ? `<button role="menuitem" disabled title="قريبًا" style="opacity:.5;cursor:not-allowed">${STP[k][0]} ${STP[k][1]} · قريبًا</button>` : `<button role="menuitem" data-new="${k}" data-at="${btn.dataset.add}">${STP[k][0]} ${STP[k][1]}</button>`).join('');
@@ -4488,7 +4544,7 @@ async function teamLoad() {
     btn.disabled = false; };
 }
 function viewSettings() {
-  setTimeout(teamLoad, 0);
+  setTimeout(teamLoad, 0); setTimeout(mcpPaint, 0);
   const s = ME.settings || {}, L = ME.links || {};
   const LN = { confirm: 'GPA Confirm', loyalty: 'GPA Loyalty', refund: 'GPA Refund', size: 'GPA Size', profit: 'GPA Profit' };
   const TH = localStorage.getItem('gpa-theme') || 'dark';
@@ -4516,6 +4572,7 @@ function viewSettings() {
     <div style="display:grid;gap:14px;align-content:start">
       <div class="card" style="display:grid;gap:10px"><b>التطبيقات المربوطة بحسابك</b>${Object.keys(LN).map(k => `<div class="row"><span>${LN[k]}</span><span class="sp"></span>${L[k] ? '<span class="pill ok">مربوط ✓</span>' : '<span class="pill off">مش مربوط</span>'}</div>`).join('')}<p class="muted" style="font-size:13px">الربط بيتعمل أوتوماتيك من رابط المتجر. لو في تطبيق شغال ومش ظاهر مربوط، كلمنا على الواتساب.</p></div>
       <form class="card" id="pwForm" style="display:grid;gap:10px"><b>تغيير الباسورد</b><label class="f">الباسورد الحالي<input class="i" id="pw1" type="password" autocomplete="current-password" dir="ltr"></label><label class="f">الباسورد الجديد<input class="i" id="pw2" type="password" autocomplete="new-password" dir="ltr" minlength="8"></label><label style="display:flex;gap:9px;align-items:flex-start;cursor:pointer;font-size:13.5px;line-height:1.6"><input type="checkbox" id="pwOut" style="width:18px;height:18px;margin-top:3px;accent-color:#FFD600;flex:none"><span><b>اقفل حسابي على كل الأجهزة التانية</b><br><span style="opacity:.65;font-size:12.5px">اختارها لو حاسس إن حد تاني عرف الباسورد. الجهاز ده هيفضل داخل.</span></span></label><button class="btn btn-ghost" type="submit">غيّر</button></form>
+      <div class="card" id="mcpCard" style="display:grid;gap:10px"></div>
       ${creditCard()}
       ${(ME.links || {}).loyalty ? glassCard() : ''}
       ${sizeEditCard()}
