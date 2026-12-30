@@ -20,10 +20,10 @@
 <meta property="og:image" content="https://www.gpa-marketing.store/baraa-halim.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="robots" content="index,follow,max-image-preview:large">
-<meta name="theme-color" content="#faf9f6">
+<meta name="theme-color" content="#f7f4ed">
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Calm by rule: one background, one accent, one font, five text sizes (56/32/20/18/16), one gap between sections. Nothing moves. */
 :root{--bg:#faf9f6;--t:#26302c;--m:#5d6762;--g:#2a5a50;--line:#e6e3db;--card:#fff;--gap:128px;--in:36px}
@@ -137,6 +137,40 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
 @media(max-width:560px){#pop{width:100%;margin:auto 0 0;border-radius:18px 18px 0 0}.ptop,.pbody,.pfoot,#msg{padding-inline:24px}.days{margin-inline:-24px;padding-inline:24px}}
 @media(max-width:350px){main,.top>div{padding-inline:18px}.name{font-size:18px}.top>div{gap:12px}.top .btn{padding-inline:14px}.enname{font-size:38px}.seats li{font-size:13px;padding:2px 8px}.pfoot .btn{padding-inline:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+/* luxury: ivory, near-black green, champagne lines; light tall headings, full-width photos, no boxes, square corners */
+:root{--bg:#f7f4ed;--t:#1b2320;--m:#5b635e;--g:#1d2f2a;--line:#ddd3bf;--gold:#b9a47c;--card:#f7f4ed;--gap:152px;--in:44px;--serif:"Tajawal",sans-serif}
+html:lang(en){--serif:"Cormorant Garamond",Georgia,serif}
+h1,h2,.wapay b,.bar b,.bkh b,.sess .p,.sess h3,.ptop h3,.pdone h3,.wacount b{font-family:var(--serif);font-weight:300}html:lang(en) :is(h1,h2,h3,.wapay b,.bar b,.bkh b,.sess .p,.ptop h3,.wacount b){font-weight:500}
+h2{font-size:44px;line-height:1.3}main{padding-top:0;max-width:1120px}body{font-variant-numeric:lining-nums}
+.btn{border-radius:0;border-color:var(--gold);min-height:54px;font-weight:500;padding-inline:34px}.btn:hover{background:#efe8d9;border-color:var(--gold)}.btn.on{background:var(--g);border-color:var(--g);color:#f7f1e4}.btn.on:hover{background:#0f1c18;border-color:#0f1c18}html:lang(en) .btn{letter-spacing:.03em}
+.link{text-decoration-color:var(--gold)}:focus-visible{border-radius:0}
+.top{border-color:transparent;background:var(--bg)}.top>div{max-width:1240px;min-height:80px}.name{font-weight:500;font-size:22px}html:lang(en) .name{font-family:var(--serif);font-size:26px;font-weight:600}.top .btn{min-height:44px;padding-inline:24px}
+/* first screen: the photo fills one side */
+.hero{margin-inline:calc(50% - 50vw);grid-template-columns:1fr 46vw;gap:0;min-height:min(calc(100svh - 80px),820px);align-items:stretch}.hero>div:first-child{align-self:center;width:min(100%,560px);justify-self:end;padding:48px 28px 48px 72px;margin:0}[dir=rtl] .hero>div:first-child{padding:48px 28px 48px 72px}[dir=ltr] .hero>div:first-child,html:lang(en) .hero>div:first-child{padding:48px 72px 48px 28px}
+.photo,.photo img{height:100%}.photo img{border-radius:0;object-position:0 62%;min-height:100%}
+.enname{font-size:88px;line-height:1.15;font-weight:300}html:lang(en) .enname{letter-spacing:-.02em;line-height:1}.role{margin-top:14px}.lead{color:var(--m);font-size:19px;margin-top:14px}
+.bk{margin-top:36px;padding:0;border:0;background:none;max-width:none}.bkh{display:flex;justify-content:space-between;align-items:baseline;gap:16px}.bkh b{font-size:26px}
+.bko{gap:0;margin:14px 0 20px;border-block:1px solid var(--gold)}.bko a{border:0;border-radius:0;padding:18px 4px 14px}.bko a+a{border-inline-start:1px solid var(--line)}.bko a:hover{background:#efe8d9}.bko b{font-size:18px}.bko span{color:var(--m);font-weight:400}.bkn{text-align:start;margin-top:14px}.ask{margin-top:14px}
+/* sections */
+.brands{gap:48px 52px;margin-top:52px}.brands img{opacity:.62}
+.split{grid-template-columns:360px 1fr;gap:72px}summary{padding:22px 0;font-weight:400;font-size:19px}summary::after{border-color:var(--gold)}
+.sess li{padding:30px 0;grid-template-columns:1fr auto 176px}.sess h3{font-size:28px;line-height:1.35}.sess .p{font-size:28px}.steps{margin-top:var(--in)}
+/* photos run edge to edge */
+.dust{margin-inline:calc(50% - 50vw);grid-template-columns:54vw 1fr;gap:0;align-items:center}.dust .in{padding-inline:72px 28px;max-width:560px}.dust picture{height:100%}.dust img{border-radius:0;height:460px}
+.room{margin-inline:calc(50% - 50vw);margin-top:var(--in)}.room img{border-radius:0;max-height:720px;object-fit:cover}.seats li{border-radius:0;background:#f7f4ed;padding:6px 20px;letter-spacing:.02em}
+.watop h2{font-size:52px}.wain{margin-top:44px}.wacount b{font-size:28px}.waget{border-radius:0;border-width:1px 0;border-color:var(--gold);padding:28px 0;background:none}.wapay b{font-size:44px}
+.last h2{font-size:56px}.foot{border-color:var(--gold)}
+/* booking */
+dialog,#pop{border-radius:0}.ptop h3{font-size:28px}.pick span,.form .f input,.form .f textarea{border-radius:0;background:#fbf9f4;border-color:var(--line)}.pick input:checked+span{background:var(--g);border-color:var(--g);color:#f7f1e4}.pick input:checked+span small{color:#cfd4c9}.pfoot{border-color:var(--gold)}.back{color:var(--t);text-decoration:underline;text-decoration-color:var(--gold);text-underline-offset:6px}.bar{border-color:var(--gold)}.bar b{font-size:20px;font-weight:400}
+@media(max-width:1000px){:root{--gap:120px}h2{font-size:38px}.hero{grid-template-columns:1fr 40vw}.hero>div:first-child{padding:40px 28px!important}.enname{font-size:64px}.split{grid-template-columns:1fr;gap:32px}.brands{gap:40px}.dust{grid-template-columns:46vw 1fr}.dust .in{padding-inline:36px 28px}.dust img{height:400px}}
+@media(max-width:760px){:root{--gap:104px;--in:32px}h2{font-size:34px}.top>div{min-height:60px}.name{font-size:20px}html:lang(en) .name{font-size:23px}
+.hero{grid-template-columns:1fr;min-height:0;gap:0}.hero>div:first-child{width:100%;justify-self:stretch;padding:18px 24px 0!important}.photo,.photo img{height:min(30svh,270px);min-height:0}.photo img{object-position:0 56%}
+.enname{font-size:54px;line-height:1.15}.role{margin-top:2px}.lead{font-size:17px;margin-top:4px;line-height:1.65}.bk{margin-top:18px}.bkh b{font-size:24px;white-space:nowrap}.bkh span{display:none}.bko{margin:10px 0 14px}.bko a{padding:12px 2px 8px}.bko b{font-size:17px}
+.brands{gap:34px 26px;margin-top:32px}.sess li{grid-template-columns:1fr auto;padding:26px 0}.sess h3,.sess .p{font-size:26px}
+.dust{grid-template-columns:1fr;gap:28px}.dust .in{padding-inline:24px;max-width:none}.dust img{height:auto;aspect-ratio:16/11}
+.watop h2,.last h2{font-size:38px}.seats li{padding:3px 10px;letter-spacing:0}.waget{padding:22px 0}.wapay b{font-size:38px}.bar .btn{min-height:50px}}
+@media(max-width:350px){.enname{font-size:46px}.bkh span{display:none}.hero>div:first-child{padding-inline:18px!important}.dust .in{padding-inline:18px}.bko span{font-size:15px}}
+html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-width:1001px){.hero>div:first-child{padding-block:28px!important}.bk{margin-top:30px}.lead{max-width:34ch}}@media(max-width:760px){html{scroll-padding-top:92px}}
 /* Arabic */
 .sess .p,.wapay b,.pick em{direction:rtl}
 </style>
@@ -166,7 +200,7 @@ h2{font-size:27px}.brands{grid-template-columns:repeat(3,1fr);gap:30px 24px}.bra
       </div>
       <p class="ask"><a class="link" href="https://www.instagram.com/baraahalim_/" rel="me">@baraahalim_</a><a class="link" href="/">GPA System</a></p>
     </div>
-    <div class="photo"><img src="/baraa-halim.jpg" fetchpriority="high" width="556" height="812" alt="براء حليم شغال على اللابتوب بالليل"></div>
+    <div class="photo"><img src="/img/baraa-hero.webp" fetchpriority="high" width="1112" height="1624" alt="براء حليم شغال على اللابتوب بالليل"></div>
   </section>
   <section>
     <h2>براندات اشتغلت معاها</h2>
