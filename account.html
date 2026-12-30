@@ -1030,9 +1030,15 @@ function pfParts(o) { const p = o.parts || {}, L = [], m = v => `<span class="en
   else add(SX('البضاعة', 'Goods'), p.cogs, Number(p.uncosted) ? ` <span style="color:#b45309">⚠ ${SX('منتج من غير تكلفة', 'a product has no cost')}</span>` : '');
   add(SX('الشحن', 'Shipping') + (o.zone ? ' (' + esc(o.zone) + ')' : '') + (p.shipSrc === 'courier' ? ' · ' + SX('سعر شركة الشحن', "courier's price") : p.shipSrc === 'none' ? ' · ' + SX('مفيش سعر شحن', 'no shipping price') : ''), p.ship);
   add(SX('الرجوع', 'Return trip'), p.rto); add(SX('رسوم التحصيل', 'COD fee'), p.cod);
-  add(SX('رسوم الدفع أونلاين', 'Card fee') + (p.cardSrc === 'paymob' ? ' · Paymob' : ''), p.card); add(SX('التغليف', 'Packaging'), p.pack);
+  add(SX('بوابة الدفع', 'Payment gateway') + (p.cardSrc === 'paymob' ? ' · Paymob' : p.cardSrc === 'default' ? ' · 2%' : ''), p.card); add(SX('رسوم Shopify', 'Shopify fee'), p.sfee); add(SX('التغليف', 'Packaging'), p.pack);
   if (p.booked == null && Number(p.fees)) add(SX('الرسوم', 'Fees'), p.fees);
-  L.push(`<b>= ${m(o.net)}</b>`); return L.join(' · ');
+  if (p.netAll == null) { L.push(`<b>= ${m(o.net)}</b>`); return L.join(' · '); }
+  L.push(`${SX('قبل الإعلانات', 'before ads')} ${m(o.net)}`);
+  add(SX('نصيبه من إعلانات اليوم', "its share of the day's ads"), p.ads, Number(p.adsVat) ? ` <small class="muted">(${SX('منها VAT', 'incl. VAT')} ${m(p.adsVat)})</small>` : '');
+  add(SX('الميديا باير', 'Media buyer'), p.mb); add(SX('نصيبه من المصاريف الثابتة', 'its share of fixed costs'), p.exp);
+  L.push(`<b>= ${m(p.netAll)}</b>`);
+  let x = `<div style="margin-top:4px"><small class="muted">${SX('نقطة التعادل للأوردر ده', 'Break-even for this order')}: <b>${m(p.breakEven)}</b>${p.campaign ? ' · ' + SX('الحملة', 'Campaign') + ' «' + esc(p.campaign.name) + '» ' + SX('العميل بيكلّفها', 'costs per order') + ' ' + m(p.campaign.cpa) : ''}</small></div>`;
+  return L.join(' · ') + x;
 }
 /* ad money: Meta bills in the ad account's currency + VAT (+ the bank's card fee) — what really left the account, in pounds */
 async function pfAdMoney() {
@@ -2037,7 +2043,7 @@ async function pfOverview() {
   let r; try { r = await api('/hub/api/profit/report?' + pfRange()); } catch (e) { $('#pfBody').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   const t = r.totals, cur = r.currency === 'EGP' ? 'ج.م' : r.currency, money = n => `${PFM(n)} <small class="muted">${esc(cur)}</small>`;
   const PV = r.prev || null, PT = PV ? PV.totals : {}, kpi = (l, v, sub, dl) => `<div class="card"><small class="muted">${l}</small><div class="val" style="font:800 26px var(--latin)">${v}</div>${dl || ''}${sub ? `<small class="muted" style="display:block">${sub}</small>` : ''}</div>`;
-  const lines = [[SX('إيراد الأوردرات اللي اتسلّمت', 'Delivered revenue'), t.revenue], [SX('تكلفة البضاعة', 'Product cost'), -t.cogs], [SX('الشحن', 'Shipping'), -t.ship], [SX('رجوع المرتجع', 'Return trips'), -t.rto], [SX('رسوم الـ COD والكارت', 'COD & card fees'), -t.fees], [SX('التغليف', 'Packaging'), -t.pack], [SX('الإعلانات', 'Ads') + pfAdsSplit(t), -t.ads]].concat(t.mb ? [[SX('الميديا باير', 'Media buyer'), -t.mb]] : []).concat([[SX('المصاريف الثابتة', 'Fixed expenses'), -t.expenses]]);
+  const lines = [[SX('إيراد الأوردرات اللي اتسلّمت', 'Delivered revenue'), t.revenue], [SX('تكلفة البضاعة', 'Product cost'), -t.cogs], [SX('الشحن', 'Shipping'), -t.ship], [SX('رجوع المرتجع', 'Return trips'), -t.rto], [SX('رسوم التحصيل وبوابة الدفع', 'COD & gateway fees'), -(t.fees - (t.sfee || 0))]].concat(t.sfee ? [[SX('رسوم Shopify', 'Shopify fees'), -t.sfee]] : []).concat([[SX('التغليف', 'Packaging'), -t.pack], [SX('الإعلانات', 'Ads') + pfAdsSplit(t) + (t.adsVat ? ` <small class="muted">(${SX('منها VAT', 'incl. VAT')} ${PFN(t.adsVat)})</small>` : ''), -t.ads]]).concat(t.mb ? [[SX('الميديا باير', 'Media buyer'), -t.mb]] : []).concat([[SX('المصاريف الثابتة', 'Fixed expenses'), -t.expenses]]);
   const U = r.setup || {}, noMeta = !U.meta, noCost = U.costs === 'none', noShip = U.ship === 'none' && !U.courier;
   const miss = (txt, tab, btn) => `<div class="row" style="gap:8px;align-items:center;padding:6px 0"><span>⚠ ${txt}</span><span class="sp"></span>${tab ? `<button class="btn btn-sm" style="background:#111;color:#FFDE59" data-pfgo="${tab}">${btn}</button>` : ''}</div>`;
   const todo = [noMeta ? miss(SX('إعلانات Meta مش متوصّلة — الإعلانات والـ ROAS مش محسوبين.', 'Meta ads are not connected — ads and ROAS are not counted.'), 'meta', SX('وصّل Meta', 'Connect Meta')) : '',
@@ -2058,6 +2064,7 @@ async function pfOverview() {
     </div>
     ${r.days.some(d => d.orders || d.ads) ? `<div class="card" style="margin-bottom:12px"><div class="row" style="align-items:baseline"><h3 style="margin:0 0 8px">${SX('صافي كل يوم', 'Net per day')}</h3><span class="sp"></span>${pfVs(PV)}</div>${pfBars(r.days, PV && PV.days)}</div>` : ''}
     <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;align-items:start">
+      ${pfBE(r.breakEven)}
       <div class="card" style="display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px"><span><b>📥 ${SX('ملف المحاسب', "Accountant's file")}</b><small class="muted" style="display:block">${SX('Excel: الملخص، وكل أوردر بالقرش، والإعلانات، والمصاريف', 'Excel: summary, every order to the piaster, ads, expenses')}</small></span><span class="row" style="gap:6px"><input class="i en" type="month" id="pfXm" value="${(r.from || '').slice(0, 7)}" style="width:150px"><button class="btn btn-y" id="pfXd">${SX('نزّل', 'Download')}</button></span></div><div class="card"><h3 style="margin:0 0 10px">${SX('الفلوس راحت فين', 'Where the money went')}</h3>${lines.map((l, i) => { const gap = (i === 1 && noCost) || (i === 2 && noShip) || (l[0] === SX('الإعلانات', 'Ads') && noMeta && !Object.keys(t.adsBy || {}).some(k => k !== 'meta')); return `<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span>${l[0]}</span><b>${gap ? `<span style="background:#FFDE59;color:#111;border-radius:6px;padding:1px 6px;font-size:12px">${SX('مش محسوب', 'not counted')}</span>` : PFM(l[1])}</b></div>`; }).join('')}<div style="display:flex;justify-content:space-between;padding:10px 0 0;font-size:17px"><b>${SX('صافي الربح', 'Net profit')}</b><b style="background:#FFDE59;color:#111;border-radius:8px;padding:2px 8px">${PFM(t.net)}</b></div></div>
       <div class="card" style="padding:0;overflow:auto"><table class="mem"><thead><tr><th>${SX('اليوم', 'Day')}</th><th>${SX('أوردرات', 'Orders')}</th><th>${SX('اتسلّم', 'Delivered')}</th><th>${SX('الإعلانات', 'Ads')}</th><th>${SX('الشحن', 'Shipping')}</th><th>${SX('المرتجع', 'Returns')}</th><th>${SX('الصافي', 'Net')}</th></tr></thead><tbody>
         ${r.days.slice().reverse().filter(d => d.orders || d.ads).map(d => `<tr><td class="en">${d.day.slice(5)}</td><td class="en">${d.orders}</td><td>${PFM(d.revenue)}</td><td>${PFM(d.ads)}</td><td>${PFM(d.ship)}</td><td class="en">${d.returned}</td><td><b style="${d.net < 0 ? 'background:#111;color:#FFDE59;border-radius:6px;padding:1px 6px' : ''}">${PFM(d.net)}</b></td></tr>`).join('') || `<tr><td colspan="7" class="muted">${SX('مفيش أوردرات في الفترة دي لسه.', 'No orders in this period yet.')}</td></tr>`}
@@ -2172,6 +2179,16 @@ const PFX_CSS = `.wif{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,
 .adp .roas{font-weight:800;font-size:13px;border-radius:6px;padding:1px 6px}.adp .est{font-size:11px;opacity:.6}`;
 function pfCss() { if (!$('#pfxCss')) { const st = document.createElement('style'); st.id = 'pfxCss'; st.textContent = PFX_CSS; document.head.appendChild(st); } }
 /* number check: every thing that makes the profit number a guess, with the button that fixes it */
+/* break-even: what a finished order leaves before ads, the most it can cost in ads, orders a month to cover fixed costs */
+function pfBE(B) { if (!B || !B.perOrder) return ''; const P2 = n => `<span class="en" dir="ltr">${Number(n) < 0 ? '−' : ''}${Math.abs(Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 })}</span>`, money = n => `${P2(n)} <small class="muted">ج.م</small>`; /* to the piaster */
+  const row = (l, v, sub) => `<div class="row" style="gap:8px;padding:6px 0;border-top:1px solid var(--line,#2a2a2a)"><span style="flex:1">${l}${sub ? `<small class="muted" style="display:block">${sub}</small>` : ''}</span><b>${v}</b></div>`;
+  const ok = B.cpa <= B.cpaMax;
+  return `<div class="card" style="margin-bottom:12px"><h3 style="margin:0 0 4px">⚖️ ${SX('نقطة التعادل', 'Break-even')}</h3>
+    ${row(SX('الأوردر بيسيبلك قبل الإعلانات', 'A finished order leaves before ads'), money(B.perOrder), SX('بعد البضاعة والشحن والمرتجع والرسوم وShopify والتغليف', 'after goods, shipping, returns, fees, Shopify, packaging'))}
+    ${row(SX('الإعلانات بتكلّفك على كل أوردر', 'Ads cost you per order'), `<span style="${ok ? '' : 'background:#FFDE59;color:#111;padding:0 6px;border-radius:6px'}">${money(B.cpa)}</span>`, ok ? SX(`أقصى حاجة تستحملها ${P2(B.cpaMax)} — إنت تحتها`, `Most you can take ${P2(B.cpaMax)} — you're under`) : SX(`أكتر من ${P2(B.cpaMax)} = كل أوردر بيخسر بعد الإعلانات`, `Above ${P2(B.cpaMax)} = every order loses after ads`))}
+    ${B.fixedMonth ? row(SX('أوردرات محتاجها في الشهر عشان تغطي مصاريفك الثابتة', 'Orders a month to cover fixed costs'), B.ordersMonth == null ? '—' : `<span class="en">${PFN(B.ordersMonth)}</span>`, SX(`مصاريفك الثابتة ${PFN(B.fixedMonth)} في الشهر · إنت ماشي على ${PFN(Math.round(B.ordersNow))} أوردر`, `Fixed ${PFN(B.fixedMonth)}/month · you're on ${PFN(Math.round(B.ordersNow))} orders`)) : ''}
+    ${B.roas ? row(SX('ROAS التعادل', 'Break-even ROAS'), `<span class="en">${B.roas}×</span>`, '') : ''}</div>`;
+}
 async function pfHealth(box) {
   let H; try { H = await api('/hub/api/profit/health'); } catch (e) { return; }
   if (!box || !H || !H.checks) return; const bad = H.checks.filter(x => !x.ok), good = H.checks.length - bad.length;
