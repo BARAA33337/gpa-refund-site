@@ -171,6 +171,14 @@ dialog,#pop{border-radius:0}.ptop h3{font-size:28px}.pick span,.form .f input,.f
 .watop h2,.last h2{font-size:38px}.seats li{padding:3px 10px;letter-spacing:0}.waget{padding:22px 0}.wapay b{font-size:38px}.bar .btn{min-height:50px}}
 @media(max-width:350px){.enname{font-size:46px}.bkh span{display:none}.hero>div:first-child{padding-inline:18px!important}.dust .in{padding-inline:18px}.bko span{font-size:15px}}
 html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-width:1001px){.hero>div:first-child{padding-block:28px!important}.bk{margin-top:30px}.lead{max-width:34ch}}@media(max-width:760px){html{scroll-padding-top:92px}}
+/* services */
+.svh{display:flex;justify-content:space-between;align-items:end;gap:24px 48px}.svh p{color:var(--m);max-width:34ch}
+.sv{list-style:none;padding:0;margin-top:var(--in);border-top:1px solid var(--gold)}
+.sv li{display:grid;grid-template-columns:270px 1fr 170px 196px;gap:36px;align-items:center;padding:34px 0;border-bottom:1px solid var(--line)}.sv li:last-child{border-color:var(--gold)}
+.sv h3{font-family:var(--serif);font-weight:300;font-size:32px;line-height:1.3}html:lang(en) .sv h3{font-weight:500}.sv p{color:var(--m);line-height:1.7}.sv p .link{display:inline;color:var(--t);padding-block:10px}.sv .btn{padding-inline:12px;white-space:nowrap}
+.pr{font-family:var(--serif);font-weight:300;font-size:28px;line-height:1.3;white-space:nowrap}html:lang(en) .pr{font-weight:500}.pr small{font-size:16px;color:var(--m)}.pr.ask1{font-size:20px;white-space:normal}html:lang(en) .pr.ask1{font-size:22px}
+@media(max-width:1000px){.sv li{grid-template-columns:1fr auto;gap:10px 28px}.sv p{grid-column:1;grid-row:2}.sv .pr{grid-column:2;grid-row:1;text-align:end}.sv .btn{grid-column:2;grid-row:2;min-width:190px}}
+@media(max-width:760px){.svh{display:block}.svh p{margin-top:8px;max-width:none}.sv li{grid-template-columns:1fr auto;gap:8px 16px;align-items:baseline;padding:28px 0}.sv p{grid-column:1/-1;grid-row:2}.sv .pr{grid-column:2;grid-row:1;font-size:23px}.sv h3{font-size:27px}.sv .pr.ask1{font-size:18px;color:var(--m)}.sv .btn{grid-column:1/-1;grid-row:3;margin-top:12px;min-width:0}}
 /* Arabic */
 .sess .p,.wapay b,.pick em{direction:rtl}
 </style>
@@ -178,7 +186,7 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
 <body>
 <header class="top" id="top"><div>
   <a class="name" href="#home">براء حليم</a>
-  <nav aria-label="أقسام الصفحة"><a href="#book">الحجز والأسعار</a><a href="#problems">مشكلتك</a><a href="#private-whatsapp">شهر واتساب</a><a href="#about">GPA</a><a href="#faq">أسئلة</a></nav>
+  <nav aria-label="أقسام الصفحة"><a href="#services">الخدمات</a><a href="#book">الأسعار</a><a href="#problems">مشكلتك</a><a href="#private-whatsapp">شهر واتساب</a><a href="#faq">أسئلة</a></nav>
   <a class="lang" href="/baraa-halim" hreflang="en" lang="en">English</a>
   <a class="btn on" href="#book-form" data-t="sticky" data-plan="60">احجز استشارة</a>
 </div></header>
@@ -201,6 +209,16 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
       <p class="ask"><a class="link" href="https://www.instagram.com/baraahalim_/" rel="me">@baraahalim_</a><a class="link" href="/">GPA System</a></p>
     </div>
     <div class="photo"><img src="/img/baraa-hero.webp" fetchpriority="high" width="1112" height="1624" alt="براء حليم شغال على اللابتوب بالليل"></div>
+  </section>
+  <section id="services">
+    <div class="svh"><h2>خدماتي لبراندك</h2><p>اختار اللي محتاجه دلوقتي. محتار؟ ابدأ باستشارة.</p></div>
+    <ul class="sv">
+      <li class="top1"><h3>استشارة 1:1</h3><p>بنفتح متجرك وإعلاناتك سوا. بتخرج عارف تصلّح إيه الأول، وتوقّف إيه، وإيه اللي يستنى.</p><span class="pr"><small>من</small> 500 ج.م</span><a class="btn on" href="#book-form" data-plan="60">احجز معادك</a></li>
+      <li><h3>اسم براندك على جوجل</h3><p>اللي يكتب اسم براندك يلاقيك إنت، بصورك ولينكك. الدليل: <a class="link" href="https://www.google.com/search?q=%D8%A8%D8%B1%D8%A7%D8%A1+%D8%AD%D9%84%D9%8A%D9%85" target="_blank" rel="noopener">اكتب اسمي على جوجل</a>.</p><span class="pr ask1">حسب براندك</span><a class="btn" href="#book-form" data-plan="seo">اطلب السعر</a></li>
+      <li><h3>متجر Shopify كامل</h3><p>تصميم وصفحات منتجات وسلة ودفع، جاهز يبيع من الموبايل. بنعمله مع فريقي في <a class="link" href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a>.</p><span class="pr ask1">حسب براندك</span><a class="btn" href="#book-form" data-plan="store">اطلب السعر</a></li>
+      <li><h3>GPA System</h3><p>السيستم اللي أسسته لمتاجر Shopify: استبدال ومقاسات ونقاط وعملاء بيرجعوا.</p><span class="pr ask1">14 يوم ببلاش</span><a class="btn" href="/start">جرّبه ببلاش</a></li>
+      <li><h3>شهر على الواتساب</h3><p>بتبعتلي وإنت شغال وأنا برد عليك بنفسي. 3 أماكن بس، وكلهم محجوزين دلوقتي.</p><span class="pr">9,900 ج.م</span><a class="btn" href="#book-form" data-plan="wl">ادخل قايمة الانتظار</a></li>
+    </ul>
   </section>
   <section>
     <h2>براندات اشتغلت معاها</h2>
@@ -303,16 +321,6 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
       </div>
       
   </section>
-  <section class="band" id="about"><div class="in split">
-    <div class="side"><h2>وببني كمان اللي البراندات محتاجاه.</h2>
-    <p>أسست GPA System، السيستم اللي براندات Shopify بتستخدمه للي بيحصل بعد ما العميل يدوس «اشتري».</p><p>وأسست كمان <a class="link" href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a> <span class="nb">و<a class="link" href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a></span>.</p><a class="btn" href="/">شوف GPA System</a></div>
-    <dl>
-      <div><dt>تأكيد الأوردرات</dt><dd>العميل بيأكد على الواتساب.</dd></div>
-      <div><dt>الاسترجاع والاستبدال</dt><dd>طلبات منظمة بدل رسايل بتضيع.</dd></div>
-      <div><dt>نادي العملاء</dt><dd>سبب حقيقي يرجع ويشتري تاني.</dd></div>
-      <div><dt>تيا</dt><dd>المساعدة الذكية اللي بترد على زوار المتجر.</dd></div>
-    </dl>
-  </div></section>
   <section class="band light" id="faq"><div class="in split">
     <div class="side"><h2>أسئلة قبل ما تحجز</h2><p>سؤالك مش هنا؟ <a class="link" href="https://ig.me/m/baraahalim_">اسألني على إنستجرام</a>.</p></div>
     <div class="acc">
@@ -329,7 +337,7 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
     <p>مكالمة واحدة، وتعرف تعمل إيه بعد كده.</p>
     <a class="btn on" href="#book-form" data-t="last" data-plan="60">احجز معادك</a>
   </div></section>
-  <footer class="foot"><p><strong>براء حليم</strong> (Baraa Halim) ماركتير وديفلوبر مصري عنده 20 سنة، ومؤسس GPA System اللي بيشغّل تأكيد الأوردرات والاسترجاع والاستبدال ونادي العملاء لبراندات Shopify.</p><p><a class="link" href="https://www.instagram.com/baraahalim_/">@baraahalim_</a><a class="link" href="/ar/">GPA System</a></p></footer>
+  <footer class="foot"><p><strong>براء حليم</strong> (Baraa Halim) ماركتير وديفلوبر مصري عنده 20 سنة، ومؤسس GPA System اللي بيشغّل تأكيد الأوردرات والاسترجاع والاستبدال ونادي العملاء لبراندات Shopify.</p><p><a class="link" href="https://www.instagram.com/baraahalim_/">@baraahalim_</a><a class="link" href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a><a class="link" href="/ar/">GPA System</a></p></footer>
   </main>
 
 <div class="bar" id="bar"><p><b>استشارة 1:1</b><span>من 500 ج.م</span></p><a class="btn on" href="#book-form" data-t="sticky" data-plan="60">احجز معادك</a></div>
@@ -343,7 +351,7 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
           <label class="pick"><input type="radio" name="plan" value="15"><span><i style="font-style:normal">15 دقيقة<small>سؤال واحد واضح</small></i><em>500 ج.م</em></span></label>
           <label class="pick"><input type="radio" name="plan" value="30"><span><i style="font-style:normal">30 دقيقة<small>المتجر أو التسويق</small></i><em>1,000 ج.م</em></span></label>
           <label class="pick"><input type="radio" name="plan" value="60" checked><span><i style="font-style:normal">ساعة<small>البراند كله</small></i><em>1,500 ج.م</em></span></label>
-          <input type="radio" name="plan" value="wl" hidden>
+          <input type="radio" name="plan" value="wl" hidden><input type="radio" name="plan" value="seo" hidden><input type="radio" name="plan" value="store" hidden>
         </fieldset>
         <fieldset><legend>أنهي يوم يناسبك؟</legend><div class="days" id="days"></div></fieldset>
         <fieldset style="margin:0"><legend>الساعة كام؟ <small style="font-weight:400;color:var(--pm)">(توقيت القاهرة)</small></legend><div class="times" id="times"></div></fieldset>
@@ -367,7 +375,7 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
 <script>
 (function(){
   var $=function(i){return document.getElementById(i)},pop=$('pop'),f=$('book-form'),msg=$('msg'),b=$('go'),E=f.elements,step=1,away='';
-  var P={'15':['500 ج.م','15 دقيقة'],'30':['1,000 ج.م','30 دقيقة'],'60':['1,500 ج.م','ساعة'],wl:['9,900 ج.م','شهر واتساب، قايمة انتظار']};
+  var P={'15':['500 ج.م','15 دقيقة'],'30':['1,000 ج.م','30 دقيقة'],'60':['1,500 ج.م','ساعة'],wl:['9,900 ج.م','شهر واتساب، قايمة انتظار'],seo:['اسم براندك على جوجل','هبعتلك السعر على الواتساب'],store:['متجر Shopify كامل','هبعتلك السعر على الواتساب']},R={wl:1,seo:1,store:1}; // R: no time to pick, just the details
   var HOURS=[12,13,14,15,16,17,18,19,20,21,22]; // the start times people can ask for, Cairo time
   function val(n){var x=f.querySelector('[name='+n+']:checked');return x?x.value:''}
   function say(t){msg.textContent=t}
@@ -380,9 +388,9 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
   function days(){var was=val('day'),box=$('days'),t=Date.parse(from().slice(0,10)+'T12:00:00Z'),L=[];for(var i=0;L.length<12&&i<14;i++){var d=new Date(t+i*864e5).toISOString().slice(0,10);if(open(d).length)L.push(d)}
     box.textContent='';if(L.indexOf(was)<0)was=L[0];L.forEach(function(d){chip(box,'day',d,dd(d,{weekday:'short'})+'<b>'+dd(d,{day:'numeric'})+'</b>'+dd(d,{month:'short'}),d===was)});times()}
   function times(){var was=val('time'),box=$('times'),L=open(val('day'));box.textContent='';chip(box,'time','','أي وقت',true);L.forEach(function(h){var v=(h<10?'0':'')+h+':00';chip(box,'time',v,hh(h),v===was)})}
-  function sum(){var p=val('plan'),t=val('time');$('sum-p').textContent=P[p][0];$('sum-t').textContent=p==='wl'?'للشهر، لما مكان يفضى':P[p][1]+'، '+dd(val('day'),{weekday:'short',day:'numeric',month:'short'})+(t?'، '+hh(+t.slice(0,2)):'')}
-  function show(n){step=n;[1,2,3].forEach(function(i){$('s'+i).hidden=i!==n});var w=val('plan')==='wl';f.querySelector('.back').hidden=w;$('pop-h').textContent=n===3?'':w?'قايمة الانتظار':n===1?'احجز معادك':'فاضل خطوة';b.textContent=n===1?'كمّل':n===2?(w?'ادخل القايمة':'ابعت الحجز'):'اقفل';f.querySelector('.psum').hidden=n===3;say('');sum();f.querySelector('.pbody').scrollTop=0}
-  function openPop(p){if(!pop.showModal){location.href='https://ig.me/m/baraahalim_';return}f.querySelector('[name=plan][value="'+(P[p]?p:'60')+'"]').checked=true;days();show(p==='wl'?2:1);if(!pop.open)pop.showModal();document.documentElement.classList.add('pop')}
+  function sum(){var p=val('plan'),t=val('time');$('sum-p').textContent=P[p][0];$('sum-t').textContent=p==='wl'?'للشهر، لما مكان يفضى':R[p]?P[p][1]:P[p][1]+'، '+dd(val('day'),{weekday:'short',day:'numeric',month:'short'})+(t?'، '+hh(+t.slice(0,2)):'')}
+  function show(n){step=n;[1,2,3].forEach(function(i){$('s'+i).hidden=i!==n});var w=val('plan')==='wl',q=R[val('plan')];f.querySelector('.back').hidden=!!q;$('pop-h').textContent=n===3?'':w?'قايمة الانتظار':q?'احكيلي عن براندك':n===1?'احجز معادك':'فاضل خطوة';b.textContent=n===1?'كمّل':n===2?(w?'ادخل القايمة':q?'اطلب السعر':'ابعت الحجز'):'اقفل';f.querySelector('.psum').hidden=n===3;say('');sum();f.querySelector('.pbody').scrollTop=0}
+  function openPop(p){if(!pop.showModal){location.href='https://ig.me/m/baraahalim_';return}f.querySelector('[name=plan][value="'+(P[p]?p:'60')+'"]').checked=true;days();show(R[p]?2:1);if(!pop.open)pop.showModal();document.documentElement.classList.add('pop')}
   window.bhBook=openPop;
   // "not available until" from the dashboard: earlier times aren't offered
   window.bhAway=function(u){if(!/^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(u||''))return;away=u;if(u>cairo()){var p=$('away');p.textContent='أقرب وقت فاضي عندي '+dd(u.slice(0,10),{weekday:'long',day:'numeric',month:'long'})+'، من '+hh(+u.slice(11,13))+' (توقيت القاهرة).';p.hidden=false}days();sum()};
@@ -398,7 +406,7 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
     if(step===3){pop.close();return}
     if(step===1){show(2);return}
     var d={email:''};['name','phone','brand','notes','website'].forEach(function(k){d[k]=E[k].value.trim()});
-    d.plan=val('plan');d.phone=latin(d.phone);d.day=d.plan==='wl'?'':val('day');d.time=d.plan==='wl'?'':val('time');
+    d.plan=val('plan');d.phone=latin(d.phone);d.day=R[d.plan]?'':val('day');d.time=R[d.plan]?'':val('time');
     if(!d.name){say('اكتب اسمك.');E.name.focus();return}
     if(!/^\+?\d{8,15}$/.test(d.phone.replace(/[^\d+]/g,''))){say('راجع رقم الواتساب.');E.phone.focus();return}
     b.disabled=true;say('بيتبعت...');
@@ -406,7 +414,7 @@ html{scroll-padding-top:128px}html:lang(en) .bkh span{display:none}@media(min-wi
       if(r.status===409)return r.json().then(function(j){bhAway(j.until);show(1);say("مش فاضي في الوقت ده. اختار واحد من دول.")});
       if(!r.ok)throw 0;
       window.bhT&&bhT('sent',d.plan);var w=d.plan==='wl',n=d.name.split(/\s+/)[0],when=$('sum-t').textContent;show(3);
-      $('ok-h').textContent=w?'اسمك في القايمة يا '+n+'.':'وصلني يا '+n+'.';$('ok-p').textContent=w?'هكلمك على الواتساب لما مكان يفضى.':'طلبت '+when+'. هكلمك على الواتساب نأكد المعاد والدفع.';$('ok-h').focus();E.notes.value='';
+      $('ok-h').textContent=w?'اسمك في القايمة يا '+n+'.':'وصلني يا '+n+'.';$('ok-p').textContent=w?'هكلمك على الواتساب لما مكان يفضى.':R[d.plan]?'هشوف براندك وأبعتلك السعر على الواتساب.':'طلبت '+when+'. هكلمك على الواتساب نأكد المعاد والدفع.';$('ok-h').focus();E.notes.value='';
     }).catch(function(){
       msg.textContent='الحجز متبعتش. ';var a=document.createElement('a');a.href='https://ig.me/m/baraahalim_';a.textContent='ابعتلي على إنستجرام';msg.appendChild(a);
     }).then(function(){b.disabled=false});
