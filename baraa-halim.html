@@ -199,6 +199,22 @@ h2{font-size:clamp(28px,8vw,34px)}
 .wacols dl,.wacols ol{margin:0 0 10px}.wacols dl div{padding:10px 0}.wacols dd,.wacols li{font-size:16px}.wacols li{padding:9px 0 9px 6px}
 .wanote{font-size:15px;margin-top:20px}
 }
+/* every size: tidy line breaks, 44px touch targets */
+h2{text-wrap:balance}.nb{white-space:nowrap}
+.name,.lang{display:inline-flex;align-items:center;min-height:44px;padding-block:0!important}
+.ask{gap:0 24px}.ask .link,.foot .link{display:inline-flex;align-items:center;min-height:44px}
+.top .btn{padding-block:9px}@media(min-width:761px) and (max-width:1024px){.pains summary,.wacols summary{min-height:44px;display:flex;align-items:center}.side .link{display:inline-block;padding-block:8px;margin-block:-8px}}
+@media(max-width:1000px){.split{grid-template-columns:1fr;gap:28px}.side{position:static}.side h2,.side p{max-width:24ch}.side p{max-width:52ch}}
+@media(min-width:761px) and (max-width:1000px){.top nav{gap:18px;font-size:15px}.top>div{gap:18px}.hero{gap:36px}.band:not(.dust):not(.wa){padding-block:72px}}
+@media(max-width:760px){
+main{padding-top:20px}.hero{gap:22px}.photo img{aspect-ratio:auto;height:min(42svh,92vw);object-position:0 62%}
+.enname{font-size:clamp(44px,14.4vw,84px);line-height:1;white-space:nowrap}.role{font-size:17px;line-height:1.5;margin-top:10px}.lead{font-size:18px;line-height:1.65}.btns{margin-top:20px}.ask{margin-top:8px}
+.top .btn{display:inline-flex;align-items:center;min-height:44px;padding-block:0}.top>div{padding-block:7px;gap:16px}
+.side p{max-width:none}.side .link{display:inline-block;padding-block:9px;margin-block:-9px}
+}
+@media(max-width:400px){.top>div{padding-inline:16px;gap:12px}.top .btn{padding-inline:14px;font-size:15px}
+.waget{display:grid;grid-template-columns:1fr;align-items:stretch;gap:14px}.waget .btn{text-align:center}.wapay{display:flex;align-items:baseline;justify-content:space-between}}
+@media(max-width:340px){.name{font-size:20px}.sess h3{font-size:23px;white-space:nowrap}.sess .p{font-size:22px}.btns .btn{padding-inline:6px;font-size:15px}.pick em{font-size:18px}.pbody,.ptop,.pfoot{padding-inline:18px}.days{margin-inline:-18px;padding-inline:18px}.pfoot .btn{padding-inline:16px}}
 </style>
 </head>
 <body>
@@ -212,7 +228,7 @@ h2{font-size:clamp(28px,8vw,34px)}
   <section class="hero" id="home">
     <div>
       <h1 class="enname">Baraa Halim</h1>
-      <p class="role">Marketer. Developer. Founder of GPA System.</p>
+      <p class="role">Marketer. Developer. <span class="nb">Founder of GPA System.</span></p>
       <p class="lead">Your ads bring people and your store loses them? I find out why, and tell you what to fix first.</p>
       <div class="btns">
         <a class="btn on" href="#book-form" data-t="hero" data-plan="60">Book a 1:1</a>

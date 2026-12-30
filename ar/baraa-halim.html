@@ -200,14 +200,32 @@ h2{font-size:clamp(28px,8vw,34px)}
 .wacols dl,.wacols ol{margin:0 0 10px}.wacols dl div{padding:10px 0}.wacols dd,.wacols li{font-size:16px}.wacols li{padding:9px 0 9px 6px}
 .wanote{font-size:15px;margin-top:20px}
 }
+/* every size: tidy line breaks, 44px touch targets */
+h2{text-wrap:balance}.nb{white-space:nowrap}
+.name,.lang{display:inline-flex;align-items:center;min-height:44px;padding-block:0!important}
+.ask{gap:0 24px}.ask .link,.foot .link{display:inline-flex;align-items:center;min-height:44px}
+.top .btn{padding-block:9px}@media(min-width:761px) and (max-width:1024px){.pains summary,.wacols summary{min-height:44px;display:flex;align-items:center}.side .link{display:inline-block;padding-block:8px;margin-block:-8px}}
+@media(max-width:1000px){.split{grid-template-columns:1fr;gap:28px}.side{position:static}.side h2,.side p{max-width:24ch}.side p{max-width:52ch}}
+@media(min-width:761px) and (max-width:1000px){.top nav{gap:18px;font-size:15px}.top>div{gap:18px}.hero{gap:36px}.band:not(.dust):not(.wa){padding-block:72px}}
+@media(max-width:760px){
+main{padding-top:20px}.hero{gap:22px}.photo img{aspect-ratio:auto;height:min(42svh,92vw);object-position:0 62%}
+.enname{font-size:clamp(44px,14.4vw,84px);line-height:1;white-space:nowrap}.role{font-size:17px;line-height:1.5;margin-top:10px}.lead{font-size:18px;line-height:1.65}.btns{margin-top:20px}.ask{margin-top:8px}
+.top .btn{display:inline-flex;align-items:center;min-height:44px;padding-block:0}.top>div{padding-block:7px;gap:16px}
+.side p{max-width:none}.side .link{display:inline-block;padding-block:9px;margin-block:-9px}
+}
+@media(max-width:400px){.top>div{padding-inline:16px;gap:12px}.top .btn{padding-inline:14px;font-size:15px}
+.waget{display:grid;grid-template-columns:1fr;align-items:stretch;gap:14px}.waget .btn{text-align:center}.wapay{display:flex;align-items:baseline;justify-content:space-between}}
+@media(max-width:340px){.name{font-size:20px}.sess h3{font-size:23px;white-space:nowrap}.sess .p{font-size:22px}.btns .btn{padding-inline:6px;font-size:15px}.pick em{font-size:18px}.pbody,.ptop,.pfoot{padding-inline:18px}.days{margin-inline:-18px;padding-inline:18px}.pfoot .btn{padding-inline:16px}}
 /* Arabic */
 h1,h2,h3,.btn,.seats li{letter-spacing:0!important}.enname{font-size:clamp(76px,11vw,140px);line-height:.9;font-weight:600}
 h2{font-size:clamp(38px,5vw,60px);line-height:1.15}.side h2{font-size:clamp(38px,4vw,52px)}.wa h2{line-height:1.1;max-width:18ch}
-.top nav{margin-left:0;margin-inline-start:auto}.x{margin-right:0;margin-left:-10px}.sess .p{text-align:left}
+.top nav{margin-left:0;margin-inline-start:auto}@media(min-width:761px){.top nav+.lang{margin-inline-start:0}}
+.x{margin-right:0;margin-left:-10px}.sess .p{text-align:left}
 .marquee{direction:ltr}.brands li{direction:ltr;font-family:Georgia,serif}.dust,.dust>.in{direction:ltr}.dust h2,.dust p{direction:rtl;text-align:right}.dust h2{max-width:12.5ch}.dust .in{display:grid;justify-items:end;width:auto!important;max-width:none!important;margin:0 0 0 max(24px,calc(50vw - 536px));padding-inline:0!important}.dust p{max-width:24ch}
 .seats li{text-indent:0}.wacols li{padding-inline:6px 0}.wacols ol{padding-inline-start:24px}.name{font-size:28px;line-height:1;padding:4px 0}.name,.enname{white-space:nowrap}
-.pains summary,.wacols summary{font-size:28px}.sess h3{font-size:32px}.days span{font-size:14px}.link[href*='instagram.com']{direction:ltr;unicode-bidi:isolate;display:inline-block}
-@media(max-width:760px){h2,.side h2{font-size:clamp(34px,9.6vw,42px)}.pains summary,.wacols summary{font-size:25px}.dust h2,.dust p{max-width:none}.dust .in{margin:0;padding-inline:24px!important}.name{font-size:27px}}
+.pains summary,.wacols summary{font-size:28px}.sess h3{font-size:32px}.days span{font-size:14px}.link[href*='instagram.com']{direction:ltr;unicode-bidi:isolate}.side .link[href*='instagram.com']{display:inline-block}
+@media(max-width:760px){h2,.side h2{font-size:clamp(34px,9.6vw,42px)}.pains summary,.wacols summary{font-size:25px}.dust h2,.dust p{max-width:none}.dust .in{margin:0;padding-inline:24px!important}.name{font-size:27px.enname{font-size:clamp(72px,22vw,110px);line-height:.95}.lead{max-width:none}}
+@media(max-width:340px){.name{font-size:24px}}
 </style>
 </head>
 <body>
@@ -221,7 +239,7 @@ h2{font-size:clamp(38px,5vw,60px);line-height:1.15}.side h2{font-size:clamp(38px
   <section class="hero" id="home">
     <div>
       <h1 class="enname">براء حليم</h1>
-      <p class="role">ماركتير. ديفلوبر. مؤسس GPA System.</p>
+      <p class="role">ماركتير. ديفلوبر. <span class="nb">مؤسس GPA System.</span></p>
       <p class="lead">إعلاناتك بتجيب ناس ومتجرك بيضيّعهم؟ بعرف ليه، وبقولك تصلّح إيه الأول.</p>
       <div class="btns">
         <a class="btn on" href="#book-form" data-t="hero" data-plan="60">احجز 1:1</a>
@@ -334,7 +352,7 @@ h2{font-size:clamp(38px,5vw,60px);line-height:1.15}.side h2{font-size:clamp(38px
   </section>
   <section class="band" id="about"><div class="in split">
     <div class="side"><h2>وببني كمان اللي البراندات محتاجاه.</h2>
-    <p>أسست GPA System، السيستم اللي براندات Shopify بتستخدمه للي بيحصل بعد ما العميل يدوس «اشتري».</p><p>وأسست كمان <a class="link" href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a> و<a class="link" href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a>.</p><a class="btn" href="/">شوف GPA System</a></div>
+    <p>أسست GPA System، السيستم اللي براندات Shopify بتستخدمه للي بيحصل بعد ما العميل يدوس «اشتري».</p><p>وأسست كمان <a class="link" href="https://www.instagram.com/siteforge.webb/">@siteforge.webb</a> <span class="nb">و<a class="link" href="https://www.instagram.com/bvrq.eg/">@bvrq.eg</a></span>.</p><a class="btn" href="/">شوف GPA System</a></div>
     <dl>
       <div><dt>تأكيد الأوردرات</dt><dd>العميل بيأكد على الواتساب.</dd></div>
       <div><dt>الاسترجاع والاستبدال</dt><dd>طلبات منظمة بدل رسايل بتضيع.</dd></div>
