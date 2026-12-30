@@ -68,6 +68,8 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
 <label for="n">اسمك</label><input id="n" name="name" autocomplete="name" required>
 <label for="p">رقم الواتساب</label><input id="p" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr" required>
 <label for="br">اسم البراند أو لينك الإنستجرام</label><input id="br" name="brand" required>
+<label>بتبيع بعملة إيه؟</label>
+<div class="ch" data-k="cur"><button type="button" data-v="EGP">جنيه مصري</button><button type="button" data-v="SAR">ريال</button><button type="button" data-v="AED">درهم</button><button type="button" data-v="USD">دولار</button><button type="button" data-v="other">تانية</button></div>
 <label>مبيعاتك في الشهر تقريباً كام؟</label>
 <div class="ch" data-k="sales"><button type="button" data-v="u40">أقل من 40 ألف</button><button type="button" data-v="40_100">40–100 ألف</button><button type="button" data-v="100_300">100–300 ألف</button><button type="button" data-v="o300">أكتر من 300 ألف</button></div>
 <label>متجرك على شوبيفاي؟</label>
@@ -87,13 +89,18 @@ document.addEventListener('click',function(e){var a=e.target.closest&&e.target.c
   var API='https://gpa-confirm-production.up.railway.app/trial/request';
   var f=document.getElementById('tf'), er=document.getElementById('er'), go=document.getElementById('go'), dn=document.getElementById('dn'), pick={};
   var q=new URLSearchParams(location.search), src=[q.get('utm_campaign'),q.get('utm_content')].filter(Boolean).join(' / ')||(q.get('fbclid')?'meta-ad':'');
-  document.querySelectorAll('.ch').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});pick[g.dataset.k]=b.dataset.v;er.textContent='';});});
+  document.querySelectorAll('.ch').forEach(function(g){g.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});pick[g.dataset.k]=b.dataset.v;er.textContent='';if(g.dataset.k==='cur')money();});});
+  // the ranges follow the currency; people in Egypt get the pound picked already
+  var RG={egp:['أقل من 40 ألف','40–100 ألف','100–300 ألف','أكتر من 300 ألف'],usd:['أقل من \u2066$1,000\u2069','\u2066$1,000–$2,000\u2069','\u2066$2,000–$6,000\u2069','أكتر من \u2066$6,000\u2069']};
+  function money(){var e=!pick.cur||pick.cur==='EGP',L=RG[e?'egp':'usd'];document.querySelectorAll('[data-k=sales] button').forEach(function(b,i){b.textContent=L[i]});document.getElementById('p').placeholder=e?'01xxxxxxxxx':'+966 5xxxxxxxx'}
+  try{if(Intl.DateTimeFormat().resolvedOptions().timeZone==='Africa/Cairo')document.querySelector('[data-k=cur] [data-v=EGP]').click()}catch(x){}
   f.addEventListener('submit',function(e){
     e.preventDefault(); er.textContent='';
-    var d={name:f.name.value.trim(),phone:f.phone.value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)&15}).replace(/[^\d+]/g,''),brand:f.brand.value.trim(),sales:pick.sales||'',shopify:pick.shopify||'',pain:f.pain.value,website:f.website.value,src:src};
+    var d={name:f.name.value.trim(),phone:f.phone.value.replace(/[\u0660-\u0669\u06F0-\u06F9]/g,function(c){return c.charCodeAt(0)&15}).replace(/[^\d+]/g,''),brand:f.brand.value.trim(),cur:pick.cur||'',sales:pick.sales||'',shopify:pick.shopify||'',pain:f.pain.value,website:f.website.value,src:src};
     if(!d.name){er.textContent='اكتب اسمك';return f.name.focus();}
     if(!/^\+?\d{10,15}$/.test(d.phone)){er.textContent='اكتب رقم واتساب صحيح';return f.phone.focus();}
     if(!d.brand){er.textContent='اكتب اسم البراند أو لينك الإنستجرام';return f.brand.focus();}
+    if(!d.cur){er.textContent='اختار العملة اللي بتبيع بيها';return;}
     if(!d.sales){er.textContent='اختار مبيعاتك في الشهر';return;}
     if(!d.shopify){er.textContent='قولنا متجرك على شوبيفاي ولا لأ';return;}
     go.disabled=true; go.textContent='ثانية واحدة...';
