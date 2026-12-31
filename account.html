@@ -607,6 +607,7 @@ const ACC_K = 'gpaHubAccounts';
 const accs = () => { try { return JSON.parse(localStorage.getItem(ACC_K) || '[]').filter(x => x && x.t); } catch (e) { return []; } };
 const saveAccs = l => { try { localStorage.setItem(ACC_K, JSON.stringify(l.slice(0, 12))); } catch (e) {} };
 let AS_ADMIN = false;
+(function () { const m = /#tk=([^&]+)/.exec(location.hash); if (!m) return; TOKEN = decodeURIComponent(m[1]); try { localStorage.setItem('gpaHubToken', TOKEN); } catch (e) {} history.replaceState(null, '', location.pathname + location.search + '#overview'); })(); // a sign-in link GPA sends the brand (works for a few hours, no password)
 (function () { const m = /#as=([^&]+)/.exec(location.hash); if (!m) return; TOKEN = decodeURIComponent(m[1]); AS_ADMIN = true; try { localStorage.setItem('gpaHubToken', TOKEN); } catch (e) {} history.replaceState(null, '', location.pathname + location.search + '#overview'); })();
 function rememberMe() {
   if (!ME || !TOKEN) return; const old = accs(), was = old.find(x => x.id === ME.id || x.t === TOKEN);
