@@ -583,7 +583,7 @@ const qp = new URLSearchParams(location.search);
 let API = 'https://gpa-confirm-production.up.railway.app', SUP = null;
 try { if (qp.get('api')) localStorage.setItem('gpaApi', qp.get('api')); API = localStorage.getItem('gpaApi') || API; } catch (e) {}
 let TOKEN = ''; try { TOKEN = localStorage.getItem('gpaHubToken') || ''; } catch (e) {}
-let ME = null, CAT = null, MONTH = new Date().toISOString().slice(0, 7);
+let ME = null, CAT = null, MONTH = new Date().toISOString().slice(0, 7), H27V = null; /* overview: null = trial when on trial, 'month' = a picked month */
 const LE = n => Number(n || 0).toLocaleString('en-US') + (document.documentElement.lang === 'en' ? ' EGP' : ' ج.م');
 const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('on'), 2200); };
 /* reads that screens use: kept 60 s in memory (going back to a tab is instant), the same read in flight is shared, any change (POST/PUT/DELETE) clears it */
@@ -1175,8 +1175,9 @@ async function smsPaint(box) {
 const pfOpen27 = () => { const st = (ME && ME.settings) || {}; return !!(st.profitOpen || st.setupMeeting); };
 async function h27Data() {
   const m = MONTH, last = new Date(Date.UTC(+m.slice(0, 4), +m.slice(5, 7), 0)).toISOString().slice(0, 10), today = new Date(Date.now() + 2 * 36e5).toISOString().slice(0, 10);
-  const [S, K, P] = await Promise.all([api('/hub/api/summary?month=' + m).catch(() => null), api('/hub/api/ai/credit').catch(() => null), api('/hub/api/profit/report?from=' + m + '-01&to=' + (last < today ? last : today)).catch(() => null)]);
-  H27D = { S: (S && S.current) || { total: 0, apps: {} }, K, P }; return H27D;
+  const nowM = new Date().toISOString().slice(0, 7), sq = H27V !== 'month' && m === nowM ? '/hub/api/summary' : '/hub/api/summary?month=' + m;
+  const [S, K, P] = await Promise.all([api(sq).catch(() => null), api('/hub/api/ai/credit').catch(() => null), api('/hub/api/profit/report?from=' + m + '-01&to=' + (last < today ? last : today)).catch(() => null)]);
+  H27D = { S: (S && S.current) || { total: 0, apps: {} }, K, P, view: (S && S.view) || 'month', trial: (S && S.trial) || null }; return H27D;
 }
 function h27Steps(D) {
   const L = ME.links || {}, U = (D.P && D.P.setup) || {}, A = ME.assistant || {}, shopAdm = 'https://' + String(ME.shop || '').replace(/^https?:\/\//, '').replace(/\/.*$/, '') + '/admin/products';
@@ -1228,6 +1229,12 @@ function h27Tour(D) {
     b.querySelector('[data-n]').onclick = () => { if (last) end(true); else { i++; paint(); } }; b.querySelector('[data-s]').onclick = () => end(false); };
   paint();
 }
+const h27Day = t => new Date(t).toLocaleDateString(isEn() ? 'en-GB' : 'ar-EG', { day: 'numeric', month: 'short', timeZone: 'Africa/Cairo' });
+function h27MonthSel(D) {
+  const now = new Date(), ms = []; for (let i = 0; i < 12; i++) ms.push(new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1)).toISOString().slice(0, 7));
+  const cur = D.view === 'trial' ? 'trial' : MONTH, opt = (v, l) => `<option value="${v}"${v === cur ? ' selected' : ''}>${esc(l)}</option>`;
+  return `<select id="h27Mon" aria-label="${SX('اختار الفترة', 'Pick the period')}" style="font:inherit;font-size:13px;font-weight:700;background:#0B0B0C;color:#FFDE59;border:0;border-radius:10px;padding:6px 10px;cursor:pointer">${D.trial ? opt('trial', SX('أيام التجربة (14 يوم)', 'Trial (14 days)')) : ''}${ms.map(m => opt(m, mL27(m))).join('')}</select>`;
+}
 async function viewHome27() {
   h27Css(); $('#main').innerHTML = '<div class="skel"></div>'; const D = await h27Data(), S = D.S, A = S.apps || {}, F = (A.flow && A.flow.byVia) || { email: {}, whatsapp: {} }, C = A.confirm || null, K = D.K, PT = D.P && D.P.totals, PU = (D.P && D.P.setup) || {};
   const steps = h27Steps(D), done = steps.filter(s => s.done).length, pct = Math.round(done / steps.length * 100), left = steps.filter(s => !s.done);
@@ -1236,7 +1243,7 @@ async function viewHome27() {
   $('#main').innerHTML = `<div class="h27" data-noi18n>
     <div class="hd"><div style="flex:1 1 220px"><small class="muted2">${esc(day)}</small><h1>${SX('أهلًا', 'Hi')} ${esc(ME.brand)}</h1></div><a class="pill y" href="#report/${MONTH}">${SX('تقرير الشهر', 'Monthly report')}</a><a class="pill" href="#billing">${SX('الفواتير', 'Invoices')}</a></div>
     ${ME.appUpdate && !asGPA() ? `<button type="button" class="card updc" data-selfinst="system" style="display:flex;gap:14px;align-items:center;width:100%;text-align:start;cursor:pointer;background:#FFDE59;color:#0B0B0C;border:0;font:inherit"><span aria-hidden="true" style="width:44px;height:44px;border-radius:12px;background:#0B0B0C;color:#FFDE59;display:grid;place-items:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg></span><span style="flex:1;display:grid;gap:2px"><b style="font-size:16px">${SX('فيه نسخة جديدة من تطبيق GPA', 'A new version of the GPA app is ready')}</b><span style="font-size:13px">${SX('دوس هنا ووافق في Shopify — دقيقة واحدة وكل حاجة تشتغل بالنسخة الجديدة.', 'Tap here and approve in Shopify — one minute and everything runs on the new version.')}</span></span><b style="background:#0B0B0C;color:#FFDE59;border-radius:12px;padding:10px 16px;white-space:nowrap">${SX('حدّث', 'Update')}</b></button>` : ''}
-    <section class="hx" aria-label="${SX('GPA جابلك كام', 'What GPA brought you')}"><div style="flex:1 1 300px;display:grid;gap:6px"><b style="font-size:14px">${SX('GPA جابلك', 'GPA brought you')} · ${mL27(MONTH)}</b><div style="display:flex;align-items:baseline;gap:8px"><span class="big num">${PFN(S.total)}</span><b>${SX('ج.م', 'EGP')}</b></div><span style="font-size:14px">${SX('مبيعات رجعت بسبب GPA — من الـ Flows والتأكيد والنادي وباقي التطبيقات.', 'Sales that came back because of GPA — Flows, confirmation, the club and your other apps.')}</span></div>
+    <section class="hx" aria-label="${SX('GPA جابلك كام', 'What GPA brought you')}"><div style="flex:1 1 300px;display:grid;gap:6px"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><b style="font-size:14px">${SX('GPA جابلك', 'GPA brought you')}</b>${h27MonthSel(D)}</div>${D.view === 'trial' ? `<small style="font-size:12px;opacity:.8">${SX('أرقام أيام التجربة', 'Your trial days')}: ${h27Day(D.trial.from)} – ${h27Day(D.trial.over ? D.trial.to : new Date().toISOString())}</small>` : ''}<div style="display:flex;align-items:baseline;gap:8px"><span class="big num">${PFN(S.total)}</span><b>${SX('ج.م', 'EGP')}</b></div><span style="font-size:14px">${SX('مبيعات رجعت بسبب GPA — من الـ Flows والتأكيد والنادي وباقي التطبيقات.', 'Sales that came back because of GPA — Flows, confirmation, the club and your other apps.')}</span></div>
       <div class="chips"><button type="button" class="chip" data-brk style="cursor:pointer;border:0;font:inherit;text-align:start;background:#0B0B0C;color:#F4F4F2"><small>${SX('كل تطبيق جاب كام', 'Every app')}</small><b style="color:#FFDE59;font-size:16px">${SX('التفاصيل', 'Details')} ${isEn() ? '›' : '‹'}</b></button><div class="chip"><small>Mail Flow</small><b>${PFN(mailRev)}</b></div>${WAON ? `<div class="chip"><small>WhatsApp Flow</small><b>${PFN(F.whatsapp.revenue || 0)}</b></div>` : ''}${C ? `<div class="chip"><small>${SX('أوردرات اتأكدت', 'Orders confirmed')}</small><b>${PFN(C.confirmed)}</b></div>` : ''}</div></section>
     <div id="h27Voice"></div>
     <div id="h27Grow"></div>
@@ -1248,7 +1255,7 @@ async function viewHome27() {
         <div class="g2" style="gap:10px;grid-template-columns:1fr 1fr"><div style="background:#0B0B0C;border-radius:14px;padding:12px"><span class="muted2">${SX('المجاني فاضل', 'Free left')}</span><div><b class="num" style="font-size:22px">${PFN(Math.max(0, K.free.cap - K.free.used))}</b><span class="muted2 num"> / ${PFN(K.free.cap)}</span></div></div><div style="background:#0B0B0C;border-radius:14px;padding:12px"><span class="muted2">${SX('المشحون', 'Bought')}</span><div style="display:flex;align-items:center;gap:6px">${coin27(20)}<b class="num" style="font-size:22px">${PFN(K.balance)}</b></div><span class="muted2">${SX('مبيخلصش', 'Never expires')}</span></div></div>
         <span class="muted2">${SX('تيا', 'Tia')} ${K.costs.tia} · Instagram ${K.costs.instagram} · ${SX('حملة', 'Campaign')} ${K.costs.campaign} · ${SX('مستشار', 'Advisor')} ${K.costs.advisor}</span><button class="b1" style="height:46px;border-radius:12px;border:0;background:#FFDE59;color:#0B0B0C;font:700 14px inherit;cursor:pointer" data-topup>${SX('اشحن', 'Top up')}${K.topup ? ` · ${SX('من', 'from')} ${PFN(K.topup.min)} ${SX('ج.م', 'EGP')}` : ''}</button></section>` : ''}
     </div>
-    <div class="ttl"><b style="font-size:18px;flex:1">${SX('جابلك كام · الشهر ده', 'What it brought you · this month')}</b><a href="#apps27" style="font-size:13px">${SX('كل التطبيقات', 'All apps')}</a></div>
+    <div class="ttl"><b style="font-size:18px;flex:1">${D.view === 'trial' ? SX('جابلك كام · أيام التجربة', 'What it brought you · trial days') : MONTH === new Date().toISOString().slice(0, 7) ? SX('جابلك كام · الشهر ده', 'What it brought you · this month') : SX('جابلك كام', 'What it brought you') + ' · ' + mL27(MONTH)}</b><a href="#apps27" style="font-size:13px">${SX('كل التطبيقات', 'All apps')}</a></div>
     <div class="g3">
       <section class="card"><div class="ttl"><span class="ic">${ic27('mail')}</span><b>Mail Flow</b><button class="q" data-h27q="mail" aria-label="Mail Flow">?</button></div><div class="row3"><div><small>${SX('اتبعت', 'Sent')}</small><b class="num">${PFN(F.email.sent || 0)}</b></div><div><small>${SX('رجع اشترى', 'Bought')}</small><b class="num">${PFN(F.email.recovered || 0)}</b></div><div><small>${SX('مبيعات', 'Sales')}</small><b class="num y">${PFN(F.email.revenue || 0)}</b></div></div></section>
 ${WAON ? `      <section class="card"><div class="ttl"><span class="ic">${ic27('wa')}</span><b>WhatsApp Flow</b><button class="q" data-h27q="wa" aria-label="WhatsApp Flow">?</button></div><div class="row3"><div><small>${SX('اتبعت', 'Sent')}</small><b class="num">${PFN(F.whatsapp.sent || 0)}</b></div><div><small>${SX('رجع اشترى', 'Bought')}</small><b class="num">${PFN(F.whatsapp.recovered || 0)}</b></div><div><small>${SX('مبيعات', 'Sales')}</small><b class="num y">${PFN(F.whatsapp.revenue || 0)}</b></div></div></section>` : ''}
@@ -1258,6 +1265,7 @@ ${WAON ? `      <section class="card"><div class="ttl"><span class="ic">${ic27('
   $('#main').querySelectorAll('[data-h27q]').forEach(b => b.onclick = () => h27Help(b.dataset.h27q));
   const g = $('#main').querySelector('[data-guide]'); if (g) g.onclick = () => h27Guide(D);
   const bk = $('#main').querySelector('[data-brk]'); if (bk) bk.onclick = () => h27Brk(S);
+  const hm = $('#h27Mon'); if (hm) hm.onchange = e => { const v = e.target.value; if (v === 'trial') { H27V = null; MONTH = new Date().toISOString().slice(0, 7); } else { H27V = 'month'; MONTH = v; } H27D = null; viewHome27(); };
   const t = $('#main').querySelector('[data-topup]'); if (t) t.onclick = () => h27TopUp(K);
   growPaint($('#h27Grow'));
   voiceCard($('#h27Voice'));
